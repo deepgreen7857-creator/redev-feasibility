@@ -152,3 +152,18 @@ test('전체 글자에는 등록번호가 없음', () => {
   assert.doesNotMatch(t, /\d{6}-[\d*]{7}/);
   assert.doesNotMatch(t, /MYAUCTION|M Y A U C T I O N/);
 });
+
+test('주택조합·추진위 명의 표시(coopKind)', async () => {
+  const { coopKind, flagsOf } = await import('../src/registryParse.js');
+  assert.equal(coopKind('용현3동지역주택조합 추진위원회'), '지역주택조합 추진위');
+  assert.equal(coopKind('○○지역주택조합'), '지역주택조합');
+  assert.equal(coopKind('○○구역 주택재개발정비사업조합'), '정비사업조합');
+  assert.equal(coopKind('○○재건축정비사업조합설립추진위원회'), '추진위원회');
+  assert.equal(coopKind('주식회사 가나다'), null);
+  assert.equal(coopKind('이가상'), null);
+  const sec = { gap: [{ purpose: '소유권이전', holder: '○○지역주택조합 추진위원회', date: '2021.03.02' }], eul: [] };
+  const sum = { owners: [{ name: '김OO' }], gap: [], eul: [{ purpose: '근저당권설정', owner: '○○지역주택조합', date: '2022.01.01' }] };
+  const f = flagsOf(sec, sum);
+  assert.deepEqual(f.housingCoop.map((h) => `${h.where}:${h.kind}`), ['살아있는권리:지역주택조합', '과거기록:지역주택조합 추진위']);
+  assert.equal(flagsOf({ gap: [], eul: [] }, { owners: [{ name: '김OO' }], gap: [], eul: [] }).housingCoop, undefined);
+});

@@ -45,6 +45,11 @@ export default function RegistryCard({ item }) {
         {f.seizure > 0 && <Badge tone="muted">압류 {f.seizure}</Badge>}
         {f.mortgageMax > 0 && <Badge tone="muted">근저당 채권최고액 합 {won(f.mortgageMax)}</Badge>}
         {f.shareOwners && <Badge tone="wait">공유(지분) {f.owners}명</Badge>}
+        {Array.isArray(f.housingCoop) && f.housingCoop.map((h, i) => (
+          <Badge key={`coop${i}`} tone="hard" className="whitespace-normal">
+            {h.kind} {({ 지금소유: '— 지금 소유자', 살아있는권리: `— 살아 있는 권리자${h.purpose ? `(${h.purpose})` : ''}`, 과거기록: `— 과거 기록${h.purpose ? `(${h.purpose}${h.date ? ` ${h.date}` : ''})` : ''}` })[h.where] || h.where}
+          </Badge>
+        ))}
       </div>
       <div className="space-y-4">
         {docs.sort((a, b) => String(a.kind).localeCompare(String(b.kind))).map((d) => (

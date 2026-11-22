@@ -205,6 +205,33 @@ export function parseRegistry(pages) {
   return { ...meta, sections: sec, summary, flags: flagsOf(sec, summary) };
 }
 
+// 주택조합·추진위·정비사업조합 명의 표시 (2026-11-22, 용현3동 지주택 추진위 파산 사례에서 착안)
+//  지주택·추진위가 사 두었다가 무너지면 정비구역 한가운데 땅이 경매·파산으로 나온다 → 따로 표시해 걸러 본다.
+//  단체 이름은 개인정보가 아니지만, 표시에는 이름 대신 종류만 남긴다.
+//  where: 지금소유(현재 소유자) · 살아있는권리(가등기·근저당 등 권리자) · 과거기록(예전에 소유·권리자였음)
+export const COOP_RE = /(지역주택조합|직장주택조합|리모델링주택조합|주택조합|조합설립추진위원회|추진위원회|정비사업조합|재개발|재건축|가로주택정비|소규모재건축|소규모재개발)/;
+export function coopKind(name) {
+  const n = String(name || '').replace(/\s/g, '');
+  if (!COOP_RE.test(n)) return null;
+  const committee = /추진위원회/.test(n);
+  if (/지역주택조합/.test(n)) return committee ? '지역주택조합 추진위' : '지역주택조합';
+  const coop = n.match(/(직장주택조합|리모델링주택조합|주택조합)/);
+  if (coop) return coop[1];
+  if (committee) return '추진위원회';
+  return '정비사업조합';
+}
+function coopOf(sec, summary, owners) {
+  const hits = [];
+  const add = (where, who, purpose, date) => { const kind = coopKind(who); if (kind && !hits.some((h) => h.where === where && h.kind === kind)) hits.push({ where, kind, ...(purpose ? { purpose } : {}), ...(date ? { date } : {}) }); };
+  owners.forEach((o) => add('지금소유', o.name));
+  if (summary) [...summary.gap, ...summary.eul].forEach((x) => add('살아있는권리', x.owner, x.purpose, x.date));
+  [...(sec?.gap || []), ...(sec?.eul || [])].forEach((x) => add('과거기록', x.holder, x.purpose, x.date));
+  // 같은 종류가 '지금소유'나 '살아있는권리'로 이미 잡혔으면 '과거기록'은 뺀다
+  const now = new Set(hits.filter((h) => h.where !== '과거기록').map((h) => h.kind));
+  const out = hits.filter((h) => h.where !== '과거기록' || !now.has(h.kind));
+  return out.length ? out : undefined;
+}
+
 // 분석용 표시(이름 없음 — 물건에 공개로 붙여도 되는 값만)
 //  말소기준권리 후보: 살아 있는 (근)저당·압류·가압류·담보가등기·경매개시결정 중 가장 이른 것
 //  그보다 앞선 가처분·가등기·전세권·지상권·지역권·임차권·환매특약은 '인수 위험'으로 표시
@@ -221,6 +248,7 @@ export function flagsOf(sec, summary) {
   const owners = summary?.owners || [];
   return {
     liveCount: live.length,
+    housingCoop: coopOf(sec, summary, owners),
     owners: owners.length || undefined,
     shareOwners: owners.length > 1 || owners.some((o) => /분의/.test(o.share || '')) || undefined,
     trust: has(/신탁/).length > 0 || undefined,

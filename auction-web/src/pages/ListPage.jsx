@@ -232,6 +232,7 @@ export default function ListPage({ mode }) {
                 : it.redevMatch?.status === 'listed' ? <Badge tone="brand">{it.redevMatch.name} · {it.redevMatch.stage}</Badge>
                   : it.redevMatch?.status === 'unlisted' ? <Badge tone="wait">정비구역(목록 미등록)</Badge>
                     : a.redev.length > 0 && !a.cashType && <Badge tone="brand">정비구역</Badge>}
+              {coopLabel(it) && <Badge tone="hard">{coopLabel(it)}</Badge>}
               {a.farm && <Badge tone="wait">농지</Badge>}
               {notVilla(it) === '지하층' && <Badge tone="hard">지하·반지하</Badge>}
               {typeof it.failCount === 'number' && it.failCount >= 8 && <Badge tone="hard">유찰 {it.failCount}회 — 이유 확인</Badge>}
@@ -769,3 +770,12 @@ function docsLabel(it) {
 }
 
 function order(v) { return { now: 0, wait: 1, check: 2, unknown: 3, hard: 4, suspect: 5 }[v] ?? 6; }
+
+// 주택조합·추진위·정비사업조합 명의(등기부 열람본 기준) — 정비구역 안 지주택·추진위 땅이 경매로 나오는 경우를 걸러 보기 위한 표시
+function coopLabel(it) {
+  const h = it.registryFlags?.housingCoop;
+  if (!Array.isArray(h) || !h.length) return '';
+  const pick = h.find((x) => x.where === '지금소유') || h.find((x) => x.where === '살아있는권리') || h[0];
+  const where = { 지금소유: '소유', 살아있는권리: '권리자', 과거기록: '과거' }[pick.where] || pick.where;
+  return `${pick.kind} ${where}`;
+}
