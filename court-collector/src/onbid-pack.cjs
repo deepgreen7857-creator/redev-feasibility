@@ -71,6 +71,8 @@ function track(it) {
   const t0 = Date.now();
   const prevItems = new Map((readJson(path.join(PREV || '', 'items.json'), []) || []).map((x) => [x.id, x]));
   const prevResults = readJson(path.join(PREV || '', 'results.json'), []) || [];
+  const prevByMng = new Map();
+  for (const x of prevItems.values()) if (x.cltrMngNo && x.detail && !prevByMng.has(x.cltrMngNo)) prevByMng.set(x.cltrMngNo, x.detail);
   const tradeDone = readJson(path.join(PREV || '', 'trades', '_done.json'), {}) || {};
   if (PREV && fs.existsSync(path.join(PREV, 'trades'))) {
     for (const f of fs.readdirSync(path.join(PREV, 'trades'))) fs.copyFileSync(path.join(PREV, 'trades', f), path.join(OUT, 'trades', f));
@@ -104,15 +106,32 @@ function track(it) {
   }
   console.log(`[${NOW}] 범위 물건 ${items.length}건 (A ${items.filter((x) => x.track === 'A').length} · B ${items.filter((x) => x.track === 'B').length}) · 오늘 새로 ${items.filter((x) => x.firstSeen === TODAY).length}`);
 
-  // 2) 원문 없는 범위 물건 원문 받기(새 물건 먼저)
-  const needD = items.filter((x) => !x.gone && !x.detail && x.cltrMngNo && x.pbctCdtnNo).sort((a, b) => (b.firstSeen > a.firstSeen ? 1 : -1));
-  let dN = 0;
-  for (const it of needD) {
-    if (Date.now() > DEADLINE - 30 * 60e3) break;
-    try { const raw = await paced(() => onbid.fetchDetail({ cltrMngNo: it.cltrMngNo, pbctCdtnNo: it.pbctCdtnNo, serviceKey: KEY, raw: true, fetcher: apiFetch })); if (raw) { it.detail = onbid.mapDetail(raw); dN++; } }
-    catch (e) { if (['22', '20', '30', '31', '32'].includes(String(e.code))) { console.log('원문 중단', e.message); break; } }
+  // 2) 원문 없는 범위 물건 원문 받기
+  //  (2026-12-07 고침) 같은 물건(관리번호)의 다른 회차 행에 원문이 있으면 그대로 나눠 씀(회차마다 새 행이라 예전엔 매번 다시 받거나 빠졌음).
+  //  받는 순서는 입찰 마감이 가까운 물건부터(예전 '처음 본 날' 순서는 첫 묶음처럼 모두 새 물건이면 사실상 무작위 → 12.09 마감 물건이 빠졌음).
+  //  관리번호마다 한 번만 받고 같은 관리번호 행에 모두 붙임.
+  const byMng = new Map();
+  for (const x of items) { if (!x.cltrMngNo) continue; const a = byMng.get(x.cltrMngNo) || []; a.push(x); byMng.set(x.cltrMngNo, a); }
+  for (const [, rows] of byMng) {
+    const src = rows.find((x) => x.detail) || (prevByMng.get(rows[0].cltrMngNo) || null);
+    const d = src && (src.detail || src);
+    if (d) for (const x of rows) if (!x.detail) x.detail = d;
   }
-  console.log(`원문 새로 받음 ${dN}/${needD.length}`);
+  const upcoming = (x) => (x.bidEnd && String(x.bidEnd) >= NOW ? String(x.bidEnd) : (x.status === '수의계약가능' ? '9998' : '9999'));
+  const soonOf = new Map();
+  for (const [k, rows] of byMng) soonOf.set(k, rows.map(upcoming).sort()[0]);
+  const needMng = [...byMng.entries()].filter(([, rows]) => !rows[0].detail && rows.some((x) => !x.gone && x.pbctCdtnNo))
+    .sort((a, b) => (soonOf.get(a[0]) < soonOf.get(b[0]) ? -1 : soonOf.get(a[0]) > soonOf.get(b[0]) ? 1 : 0));
+  let dN = 0;
+  for (const [, rows] of needMng) {
+    if (Date.now() > DEADLINE - 30 * 60e3) break;
+    const it = rows.filter((x) => !x.gone && x.pbctCdtnNo).sort((a, b) => (upcoming(a) < upcoming(b) ? -1 : 1))[0];
+    try {
+      const raw = await paced(() => onbid.fetchDetail({ cltrMngNo: it.cltrMngNo, pbctCdtnNo: it.pbctCdtnNo, serviceKey: KEY, raw: true, fetcher: apiFetch }));
+      if (raw) { const d = onbid.mapDetail(raw); for (const x of rows) x.detail = d; dN++; }
+    } catch (e) { if (['22', '20', '30', '31', '32'].includes(String(e.code))) { console.log('원문 중단', e.message); break; } }
+  }
+  console.log(`원문 새로 받음 ${dN}/${needMng.length}(관리번호 기준, 마감 가까운 순)`);
 
   // 3) 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가)
   const resById = new Map(prevResults.map((r) => [`${r.id}|${r.round}`, r]));
@@ -129,17 +148,25 @@ function track(it) {
   console.log(`결과 새로 확인 ${rN}/${ended.length}`);
 
   // 4) 실거래 — 범위 물건 시군구(PNU 앞 5자리) × 종류 × 최근 24개월. 최근 2개월은 매번 다시, 그 이전은 한 번만
+  //  (2026-12-07 고침) PNU가 빈 물건(동두천·부천·포천 등 약 1,800행)은 같은 시·도+시군구 이름의 다른 물건 PNU 앞 5자리로 지역 코드를 채움.
+  //  받는 순서는 그 지역 물건의 입찰 마감이 가까운 지역부터(예전엔 아무 순서라 100분 안에 경기가 통째로 빠졌음).
+  const lawdOf = new Map();
+  for (const it of items) { const p = it.pnu || (it.detail && it.detail.pnu); if (p && String(p).length >= 10) { const k = `${it.sido}|${it.sgg}`; if (!lawdOf.has(k)) lawdOf.set(k, String(p).slice(0, 5)); } }
+  const soonLawd = new Map();
   const want = new Map();   // lawd → Set(종류)
   for (const it of items) {
-    const pnu = it.pnu || (it.detail && it.detail.pnu); if (!pnu) continue;
-    const lawd = String(pnu).slice(0, 5); const s = want.get(lawd) || new Set();
+    const pnu = it.pnu || (it.detail && it.detail.pnu);
+    const lawd = pnu ? String(pnu).slice(0, 5) : lawdOf.get(`${it.sido}|${it.sgg}`); if (!lawd) continue;
+    const u = upcoming(it); if (!soonLawd.has(lawd) || u < soonLawd.get(lawd)) soonLawd.set(lawd, u);
+    const s = want.get(lawd) || new Set();
     if (it.track === 'A') { if (/아파트/.test(`${it.usage} ${it.usageSmall}`)) { s.add('apt'); s.add('aptRent'); } else { s.add('rh'); s.add('rhRent'); } }
     else s.add('land');
     want.set(lawd, s);
   }
   const months = trades.ymList(24);
   let tN = 0, tErr = 0;
-  outer: for (const [lawd, types] of want) {
+  const wantSorted = [...want.entries()].sort((a, b) => (soonLawd.get(a[0]) < soonLawd.get(b[0]) ? -1 : soonLawd.get(a[0]) > soonLawd.get(b[0]) ? 1 : 0));
+  outer: for (const [lawd, types] of wantSorted) {
     for (const type of types) {
       const file = path.join(OUT, 'trades', `${lawd}-${type}.json`);
       const cur = readJson(file, {});
