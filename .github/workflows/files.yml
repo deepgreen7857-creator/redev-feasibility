@@ -1,0 +1,21 @@
+# 파일 점검(2026-12-06): push마다 파일 크기·역할 주석·안 쓰는 파일·백업 파일을 점검해 실행 요약에 남김. 배포는 막지 않음
+name: 파일 점검
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 점검
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node tools/file-map.js --check | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
