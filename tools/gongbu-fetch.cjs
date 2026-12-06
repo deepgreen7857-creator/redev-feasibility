@@ -1,0 +1,139 @@
+// 공부(公簿) 받기 — 공매·경매로 걸러진 물건의 필지와 그 주변 필지(지번·지목·면적·소유구분·도로접면·용도지역)를 브이월드에서 받아 지도(SVG)와 함께 남긴다.
+//  클라우드 Claude는 브이월드에 직접 못 닿으므로 GitHub 서버(.github/workflows/gongbu.yml)가 돌리고, 결과는 data-gongbu 가지에 쌓는다.
+//  node tools/gongbu-fetch.cjs <요청 json> <출력 폴더>
+//  요청 json: [{ "name": "홍성 상송리 54", "pnu": "4480034036000540000" } | { "name": "...", "addr": "충청북도 단양군 단양읍 덕상리 73-1" }, ...]
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const [REQ, OUT] = process.argv.slice(2);
+const KEY = process.env.VWORLD_KEY;
+const DOMAINS = [process.env.VWORLD_DOMAIN, 'https://www.jbslab.co.kr', 'https://jbslab.co.kr', 'www.jbslab.co.kr'].filter(Boolean);
+const BUF_M = Number(process.env.GONGBU_BUFFER_M) || 60;   // 주변 필지 범위(m)
+if (!REQ || !OUT || !KEY) { console.error('사용법: VWORLD_KEY=… node tools/gongbu-fetch.cjs <요청.json> <출력 폴더>'); process.exit(1); }
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let DOMAIN = DOMAINS[0];
+
+async function getJson(url) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      const t = await res.text();
+      try { return JSON.parse(t); } catch { throw new Error(`JSON 아님: ${t.slice(0, 200)}`); }
+    } catch (e) { if (i === 2) throw e; await sleep(1500); }
+  }
+}
+function u(base, params) {
+  const x = new URL(base);
+  for (const [k, v] of Object.entries({ key: KEY, domain: DOMAIN, format: 'json', ...params })) if (v != null) x.searchParams.set(k, v);
+  return x;
+}
+// 연속지적(필지 경계·지번·지목)
+async function cadastral(params) {
+  const j = await getJson(u('https://api.vworld.kr/req/data', { service: 'data', version: '2.0', request: 'GetFeature', data: 'LP_PA_CBND_BUBUN', size: 1000, crs: 'EPSG:4326', geometry: 'true', attribute: 'true', ...params }));
+  const r = j && j.response;
+  if (!r || r.status === 'ERROR') throw new Error(`연속지적 오류: ${JSON.stringify(r && r.error)}`);
+  if (r.status === 'NOT_FOUND') return [];
+  return (r.result && r.result.featureCollection && r.result.featureCollection.features) || [];
+}
+async function ned(op, pnu, extra = {}) {
+  try {
+    const j = await getJson(u(`https://api.vworld.kr/ned/data/${op}`, { pnu, numOfRows: 100, ...extra }));
+    const first = (o) => { if (!o || typeof o !== 'object') return []; for (const v of Object.values(o)) { if (Array.isArray(v) && v.length && typeof v[0] === 'object') return v; const a = first(v); if (a.length) return a; } return []; };
+    return first(j);
+  } catch (e) { return [{ error: String(e.message || e) }]; }
+}
+async function searchParcel(addr) {
+  const j = await getJson(u('https://api.vworld.kr/req/search', { service: 'search', request: 'search', version: '2.0', crs: 'EPSG:4326', size: 5, page: 1, query: addr, type: 'address', category: 'parcel', errorformat: 'json' }));
+  const items = (j && j.response && j.response.result && j.response.result.items) || [];
+  return items.map((x) => ({ pnu: x.id, addr: x.address && x.address.parcel, x: +x.point.x, y: +x.point.y }));
+}
+
+// ── 기하(경위도 → m 근사, 위도별 GRS80 식) ──
+function kxky(lat) {
+  const p = lat * Math.PI / 180;
+  return { ky: 111132.92 - 559.82 * Math.cos(2 * p) + 1.175 * Math.cos(4 * p), kx: 111412.84 * Math.cos(p) - 93.5 * Math.cos(3 * p) };
+}
+const rings = (g) => (g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((p) => p[0]) : []);
+function bbox(g) { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const r of rings(g)) for (const [x, y] of r) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; return a; }
+function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1]; const L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); const x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1]; return Math.hypot(x, y); }
+function toM(g, o) { return rings(g).map((r) => r.map(([x, y]) => [(x - o.x) * o.kx, (y - o.y) * o.ky])); }
+function minDist(A, B) { let m = Infinity; for (const ra of A) for (const rb of B) { for (const p of ra) for (let i = 1; i < rb.length; i++) m = Math.min(m, segDist(p, rb[i - 1], rb[i])); for (const p of rb) for (let i = 1; i < ra.length; i++) m = Math.min(m, segDist(p, ra[i - 1], ra[i])); } return m; }
+// 맞닿은 경계 길이(대상 변 위 점들 중 상대 필지 경계에서 0.5m 안인 구간 길이)
+function sharedLen(A, B) { let s = 0; for (const ra of A) for (let i = 1; i < ra.length; i++) { const a = ra[i - 1], b = ra[i]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; const p = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]; let near = false; for (const rb of B) { for (let j = 1; j < rb.length && !near; j++) if (segDist(p, rb[j - 1], rb[j]) < 0.5) near = true; } if (near) s += Math.hypot(b[0] - a[0], b[1] - a[1]) / n; } } return s; }
+function area(R) { let s = 0; for (const r of R) { let a = 0; for (let i = 1; i < r.length; i++) a += r[i - 1][0] * r[i][1] - r[i][0] * r[i - 1][1]; s += Math.abs(a) / 2; } return s; }
+const JIMOK_COLOR = { 도: '#f5d76e', 구: '#8ec5ff', 천: '#8ec5ff', 유: '#8ec5ff', 대: '#f4b6b6', 전: '#c8e6a0', 답: '#a8d8a0', 임: '#7fbf7f', 과: '#d0e8a0', 잡: '#ddd', 장: '#ccc', 묘: '#e0d0f0' };
+function jimokOf(jibun) { const m = String(jibun || '').match(/([가-힣])$/); return m ? m[1] : ''; }
+
+function svgMap(target, feats, o) {
+  const all = [target, ...feats];
+  let b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const f of all) for (const r of f.m) for (const [x, y] of r) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+  const W = 900, pad = 30, s = (W - 2 * pad) / Math.max(b[2] - b[0], b[3] - b[1]);
+  const H = Math.ceil((b[3] - b[1]) * s + 2 * pad + 40);
+  const P = ([x, y]) => `${(pad + (x - b[0]) * s).toFixed(1)},${(H - 40 - pad - (y - b[1]) * s).toFixed(1)}`;
+  const poly = (f, fill, stroke, sw) => f.m.map((r) => `<polygon points="${r.map(P).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`).join('');
+  const lab = (f, txt, bold) => { const r = f.m[0]; let cx = 0, cy = 0; for (const p of r) { cx += p[0]; cy += p[1]; } cx /= r.length; cy /= r.length; const [X, Y] = P([cx, cy]).split(','); return `<text x="${X}" y="${Y}" font-size="${bold ? 15 : 11}" font-weight="${bold ? 700 : 400}" text-anchor="middle" fill="#222">${txt}</text>`; };
+  let g = '';
+  for (const f of feats) g += poly(f, JIMOK_COLOR[f.jimok] || '#eee', '#777', 0.8);
+  g += poly(target, '#ff7a7a', '#c00', 2.5);
+  for (const f of feats) g += lab(f, f.jibun, false);
+  g += lab(target, target.jibun, true);
+  const barM = 20, bx = pad, by = H - 18;
+  g += `<line x1="${bx}" y1="${by}" x2="${bx + barM * s}" y2="${by}" stroke="#000" stroke-width="3"/><text x="${bx + barM * s + 6}" y="${by + 4}" font-size="12">${barM}m</text>`;
+  g += `<text x="${W - pad}" y="${pad}" font-size="14" text-anchor="end">▲ 북</text>`;
+  g += `<text x="${W / 2}" y="${H - 12}" font-size="11" text-anchor="middle">색: 도(노랑)·구/천/유(파랑)·대(분홍)·전/답(초록)·임(진초록) — 브이월드 연속지적, 참고용</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;font-family:sans-serif">${g}</svg>`;
+}
+
+(async () => {
+  const reqs = JSON.parse(fs.readFileSync(REQ, 'utf8'));
+  const report = [];
+  // 도메인 값 맞추기(키는 jbslab 도메인 전용)
+  for (const d of DOMAINS) { DOMAIN = d; try { const t = await cadastral({ attrFilter: 'pnu:=:4480034036000540000', size: 1 }); if (t.length) break; } catch (e) { console.log('도메인', d, '실패', e.message); } }
+  console.log('브이월드 도메인 값:', DOMAIN);
+  for (const rq of reqs) {
+    const name = rq.name || rq.pnu || rq.addr;
+    try {
+      let pnus = rq.pnu ? [].concat(rq.pnu) : [];
+      if (!pnus.length && rq.addr) {
+        for (const a of [].concat(rq.addr)) { const r = await searchParcel(a); if (r[0]) pnus.push(r[0].pnu); else console.log('주소 못 찾음', a); }
+      }
+      const targets = [];
+      for (const p of pnus) { const f = await cadastral({ attrFilter: `pnu:=:${p}` }); if (f[0]) targets.push(f[0]); }
+      if (!targets.length) throw new Error('대상 필지를 연속지적에서 못 찾음');
+      let bb = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const t of targets) { const b = bbox(t.geometry); bb = [Math.min(bb[0], b[0]), Math.min(bb[1], b[1]), Math.max(bb[2], b[2]), Math.max(bb[3], b[3])]; }
+      const o = { x: (bb[0] + bb[2]) / 2, y: (bb[1] + bb[3]) / 2, ...kxky((bb[1] + bb[3]) / 2) };
+      const dx = BUF_M / o.kx, dy = BUF_M / o.ky;
+      const around = await cadastral({ geomFilter: `BOX(${bb[0] - dx},${bb[1] - dy},${bb[2] + dx},${bb[3] + dy})` });
+      const tset = new Set(pnus);
+      const T = targets.map((t) => ({ pnu: t.properties.pnu, jibun: t.properties.jibun, jimok: jimokOf(t.properties.jibun), m: toM(t.geometry, o) }));
+      const Tm = T.flatMap((t) => t.m);
+      const nb = [];
+      for (const f of around) {
+        const pr = f.properties; if (tset.has(pr.pnu)) continue;
+        const m = toM(f.geometry, o);
+        const d = minDist(Tm, m);
+        nb.push({ pnu: pr.pnu, jibun: pr.jibun, jimok: jimokOf(pr.jibun), addr: pr.addr, jiga: pr.jiga, m, dist_m: +d.toFixed(1), touch_m: d < 0.5 ? +sharedLen(Tm, m).toFixed(1) : 0, area_m2: +area(m).toFixed(0) });
+      }
+      nb.sort((a, b) => a.dist_m - b.dist_m);
+      // 대상 + 맞닿은 필지는 토지특성·소유구분·토지이용계획까지
+      const detail = async (p) => ({ 토지특성: await ned('getLandCharacteristics', p, { stdrYear: String(new Date().getFullYear()) }), 소유구분: await ned('getPossessionAttr', p), 토지이용계획: await ned('getLandUseAttr', p) });
+      const tgt = [];
+      for (const t of T) tgt.push({ pnu: t.pnu, jibun: t.jibun, jimok: t.jimok, area_m2: +area(t.m).toFixed(1), ...(await detail(t.pnu)) });
+      const touching = nb.filter((x) => x.touch_m > 0);
+      for (const x of touching) Object.assign(x, await detail(x.pnu));
+      const slim = (x) => { const { m, ...r } = x; return r; };
+      const safe = name.replace(/[^\w가-힣 .·-]/g, '').trim();
+      const res = { name, at: new Date().toISOString(), domain: DOMAIN, buffer_m: BUF_M, targets: tgt, touching: touching.map(slim), nearby: nb.filter((x) => !x.touch_m).slice(0, 60).map(slim) };
+      fs.writeFileSync(path.join(OUT, `${safe}.json`), JSON.stringify(res, null, 1));
+      fs.writeFileSync(path.join(OUT, `${safe}.svg`), svgMap({ ...T[0], m: Tm, jibun: T.map((t) => t.jibun).join('·') }, nb.filter((x) => x.dist_m < BUF_M), o));
+      report.push(`- ${name}: 대상 ${T.map((t) => t.jibun).join(', ')} / 맞닿은 필지 ${touching.map((x) => `${x.jibun}(${x.touch_m}m)`).join(', ') || '없음'}`);
+      console.log('완료', name);
+    } catch (e) { report.push(`- ${name}: 실패 — ${e.message}`); console.log('실패', name, e.message); }
+  }
+  fs.writeFileSync(path.join(OUT, '_마지막실행.md'), `# 공부 받기 ${new Date().toISOString()}\n\n${report.join('\n')}\n`);
+  console.log(report.join('\n'));
+})().catch((e) => { console.error(e); process.exit(1); });

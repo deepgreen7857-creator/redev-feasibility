@@ -1,0 +1,44 @@
+# 공부 받기 — 공매·경매로 걸러진 물건의 필지·주변 필지(지번·지목·소유구분·토지특성·토지이용계획)를 브이월드에서 받아 data-gongbu 가지에 쌓음(2026-12-07)
+#  클라우드 Claude는 브이월드에 못 닿음 → tools/gongbu-requests.json 에 물건을 적어 main에 올리면 이 작업이 돌아 결과를 남김
+name: 공부 받기
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/gongbu-requests.json', 'tools/gongbu-fetch.cjs', '.github/workflows/gongbu.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gongbu
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 이전 결과 받기
+        run: |
+          git fetch --depth 1 origin data-gongbu 2>/dev/null && git worktree add out FETCH_HEAD 2>/dev/null || mkdir -p out
+      - name: 브이월드 조회
+        env:
+          VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+        run: |
+          if [ -z "$VWORLD_KEY" ]; then export VWORLD_KEY=$(grep -oP "VWORLD_KEY\s*=\s*'\K[^']+" js/config.js); fi
+          node tools/gongbu-fetch.cjs tools/gongbu-requests.json out/결과 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: data-gongbu 가지에 올리기
+        run: |
+          cd out
+          rm -rf .git 2>/dev/null; git init -q -b data-gongbu
+          git config user.name "jbslab 공부 받기"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "공부 받기 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-gongbu
