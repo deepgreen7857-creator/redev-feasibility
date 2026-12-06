@@ -4,6 +4,9 @@ name: 공부 받기
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [functions-deploy]
+    types: [completed]
   push:
     branches: [main]
     paths: ['tools/gongbu-requests.json', 'tools/gongbu-fetch.cjs', '.github/workflows/gongbu.yml']
@@ -30,7 +33,11 @@ jobs:
       - name: 브이월드 조회
         env:
           VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          VWORLD_PROXY_TOKEN: ${{ secrets.INGEST_TOKEN }}
         run: |
+          # 미국 IP는 브이월드에 막혀 서울 리전 중계 함수(vworldProxy)를 거침 — 주소는 수집 서버 주소(ingestCourt)에서 이름만 바꿈
+          if [ -n "$INGEST_URL" ] && [ -n "$VWORLD_PROXY_TOKEN" ]; then export VWORLD_PROXY="${INGEST_URL%/*}/vworldProxy"; fi
           if [ -z "$VWORLD_KEY" ]; then export VWORLD_KEY=$(grep -oP "VWORLD_KEY\s*=\s*'\K[^']+" js/config.js); fi
           node tools/gongbu-fetch.cjs tools/gongbu-requests.json out/결과 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: data-gongbu 가지에 올리기

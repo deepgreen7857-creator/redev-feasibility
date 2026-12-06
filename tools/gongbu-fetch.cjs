@@ -10,7 +10,9 @@ const [REQ, OUT] = process.argv.slice(2);
 const KEY = process.env.VWORLD_KEY;
 const DOMAINS = [process.env.VWORLD_DOMAIN, 'https://www.jbslab.co.kr', 'https://jbslab.co.kr', 'www.jbslab.co.kr'].filter(Boolean);
 const BUF_M = Number(process.env.GONGBU_BUFFER_M) || 60;   // 주변 필지 범위(m)
-if (!REQ || !OUT || !KEY) { console.error('사용법: VWORLD_KEY=… node tools/gongbu-fetch.cjs <요청.json> <출력 폴더>'); process.exit(1); }
+const PROXY = process.env.VWORLD_PROXY;   // 서울 리전 중계 함수(vworldProxy) — GitHub 서버(미국 IP)는 브이월드에 막힘
+const PROXY_TOKEN = process.env.VWORLD_PROXY_TOKEN;
+if (!REQ || !OUT || (!KEY && !PROXY)) { console.error('사용법: VWORLD_KEY=… node tools/gongbu-fetch.cjs <요청.json> <출력 폴더>'); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let DOMAIN = DOMAINS[0];
@@ -18,7 +20,11 @@ let DOMAIN = DOMAINS[0];
 async function getJson(url) {
   for (let i = 0; i < 3; i++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      let res;
+      if (PROXY) {
+        const params = Object.fromEntries([...url.searchParams].filter(([k]) => k !== 'key' && k !== 'domain'));
+        res = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PROXY_TOKEN}` }, body: JSON.stringify({ path: url.pathname.replace(/^\//, ''), params }), signal: AbortSignal.timeout(30000) });
+      } else res = await fetch(url, { signal: AbortSignal.timeout(20000) });
       const t = await res.text();
       try { return JSON.parse(t); } catch { throw new Error(`JSON 아님: ${t.slice(0, 200)}`); }
     } catch (e) { if (i === 2) throw e; await sleep(1500); }
@@ -91,8 +97,8 @@ function svgMap(target, feats, o) {
   const reqs = JSON.parse(fs.readFileSync(REQ, 'utf8'));
   const report = [];
   // 도메인 값 맞추기(키는 jbslab 도메인 전용)
-  for (const d of DOMAINS) { DOMAIN = d; try { const t = await cadastral({ attrFilter: 'pnu:=:4480034036000540000', size: 1 }); if (t.length) break; } catch (e) { console.log('도메인', d, '실패', e.message); } }
-  console.log('브이월드 도메인 값:', DOMAIN);
+  for (const d of (PROXY ? [] : DOMAINS)) { DOMAIN = d; try { const t = await cadastral({ attrFilter: 'pnu:=:4480034036000540000', size: 1 }); if (t.length) break; } catch (e) { console.log('도메인', d, '실패', e.message); } }
+  console.log(PROXY ? '브이월드: 서울 중계 함수 경유' : `브이월드 도메인 값: ${DOMAIN}`);
   for (const rq of reqs) {
     const name = rq.name || rq.pnu || rq.addr;
     try {

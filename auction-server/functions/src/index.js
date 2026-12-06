@@ -1034,3 +1034,21 @@ exports.ingestCourt = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY, DATA
   res.json({ ok: true, received: Array.isArray(body.items) ? body.items.length : 0, saved: items.length, changed: needDetail.length, enriched, enrichLeft });
 });
 
+
+// POST /vworldProxy  머리글 Authorization: Bearer <COURT_INGEST_TOKEN>  본문 { path: 'req/data' | 'req/search' | 'ned/data/<op>', params: {…} }
+//  (2026-12-07) GitHub 서버(미국 IP)는 브이월드에 막힘 → '공부 받기'(.github/workflows/gongbu.yml)가 서울 리전의 이 함수를 거쳐 조회. 인증키·도메인은 여기서 붙임, api.vworld.kr 세 경로만 허용.
+exports.vworldProxy = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY], timeoutSeconds: 60, memory: '256MiB', cors: false }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).send('POST만 받습니다'); return; }
+  const auth = String(req.get('authorization') || '');
+  if (!COURT_INGEST_TOKEN.value() || auth !== `Bearer ${COURT_INGEST_TOKEN.value()}`) { res.status(401).send('토큰이 맞지 않습니다'); return; }
+  const { path: p, params } = req.body || {};
+  if (!/^(req\/data|req\/search|ned\/data\/[A-Za-z]+)$/.test(String(p || ''))) { res.status(400).json({ ok: false, error: '허용하지 않는 경로' }); return; }
+  const u = new URL(`https://api.vworld.kr/${p}`);
+  for (const [k, v] of Object.entries(params || {})) if (v != null && k !== 'key' && k !== 'domain') u.searchParams.set(k, String(v));
+  u.searchParams.set('key', VWORLD_KEY.value());
+  u.searchParams.set('domain', vworld.DOMAIN);
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(25000) });
+    res.status(r.status).type('application/json').send(await r.text());
+  } catch (e) { res.status(502).json({ ok: false, error: e.message.slice(0, 200) }); }
+});
