@@ -116,7 +116,7 @@
 
 ## 파일 관리(2026-12-06 사용자 요구 — '소스가 길어지면 오류가 나니 나눠서 저장, 파일이 계속 늘어나니 관리 체계를 갖춰야')
 1. **한 파일 = 한 역할.** 코드 파일 맨 위 주석 첫 줄에 '이 파일이 하는 일'을 쓴다. `tools/file-map.js`가 이 줄로 `docs/파일지도.md`를 자동으로 만든다(손으로 고치지 말 것)
-2. **크기 기준:** 코드(.js·.cjs·.mjs·.jsx·.html) 3만 자. 계산 엔진(shared/arch-geom·site-plan·arch-check·simple-plan·feas·topo)만 4만 자. 판단 자료(judge·review .json) 15만 바이트 — 넘는 자료는 월별 파일로 나누고 화면은 색인으로 읽음
+2. **크기 기준:** 코드(.js·.cjs·.mjs·.jsx·.html) 3만 자. 계산 엔진(shared/arch-geom·site-plan·arch-check·simple-plan·feas·topo)만 4만 자. 판단 자료(judge·review .json) 15만 바이트 — `node tools/roll-data.js`가 지난 기록(picks는 지난 달, items·land는 마지막 회차 14일 지난 물건)을 '이름-보관-YYYY-MM.json'으로 옮김(지우지 않음). 화면은 `JbsPriv.jsonAll(주소)`로 원래 파일 + 보관을 이어 읽음 — 판단 자료를 읽는 새 화면도 jsonAll을 쓸 것. 자료를 고치는 정기 작업은 커밋 전에 roll-data를 돌림
 3. **나누는 법:** 기능 단위로(줄 수로 자르지 않음). /urban은 번호 뒤 b(예: 09b), 묶음 객체는 다음 파일에서 Object.assign. 새 파일도 맨 위 역할 주석. 불러오는 곳(index.html script·worker importScripts)·CLAUDE.md 표·bump-versions를 같이. 나누기 전·후 동작 기록 비교 다름 0
 4. **안 쓰는 파일:** 지도에 '부르는 곳 (없음)'으로 뜸 — 지울지 사용자에게 확인
 5. **백업 파일(.bak·bak-) 만들지 않음:** 되돌릴 일은 git 기록으로. 2026-12-06 저장소에 쌓였던 46개 정리(git 기록에 남아 있음)

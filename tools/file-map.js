@@ -4,7 +4,7 @@
 //
 //  관리 규칙(CLAUDE.md '파일 관리'와 같음)
 //   1. 한 파일 = 한 역할. 코드 파일 맨 위 주석 첫 줄에 '이 파일이 하는 일'을 쓴다(이 도구가 지도에 그대로 옮김)
-//   2. 크기 기준: 코드 3만 자(계산 엔진 shared/arch-geom.js 등 ENGINE은 4만 자), 판단 자료(judge·review .json) 15만 바이트
+//   2. 크기 기준: 코드 3만 자(계산 엔진 shared/arch-geom.js 등 ENGINE은 4만 자), 판단 자료(judge·review .json) 15만 바이트 — 지난 기록은 tools/roll-data.js가 '이름-보관-YYYY-MM.json'으로 옮김(보관 파일은 기준에서 뺌)
 //      넘으면 그 파일을 고치는 작업 안에서 기능 단위로 나눈다. 나눈 뒤 동작 기록 비교로 다름 0 확인
 //   3. 어느 페이지·코드에서도 부르지 않는 코드 파일은 '안 쓰는 파일'로 표시 — 지울지 사용자 확인
 //   4. 백업 파일(.bak·bak-)은 저장소에 두지 않는다(git 기록에 이미 남음). 새로 만들지 말 것
@@ -50,7 +50,7 @@ for (const [f, s] of bodies) {
   if (!role) problems.noRole.push(f);
   if (!users.length) problems.unused.push(f);
 }
-for (const f of all.filter(f => /^(judge|review)\/[^/]+\.json$/.test(f) && !isBak(f))) {
+for (const f of all.filter(f => /^(judge|review)\/[^/]+\.json$/.test(f) && !isBak(f) && !/-보관/.test(f))) {   // 보관 파일은 고치지 않으니 기준에서 뺌
   const n = fs.statSync(path.join(ROOT, f)).size;
   if (n > DATA_LIMIT) problems.big.push(`${f} ${Math.round(n / 1000)}KB(기준 ${DATA_LIMIT / 1000}KB)`);
 }

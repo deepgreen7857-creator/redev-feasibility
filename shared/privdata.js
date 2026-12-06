@@ -76,5 +76,16 @@
     });
   }
 
-  window.JbsPriv = { json: json, forget: function () { setPass(''); } };
+  // 월별로 나눈 자료(2026-12-06 파일 관리 — 15만 바이트 넘는 판단 자료는 지난 달 것을 '이름-보관-YYYY-MM.json'으로 옮김)
+  //  jsonAll('picks.json') = picks.json(이번 달) + picks-보관.json에 적힌 달들(새 달 먼저)을 이어 붙인 배열. 보관 목록이 없으면 원래 파일만
+  function jsonAll(url) {
+    var base = url.replace(/\.json(\?.*)?$/, '');
+    return Promise.all([json(url), json(base + '-보관.json').catch(function () { return []; })]).then(function (r) {
+      var months = (r[1] || []).slice().sort().reverse();
+      return Promise.all(months.map(function (m) { return json(base + '-보관-' + m + '.json').catch(function () { return []; }); }))
+        .then(function (parts) { return parts.reduce(function (all, p) { return all.concat(p || []); }, (r[0] || []).slice()); });
+    });
+  }
+
+  window.JbsPriv = { json: json, jsonAll: jsonAll, forget: function () { setPass(''); } };
 })();
