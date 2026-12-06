@@ -25,7 +25,7 @@
 ## /urban (정비구역 지정·정비계획 검토)
 - 목적: ① 정비구역을 새로 지정하려 할 때 구역계·요건·계획을 잡아 보기 ② 제출된 정비구역(토지조서·구역계)의 적정성 검토. 검토 기능은 '자동으로 고쳐 주기'보다 '문제를 찾아 보여 주기'가 먼저(예: 제출 조서 폐합 검토는 갇힌 필지·도로를 자동으로 채우지 않음)
 - 구역계·조서 검토 기능은 사업성 검토(본 화면)에도 똑같이 붙일 것
-- `urban/index.html` + `urban/js/` 14개(01~12, 04b·10b)(화면 코드, 아래 '/urban 파일 지도') + `urban/rules/incheon.json`(인천 조례 기준값, 원문 대조본)
+- `urban/index.html` + `urban/js/` 15개(01~12, 04b·09b·10b)(화면 코드, 아래 '/urban 파일 지도') + `urban/rules/incheon.json`(인천 조례 기준값, 원문 대조본)
 
 ### /urban 파일 지도 — 고칠 곳을 여기서 찾고 그 파일만 열 것(2026-11-08, 예전 urban.js 33만 자 한 파일을 기능별로 나눔)
 - 사용자 요구(2026-11-08): '40만 자를 다 읽느라, 일부만 읽고 고쳐서 다른 데가 깨지느라 토큰을 너무 날렸다' → **고칠 기능의 파일만 읽는다.** 통째로 다 읽지 말 것
@@ -41,7 +41,8 @@
 | 단지 출입구(주·부·주차장) 위치 가정·추천, 건축선·출입 계획(건축한계선·전면공지·차량출입 불허구간·공공보행통로·공개공지) | `06-gate.js` | GATE BLINE (설명 칸은 10-panel-plan.js blineSection·bindBline) |
 | 화면 상태·예시/지도 전환·출처 줄(구역명 칸)·실제 지도 그리기 | `07-state-map.js` | S setSource renderSourceBar LM initLeaflet drawLeaflet |
 | 개략 배치 지도(배치 엔진 작업 스레드)·지도 그리기·꼭짓점 편집·GeoJSON·예시 지적도 SVG | `08-arch.js` | ARCHLAY startMapDraw toggleEdit parcelFill drawSvg |
-| 오른쪽 설명 칸 ①: 단계 이동·구역 현황·요건판정·계획·작성 안내·도면 | `09-panel.js` | render stepNav syncTitle renderZone renderReq renderPlan drawingSection |
+| 오른쪽 설명 칸 ①: 단계 이동·구역 현황·요건판정·계획 | `09-panel.js` | render stepNav syncTitle renderZone renderReq renderPlan |
+| 오른쪽 설명 칸 ①-2: 기반시설 안내(부족분 채우기·진입도로·무상양도 금액·추후 할 일·기존 시설 판정)·정비기반시설도 올리기 | `09b-panel-infra.js` | sideWOf fillGuide shortGuide entrySection moneyBox todoSection giSection drawingAuto drawingSection bindDrawing |
 | 오른쪽 설명 칸 ②: 기반시설·혼합·넘겨주기 | `10-panel-plan.js` | infraSection bindInfra mixSection handoff handoffSection |
 | 오른쪽 설명 칸 ③: 개략 배치·출입구 추천·자동 진행·건축선·사업성·적용 기준 | `10b-panel-arch.js` | renderArch gateSugHtml gateEntryHtml AUTO gateSection blineSection renderBiz renderRules |
 | 구역계 만들기 도구(지번·조서·필지 맞추기·참고 도면)·구역계 자르기 | `11-zonetool.js` | ZK CUT |
@@ -109,7 +110,8 @@
 4. 화면 연결 시험: `node tools/ui-test/project-ui.js`(사업명 이어짐 23항목) · `node tools/ui-test/sync-ui.js`(두 컴퓨터 이어서 하기 18항목) · `node tools/ui-test/zone-ui.js`(구역 이어짐 18항목) — 실패 0
 5. /urban을 '옮기기·정리'만 했으면(기능 변경 없음) 고치기 전·후 동작 기록이 같아야 함: `node tools/ui-test/urban-ui.js . /tmp/전.json` → 고침 → `node tools/ui-test/urban-ui.js . /tmp/후.json` → `node tools/ui-test/urban-ui.js --비교 /tmp/전.json /tmp/후.json`(다름 0). 기능을 바꿨으면 다른 항목이 바꾼 곳뿐인지 확인
 6. 고친 화면의 기존 시험(tools/ui-test/*-ui.js) + 1~8탭 콘솔 오류 확인
-7. push 직전 `git pull --rebase` — 다른 대화가 같은 파일을 고쳤으면 합친 뒤 2~4를 다시
+7. `node tools/check-size.js` — 코드 6만 자·자료(judge·review json) 30만 바이트를 넘은 파일 목록(2026-12-06 사용자 요구 '길어지면 나눠서 저장'). 이번에 고친 파일이 목록에 있으면 그 작업 안에서 기능 단위로 나눌 것(/urban은 번호 뒤 b, 묶음은 Object.assign 방식). 나눌 때는 고치기 전·후 동작 기록 비교(5번)로 다름 0 확인
+8. push 직전 `git pull --rebase` — 다른 대화가 같은 파일을 고쳤으면 합친 뒤 2~4를 다시
 
 ## 다른 컴퓨터와 이어서 하기(shared/workfile.js checkNewer, 2026-11-08)
 - 2026-11-13 바꿈(사용자 결정 '서버가 원본'): 이 컴퓨터에 안 올린 변경이 없으면(지금 작업 지문 = jbsw:lastCloudHash, 또는 빈 작업) 묻지 않고 홈페이지 최신 버전으로 바로 맞추고 다시 엶(sessionStorage 'jbsw:adopted' → 5초 알림). 아래 띠는 두 컴퓨터 변경이 부딪칠 때만. 시험 sync-ui 18항목
