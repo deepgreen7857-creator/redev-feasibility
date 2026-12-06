@@ -42,6 +42,31 @@ jobs:
         working-directory: auction-server/functions
         run: npm ci
 
+      # 키 바꾸기(2026-12-07): GitHub 비밀값에 새 키를 넣고 이 작업을 돌리면 서버 비밀값도 같은 값으로 바뀜.
+      # 비어 있는 것은 건드리지 않음. 서버 COURT_INGEST_TOKEN = GitHub INGEST_TOKEN(공매 수집이 같은 값을 씀).
+      - name: 서버 비밀값 맞추기(GitHub 비밀값 → 서버)
+        if: steps.chk.outputs.ok == '1'
+        working-directory: auction-server
+        env:
+          SA: ${{ secrets.FIREBASE_SA }}
+          S_DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          S_VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+          S_COURT_INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          S_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          for n in DATA_GO_KR_KEY VWORLD_KEY COURT_INGEST_TOKEN ANTHROPIC_API_KEY; do
+            v="$(printenv "S_$n" || true)"
+            if [ -n "$v" ]; then
+              printf '%s' "$v" | npx -y firebase-tools@latest functions:secrets:set "$n" --data-file=- --project jbslab-auction --non-interactive --force >/dev/null
+              echo "- 서버 비밀값 $n 맞춤" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $n: GitHub 비밀값 없음 → 그대로 둠" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          rm -f "$RUNNER_TEMP/sa.json"
+
       - name: 배포(함수 + Firestore 규칙)
         if: steps.chk.outputs.ok == '1'
         working-directory: auction-server
@@ -51,4 +76,7 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx -y firebase-tools@latest deploy --only functions,firestore:rules --project jbslab-auction --non-interactive --force
+          # 배포한 함수가 쓰지 않는 예전 비밀값 버전(유출됐을 수 있는 옛 키)은 지움
+          npx -y firebase-tools@latest functions:secrets:prune --project jbslab-auction --non-interactive --force || echo "- 예전 비밀값 버전 지우기 실패(배포는 됨)" >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/sa.json"
+          echo "배포 끝" >> "$GITHUB_STEP_SUMMARY"
