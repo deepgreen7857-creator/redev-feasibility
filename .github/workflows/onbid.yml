@@ -16,6 +16,9 @@ on:
     branches: [main]
     paths: ['.github/workflows/onbid.yml']
 
+permissions:
+  contents: write
+
 concurrency:
   group: onbid
   cancel-in-progress: false
@@ -31,7 +34,7 @@ jobs:
           node-version: 22
       - name: 필요한 것만 설치(브라우저 없음)
         working-directory: court-collector
-        run: npm install --no-save --no-audit --no-fund --ignore-scripts fast-xml-parser@4
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts fast-xml-parser@4 && mkdir -p ../auction-server/functions/node_modules && cp -r node_modules/* ../auction-server/functions/node_modules/
       - name: 수집
         working-directory: court-collector
         env:
@@ -47,6 +50,25 @@ jobs:
             echo "INGEST_URL·INGEST_TOKEN 비밀값이 없어 시험 실행(--dry --limit 5)만 합니다." >> "$GITHUB_STEP_SUMMARY"
             node src/onbid-bulk.cjs --dry --limit 5
           fi
+      - name: 분석 자료 묶음(data-onbid 가지) — 클라우드 Claude '공매 매일 검토'가 읽음
+        if: always()
+        env:
+          DATA_GO_KR_KEY_SECRET: ${{ secrets.DATA_GO_KR_KEY }}
+          PACK_MINUTES: '100'
+        run: |
+          if [ -n "$DATA_GO_KR_KEY_SECRET" ]; then export DATA_GO_KR_KEY="$DATA_GO_KR_KEY_SECRET"; fi
+          IN=$(ls -d onbid-out/*/ 2>/dev/null | sort | tail -1)
+          if [ -z "$IN" ]; then echo "목록 폴더 없음 — 건너뜀" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          rm -rf prev pack
+          git fetch --depth 1 origin data-onbid 2>/dev/null && git worktree add prev FETCH_HEAD 2>/dev/null || mkdir -p prev
+          node court-collector/src/onbid-pack.cjs "$IN" prev pack | tee -a "$GITHUB_STEP_SUMMARY"
+          cd pack
+          git init -q -b data-onbid
+          git config user.name "jbslab 공매 수집"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "공매 분석 자료 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-onbid
       - name: 요약
         if: always()
         working-directory: court-collector
