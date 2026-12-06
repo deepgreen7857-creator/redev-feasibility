@@ -22,9 +22,12 @@ function infraSection(a, pl) {
   else if (((Z.zones[a.key] || {}).infra || {}).noPair) rows.push(['따로 놓음', 0, `공원·녹지와 종교용지를 각자 따로 놓았습니다. <button type="button" class="btn ghost sm" id="repair">맞닿으면 한 띠로 묶기</button>`]);
   if (inf.paired && inf.paired.custom) rows.push(['나눔선 조정', 0, `맞닿은 ${{ park: '공원·녹지', rel: '종교용지', school: '학교용지' }[inf.paired.kinds[0]]} ${fmt(inf.paired.a1)}㎡ · ${{ park: '공원·녹지', rel: '종교용지', school: '학교용지' }[inf.paired.kinds[1]]} ${fmt(inf.paired.a2)}㎡ (합 ${fmt(inf.paired.total)}㎡ 그대로, 위 면적에 반영) <button type="button" class="btn ghost sm" id="resetSplit">처음 나눔으로</button>`]);
   if (inf.absorbed >= 1) rows.push(['자투리 편입', 0, `큰 공동주택 획지와 떨어져 갇힌 1,000㎡ 미만 조각 ${fmt(inf.absorbed)}㎡를 가장 많이 맞닿은 공원·학교·대체부지에 붙였습니다(위 면적에 포함).`]);
-  if (inf.szSchool.A > 0) rows.push(['학교용지', inf.schoolArea, `${szTxt(inf.szSchool) || '입력값'} — 교육청 협의로 정함. 정비기반시설이 아니어서 신설(무상귀속) 면적에는 넣지 않음`]);
+  if (inf.szSchool.A > 0) rows.push(['학교용지', inf.schoolArea, `${szTxt(inf.szSchool) || (inf.schoolAuto ? `가정값 ${fmt(inf.schoolAuto)}㎡ — 재개발 ${fmt(inf.scaleRule.school.min_units)}세대 이상(지금 ${fmt(inf.units)}세대)이라 학교 신설을 가정함. 학교필요권역 여부·면적은 교육청 협의로 정함 <button type="button" class="btn ghost sm" id="schoolOff">학교 빼기</button>` : '입력값')} — 정비기반시설이 아니어서 신설(무상귀속) 면적에는 넣지 않음`]);
+  else if (P.schoolAuto === false && P.type === 'redev') rows.push(['학교용지', 0, `학교 가정을 뺐습니다. <button type="button" class="btn ghost sm" id="schoolOn">대규모 재개발 학교 가정 다시 넣기</button>`]);
+  if (inf.floorAdd >= 1) rows.push(['규모 하한 보정', inf.floorAdd, `재개발 ${fmt(inf.scaleRule.redev_large.min_area_m2)}㎡ 이상 구역 — 위 항목 합이 구역의 ${fmt(inf.scaleRule.redev_large.infra_floor_ratio * 100)}%보다 작아 모자라는 만큼 더함(구역 안 신설 도로·완충녹지 등, 위치 미정). 근거: 인천 재개발 고시 사례(15만㎡급 정비기반시설 22.1%) — 사례 1건 가정값 <button type="button" class="btn ghost sm" id="floorOff">보정 빼기</button>`]);
+  else if (P.infraFloor === false && P.type === 'redev') rows.push(['규모 하한 보정', 0, `보정을 뺐습니다. <button type="button" class="btn ghost sm" id="floorOn">다시 넣기</button>`]);
   if (inf.green) rows.push(['녹지', inf.green, '완충녹지·경관녹지·연결녹지 등(입력값) — 지도에는 그리지 않음']);
-  if (inf.other) rows.push(['그 밖의 정비기반시설', inf.other, '공용주차장·공공공지·광장·소방용수시설 등(입력값) — 도정법 제2조제4호·영 제3조']);
+  if (inf.other - (inf.floorAdd || 0) >= 1) rows.push(['그 밖의 정비기반시설', inf.other - (inf.floorAdd || 0), '공용주차장·공공공지·광장·소방용수시설 등(입력값) — 도정법 제2조제4호·영 제3조']);
   if (inf.pubB) rows.push(['공공청사 등', inf.pubB, '정비기반시설이 아님(입력값). 기부채납·공공기여로 다루며 신설(무상귀속) 면적에는 넣지 않음']);
   if (inf.relAll.length || inf.relManual) {
     const chips = inf.relAll.map(p => `<label class="rel-chip"><input type="checkbox" data-rel="${esc(p.pnu)}" ${inf.rel.includes(p) ? 'checked' : ''}> ${esc(p.jibun)} (${fmt((p.base ?? p.area))}㎡)</label>`).join(' ');
@@ -97,6 +100,7 @@ function bindInfra(a) {
   on('placePark', () => { S.placing = 'park'; $id('lmap').classList.add('picking'); toast('지도에서 공원을 둘 자리를 누르세요'); });
   on('placeSchool', () => { S.placing = 'school'; $id('lmap').classList.add('picking'); toast('지도에서 학교용지를 둘 자리를 누르세요'); });
   on('refetchRoads', () => { const z = Z.zones[S.region]; if (z) { delete z.roads; saveZ(); INFRA.memo = {}; INFRA.fetchRoads(S.region); render(); } });
+  [['schoolOff', 'schoolAuto', false], ['schoolOn', 'schoolAuto', true], ['floorOff', 'infraFloor', false], ['floorOn', 'infraFloor', true]].forEach(([id, k, v]) => { const b = document.getElementById(id); if (b) b.onclick = () => { P[k] = v; saveP(); INFRA.memo = {}; render(); }; });
   const pm = document.getElementById('parkMode'); if (pm) { pm.value = P.parkMode; pm.onchange = () => { P.parkMode = pm.value; saveP(); INFRA.memo = {}; render(); }; }
   { const pp = document.getElementById('parkPct'); if (pp) pp.onchange = () => { P.parkPct = Math.min(30, Math.max(0.5, num(pp.value) || 5)); saveP(); INFRA.memo = {}; render(); }; }
   const zi = () => { const z = Z.zones[S.region]; if (!z) return null; z.infra = z.infra || {}; return z.infra; };

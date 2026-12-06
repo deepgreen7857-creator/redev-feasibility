@@ -318,6 +318,13 @@ function bindBline(a) {
   side.querySelectorAll('[data-blopen]').forEach(e => e.onchange = () => { const o = (st().open || [])[+e.dataset.blopen]; if (o) { o.area = Math.max(10, num(e.value)); BLINE.changed(); } });
   side.querySelectorAll('[data-blopendel]').forEach(b => b.onclick = () => { (st().open || []).splice(+b.dataset.blopendel, 1); BLINE.changed(); });
 }
+// 사업성 숫자를 믿기 전에 볼 것(2026-12-06 C구역 대조 — 작업기준서 오류기록 10): 세대수 조회가 덜 끝났거나 비례율이 현실 범위를 크게 벗어나면 화면에 알림
+function bizChecks(a, pl, b) {
+  const out = [], rp = b.ratio * 100;
+  if (a.needUnits) out.push(`공동주택(다세대·연립·아파트) <b>${fmt(a.needUnits)}동의 세대수를 아직 모릅니다</b> — 세대마다 소유자가 따로라 토지등소유자 ${fmt(a.owners)}명은 실제보다 적고, 조합원·일반분양 세대도 틀립니다. 위 '건축물대장으로 연도·세대수 채우기'가 끝난 뒤 숫자를 보세요.`);
+  if (rp > 150) out.push(`추정 비례율 ${rp.toFixed(0)}%는 실제 정비사업(대개 80~120%)보다 훨씬 높습니다. 종전자산(${won(b.prior)} — 공시지가 × ${b.A.priorMul}배 어림)이 낮게 잡혔거나 일반분양가(${fmt(b.A.generalPrice)}만원/평)가 높을 수 있습니다. 감정평가·인근 분양가를 넣어 다시 보세요.`);
+  return out.length ? `<div class="hint warn" style="margin:8px 0">${out.map(t => `<p style="margin:4px 0">⚠ ${t}</p>`).join('')}</div>` : '';
+}
 function renderBiz(a) {
   const pl = plan(a), b = biz(a, pl), rp = b.ratio * 100;
   const tone = rp >= 100 ? 'ok' : rp >= 80 ? 'warn' : 'bad';
@@ -330,6 +337,7 @@ function renderBiz(a) {
     <div class="kpi"><div class="l">추정 비례율</div><div class="big" style="color:var(--${tone})">${rp.toFixed(1)}%</div><div class="f">(총수입 − 총사업비) ÷ 종전자산</div></div>
     <div class="kpi"><div class="l">조합원 평균 분담금 (84㎡형)</div><div class="big">${won(b.contrib)}</div><div class="f">84㎡형 조합원분양가 ${won(b.price84)} − 평균 권리가액 ${won(b.right)}</div></div>
   </div>
+  ${bizChecks(a, pl, b)}
   <h3>가정값 <span class="badge a">가정값 — 사업성 검토 첫 화면(★빠른 사업성)과 같은 값을 씁니다</span></h3>
   <div class="form">
     ${priorFields}

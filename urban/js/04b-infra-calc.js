@@ -9,7 +9,7 @@ Object.assign(INFRA, {
   compute(a, units, opt = {}) {
     const id = a.key, z = Z.zones[id];
     if (!D.map || !z || !z.geojson) return null;
-    const mk = [id, units, opt.roadAdd || 0, a.area, P.infraMode, P.autoAbsorb, P.parkMode, P.sideRoadW, P.schoolArea, P.otherInfra, P.greenInfra, P.pubBldg, P.valMult, P.roadWork, P.parkWork, P.keepInnerRoads, JSON.stringify(z.infra || {}), z.roads && z.roads.at, Object.keys(z.inArea || {}).length].join('|');
+    const mk = [id, units, opt.roadAdd || 0, a.area, P.infraMode, P.autoAbsorb, P.parkMode, P.sideRoadW, P.schoolArea, P.schoolAuto, P.infraFloor, P.type, P.otherInfra, P.greenInfra, P.pubBldg, P.valMult, P.roadWork, P.parkWork, P.keepInnerRoads, JSON.stringify(z.infra || {}), z.roads && z.roads.at, Object.keys(z.inArea || {}).length].join('|');
     if (this.memo[mk]) return this.memo[mk];
     const zone = z.geojson, items = [];
     const W = this.entryWidth(units), sideW = num(P.sideRoadW) || 8;
@@ -159,7 +159,10 @@ Object.assign(INFRA, {
       } catch (er) { paired = false; }
     }
     // 3) 학교·기타
-    const szSchool = this.sizeOf(z, 'school', num(P.schoolArea), a.area), schoolA = szSchool.A;
+    // 학교용지: 입력값이 없으면 재개발 대규모(세대수 기준) 가정값 — incheon.json infra_scale_check.school(교육청 협의 전, 2026-12-06 C구역 대조)
+    const SC = (typeof J !== 'undefined' && J && J.infra_scale_check) || null;
+    const schoolAuto = (!num(P.schoolArea) && P.schoolAuto !== false && P.type === 'redev' && SC && SC.school && units >= SC.school.min_units) ? SC.school.site_m2 : 0;
+    const szSchool = this.sizeOf(z, 'school', num(P.schoolArea) || schoolAuto, a.area), schoolA = szSchool.A;
     const schoolC = inf.schoolC || (() => { const [la, lo] = parkC; return [la, lo + (Math.sqrt(parkNeed || 1) + Math.sqrt(schoolA || 1)) / 2 / (Math.cos(la * Math.PI / 180) * 111320)]; })();
     let schoolGeom = fitOn('school') && schoolA > 0 ? fitRun('school', schoolA, { rel: relGeom, park: parkGeom }, [roadGeom, relGeom, parkGeom]) : null;
     if (!schoolGeom) schoolGeom = this.block(schoolC, schoolA, zone, avoid0 ? (parkGeom ? safeUnion([avoid0, parkGeom]) : avoid0) : parkGeom, szSchool.asp);
@@ -273,7 +276,15 @@ Object.assign(INFRA, {
     if ((relC || merged.rel || relGrown) && relGeom) relArea = turf.area(relGeom);
     const parkArea = parkGeom ? turf.area(parkGeom) : 0, schoolArea = schoolGeom ? turf.area(schoolGeom) : 0;
     // green: 완충·경관·연결녹지 등 · other: 공용주차장·공공공지·광장 등 그 밖의 정비기반시설 · pubB: 공공청사 등(정비기반시설 아님) — 모두 입력값, 지도에는 그리지 않음
-    const other = drw ? drw.otherA : num(P.otherInfra), green = drw ? drw.greenA : num(P.greenInfra), pubB = drw ? drw.pubA : num(P.pubBldg);
+    const green = drw ? drw.greenA : num(P.greenInfra), pubB = drw ? drw.pubA : num(P.pubBldg);
+    let other = drw ? drw.otherA : num(P.otherInfra);
+    // 규모 하한 보정(재개발 10만㎡ 이상): 위치 제안(경계 도로 확폭·법정 공원)만으로는 구역 안 신설 도로·완충녹지 등이 빠져 비율이 너무 작게 나옴(C구역 6.6% vs 고시 22.1%)
+    //  → 정비기반시설 합이 하한(incheon.json infra_scale_check.redev_large)보다 작으면 모자라는 만큼 '그 밖의 정비기반시설(규모 하한 보정)'으로 더함. 위치는 정하지 않음(지도에 안 그림)
+    let floorAdd = 0;
+    if (!drw && P.type === 'redev' && P.infraFloor !== false && SC && SC.redev_large && a.area >= SC.redev_large.min_area_m2) {
+      const now = roadArea + (P.keepInnerRoads ? innerFull : 0) + parkArea + green + other, need = a.area * SC.redev_large.infra_floor_ratio;
+      if (now < need) { floorAdd = need - now; other += floorAdd; }
+    }
     const total = roadArea + (P.keepInnerRoads ? innerFull : 0) + parkArea + green + schoolArea + other + pubB + relArea;
     // 확보 목표: 구역 안 기존 공공시설(도로·구거 등 공공 지목 필지) + 도시계획시설 — 겹치는 땅은 한 번만
     let keepGeom = null, keepArea = 0, keepAll = 0, facArea = 0;
@@ -308,6 +319,7 @@ Object.assign(INFRA, {
       giAll, keepArea, keepAll, facArea, facList, money, newArea, short, roadAdd: opt.roadAdd || 0, entry,
       widenExtra, paired, lots, merged, mergeList, skipped, absorbed, parkC, schoolC, relC, fitMsg, relCenter: relGeom ? (() => { const c = turf.centroid(relGeom).geometry.coordinates; return [c[1], c[0]]; })() : null,
       relAll, rel, relLand, relArea, relGeom, relManual: szRel.mode !== 'auto', szPark, szSchool, szRel, parkLegal, parkExist,
+      floorAdd, schoolAuto, scaleRule: SC,
       W, sideW, units, items, roadGeom, roadArea, inner, innerArea, innerFull, innerOcc, legal, parkNeed, parkGeom, parkArea, green, pubB, schoolGeom, schoolArea, other, total,
       ratio: a.area ? total / a.area : 0, roadsReady: !!z.roads, edge: z.roads ? z.roads.edge : [], drawing: drw,
     };
