@@ -108,6 +108,39 @@ function track(it) {
   }
   console.log(`[${NOW}] 범위 물건 ${items.length}건 (A ${items.filter((x) => x.track === 'A').length} · B ${items.filter((x) => x.track === 'B').length} · P ${items.filter((x) => x.track === 'P').length}) · 오늘 새로 ${items.filter((x) => x.firstSeen === TODAY).length}`);
 
+  // 1-2) 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가) — (2026-12-07 고침) 원문보다 먼저, 우리가 검토·예측한 물건부터.
+  //  온비드 목록은 낙찰·취소되면 물건이 빠지므로 결과는 끝난 직후에 받아 두어야 채점(review/공매-예측채점.json, tools/onbid-score.cjs)이 된다.
+  //  예전엔 원문을 먼저 받느라 결과 확인 시간이 10분뿐이라 첫 묶음 결과가 3건이었음.
+  const watched = new Set();
+  for (const rel of ['review/공매-예측채점.json', 'review/items.json', 'review/land.json']) {
+    const txt = (() => { try { return fs.readFileSync(path.join(REPO, rel), 'utf8'); } catch { return ''; } })();
+    for (const m of txt.matchAll(/(\d{4}-\d{4,5}-\d{3,6})/g)) watched.add(m[1]);
+  }
+  const resById = new Map(prevResults.map((r) => [`${r.id}|${r.round}`, r]));
+  const ended = items.filter((x) => x.bidEnd && String(x.bidEnd) < NOW && !resById.has(`${x.id}|${x.round}`) && x.cltrMngNo && x.pbctCdtnNo)
+    .sort((a, b) => (watched.has(b.cltrMngNo) - watched.has(a.cltrMngNo)) || (String(b.bidEnd) > String(a.bidEnd) ? 1 : -1));
+  let rN = 0;
+  const resDeadline = Date.now() + Math.min(40 * 60e3, Math.max(5 * 60e3, (DEADLINE - Date.now()) * 0.35));
+  for (const it of ended) {
+    if (Date.now() > resDeadline || Date.now() > DEADLINE - 20 * 60e3) break;
+    try {
+      const info = await paced(() => onbid.fetchBidInfo({ cltrMngNo: it.cltrMngNo, pbctCdtnNo: it.pbctCdtnNo, serviceKey: KEY, fetcher: apiFetch }));
+      const result = onbid.resultFor({ round: it.round, minBid: it.minBid }, info);
+      if (result) { resById.set(`${it.id}|${it.round}`, { id: it.id, round: it.round, minBid: it.minBid, bidEnd: it.bidEnd, track: it.track, address: it.address, at: TODAY, result, bidInfo: info }); rN++; }
+    } catch (e) { if (String(e.code) === '22') break; }
+  }
+  console.log(`결과 새로 확인 ${rN}/${ended.length}(검토 물건 ${ended.filter((x) => watched.has(x.cltrMngNo)).length}건 먼저)`);
+  // 검토 물건은 지난 회차 이력(입찰정보 history — 회차별 유찰·낙찰·낙찰가)을 통째로 받아 watched.json에 남김(목록에서 지난 회차 행이 빠져도 결과를 알 수 있게)
+  const watchedOut = {};
+  for (const mng of watched) {
+    if (Date.now() > DEADLINE - 25 * 60e3) break;
+    const row = items.filter((x) => x.cltrMngNo === mng && x.pbctCdtnNo).sort((a, b) => (String(a.bidEnd) < String(b.bidEnd) ? -1 : 1))[0];
+    if (!row) { watchedOut[mng] = { gone: true, note: '목록·묶음에 없음 — 낙찰·취소 가능성, 온비드 결과 확인 필요' }; continue; }
+    try { const info = await paced(() => onbid.fetchBidInfo({ cltrMngNo: mng, pbctCdtnNo: row.pbctCdtnNo, serviceKey: KEY, fetcher: apiFetch })); watchedOut[mng] = { at: TODAY, title: row.title, info }; } catch (e) { watchedOut[mng] = { error: String(e.message || e).slice(0, 120) }; }
+  }
+  fs.writeFileSync(path.join(OUT, 'watched.json'), JSON.stringify(watchedOut));
+  console.log(`검토 물건 회차 이력 ${Object.keys(watchedOut).length}건`);
+
   // 2) 원문 없는 범위 물건 원문 받기
   //  (2026-12-07 고침) 같은 물건(관리번호)의 다른 회차 행에 원문이 있으면 그대로 나눠 씀(회차마다 새 행이라 예전엔 매번 다시 받거나 빠졌음).
   //  받는 순서는 입찰 마감이 가까운 물건부터(예전 '처음 본 날' 순서는 첫 묶음처럼 모두 새 물건이면 사실상 무작위 → 12.09 마감 물건이 빠졌음).
@@ -135,19 +168,6 @@ function track(it) {
   }
   console.log(`원문 새로 받음 ${dN}/${needMng.length}(관리번호 기준, 마감 가까운 순)`);
 
-  // 3) 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가)
-  const resById = new Map(prevResults.map((r) => [`${r.id}|${r.round}`, r]));
-  const ended = items.filter((x) => x.bidEnd && String(x.bidEnd) < NOW && !resById.has(`${x.id}|${x.round}`) && x.cltrMngNo && x.pbctCdtnNo);
-  let rN = 0;
-  for (const it of ended) {
-    if (Date.now() > DEADLINE - 20 * 60e3) break;
-    try {
-      const info = await paced(() => onbid.fetchBidInfo({ cltrMngNo: it.cltrMngNo, pbctCdtnNo: it.pbctCdtnNo, serviceKey: KEY, fetcher: apiFetch }));
-      const result = onbid.resultFor({ round: it.round, minBid: it.minBid }, info);
-      if (result) { resById.set(`${it.id}|${it.round}`, { id: it.id, round: it.round, minBid: it.minBid, bidEnd: it.bidEnd, track: it.track, address: it.address, at: TODAY, result, bidInfo: info }); rN++; }
-    } catch (e) { if (String(e.code) === '22') break; }
-  }
-  console.log(`결과 새로 확인 ${rN}/${ended.length}`);
 
   // 4) 실거래 — 범위 물건 시군구(PNU 앞 5자리) × 종류 × 최근 24개월. 최근 2개월은 매번 다시, 그 이전은 한 번만
   //  (2026-12-07 고침) PNU가 빈 물건(동두천·부천·포천 등 약 1,800행)은 같은 시·도+시군구 이름의 다른 물건 PNU 앞 5자리로 지역 코드를 채움.
@@ -197,6 +217,7 @@ function track(it) {
     '- results.json: 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가)',
     '- trades/<시군구코드>-<종류>.json: 실거래 {연월: [[가격원, 면적㎡, 층, 일, 지번, 이름, 건축년도, 해제, 거래유형, 읍면동, 추가]]} — 전월세는 [보증금, 면적, 층, 일, 지번, 이름, 건축년도, false, 계약구분, 읍면동, 월세]',
     '- summary.json: 이번 묶음 숫자',
+    '- watched.json: 우리가 검토·예측한 물건(review/공매-예측채점.json·items·land)의 회차 이력(입찰정보 history) — 채점용',
   ].join('\n') + '\n');
   fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: NOW, items: items.length, A: items.filter((x) => x.track === 'A').length, B: items.filter((x) => x.track === 'B').length, P: items.filter((x) => x.track === 'P').length, newToday: newToday.length, newIds: newToday, details: dN, detailMissing: items.filter((x) => !x.gone && !x.detail).length, results: resById.size, resultsNew: rN, tradeMonths: tN, minutes: Math.round((Date.now() - t0) / 60e3) }, null, 1));
   console.log(`끝 ${Math.round((Date.now() - t0) / 60e3)}분`);

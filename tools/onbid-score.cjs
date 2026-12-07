@@ -9,6 +9,7 @@ const FILE = path.join(__dirname, '..', 'review', '공매-예측채점.json');
 const preds = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const results = JSON.parse(fs.readFileSync(path.join(DATA, 'results.json'), 'utf8'));
 const items = JSON.parse(fs.readFileSync(path.join(DATA, 'items.json'), 'utf8'));
+const watched = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'watched.json'), 'utf8')); } catch { return {}; } })();
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const byMng = new Map();
 for (const it of items) { const a = byMng.get(it.cltrMngNo) || []; a.push(it); byMng.set(it.cltrMngNo, a); }
@@ -17,7 +18,12 @@ let done = 0, hit = 0, priceHit = 0, priceN = 0;
 for (const p of preds) {
   if (p.실제 && p.실제 !== '진행 중' && p.실제 !== '목록에서 빠짐(확인 필요)') { done++; if (p.맞음) hit++; continue; }
   if (String(p.마감) > today) { p.실제 = '진행 중'; continue; }
-  const r = resOf(p.cltrMngNo, /^\d+$/.test(String(p.회차)) ? p.회차 : null);
+  let r = resOf(p.cltrMngNo, /^\d+$/.test(String(p.회차)) ? p.회차 : null);
+  // 목록에서 빠진 회차는 watched.json(입찰정보 회차 이력)으로
+  if (!r && watched[p.cltrMngNo] && watched[p.cltrMngNo].info && Array.isArray(watched[p.cltrMngNo].info.history)) {
+    const h = watched[p.cltrMngNo].info.history.filter((x) => String(x.round).replace(/^0+/, '') === String(p.회차).replace(/^0+/, '')).sort((a, b) => (String(b.openAt) > String(a.openAt) ? 1 : -1))[0];
+    if (h && h.status) r = { result: { status: h.status, soldPrice: h.soldPrice } };
+  }
   if (r && r.result) {
     const st = r.result.status; const sold = /낙찰|매각/.test(st || '');
     p.실제 = sold ? `낙찰 ${r.result.soldPrice || '가격 미상'}` : (st || '결과 있음');
