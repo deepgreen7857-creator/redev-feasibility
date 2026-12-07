@@ -8,6 +8,7 @@
 //  검토 범위(사용자 기준, 메모리·판단기록장 지시문과 같음)
 //   [A] 수도권 주택(아파트·다세대·연립·도시형) — 공시가 1억 이하 확인은 검토 때(여기서는 거르지 않음)
 //   [B] 땅(대·전·답·과수원·임야·잡종지) — 최저가 3천만 이하, 섬·파산은 금액 무관, 청주권 포함
+//   [P] 파산자산 중 A·B가 아닌 것 전부(지방 주택·상가·공장·건물 등) — 2026-12-07 사용자 결정 '파산은 다 넣어라, 검토되는 건 들어가서 수익을 확보'
 //  묶음 크기를 줄이려고 원문은 mapDetail 결과만, 실거래는 압축 배열(trades.js compact)만 담는다.
 'use strict';
 const fs = require('fs');
@@ -64,6 +65,7 @@ function track(it) {
   if (land && it.minBid != null && it.minBid <= 30e6 && (CAPITAL.test(it.sido || '') || /충청|세종|대전/.test(it.sido || '') || /남해/.test(it.sgg || '') || it.island)) return 'B';
   if (land && CHEONGJU(it)) return 'B';
   if (CHEONGJU(it) && HOUSE.test(u)) return 'A';
+  if (it.category === 'bankrupt') return 'P';
   return null;
 }
 
@@ -104,7 +106,7 @@ function track(it) {
     const age = (Date.parse(TODAY) - Date.parse(old.lastSeen)) / 864e5;
     if (age <= 30) items.push({ ...old, gone: true });
   }
-  console.log(`[${NOW}] 범위 물건 ${items.length}건 (A ${items.filter((x) => x.track === 'A').length} · B ${items.filter((x) => x.track === 'B').length}) · 오늘 새로 ${items.filter((x) => x.firstSeen === TODAY).length}`);
+  console.log(`[${NOW}] 범위 물건 ${items.length}건 (A ${items.filter((x) => x.track === 'A').length} · B ${items.filter((x) => x.track === 'B').length} · P ${items.filter((x) => x.track === 'P').length}) · 오늘 새로 ${items.filter((x) => x.firstSeen === TODAY).length}`);
 
   // 2) 원문 없는 범위 물건 원문 받기
   //  (2026-12-07 고침) 같은 물건(관리번호)의 다른 회차 행에 원문이 있으면 그대로 나눠 씀(회차마다 새 행이라 예전엔 매번 다시 받거나 빠졌음).
@@ -159,7 +161,7 @@ function track(it) {
     const lawd = pnu ? String(pnu).slice(0, 5) : lawdOf.get(`${it.sido}|${it.sgg}`); if (!lawd) continue;
     const u = upcoming(it); if (!soonLawd.has(lawd) || u < soonLawd.get(lawd)) soonLawd.set(lawd, u);
     const s = want.get(lawd) || new Set();
-    if (it.track === 'A') { if (/아파트/.test(`${it.usage} ${it.usageSmall}`)) { s.add('apt'); s.add('aptRent'); } else { s.add('rh'); s.add('rhRent'); } }
+    if (it.track === 'A' || (it.track === 'P' && HOUSE.test(`${it.usage || ''} ${it.usageSmall || ''}`))) { if (/아파트/.test(`${it.usage} ${it.usageSmall}`)) { s.add('apt'); s.add('aptRent'); } else { s.add('rh'); s.add('rhRent'); } }
     else s.add('land');
     want.set(lawd, s);
   }
@@ -191,11 +193,11 @@ function track(it) {
   fs.writeFileSync(path.join(OUT, 'README.md'), [
     '# 공매 분석 자료 묶음 (data-onbid 가지)', '',
     `만든 때: ${NOW} (한국 시각) — GitHub 서버 '공매 수집'이 자동으로 만듦. 손으로 고치지 말 것.`, '',
-    '- items.json: 검토 범위 공매 물건(목록 + 원문 mapDetail + 회차·최저가 이력 history, firstSeen = 처음 본 날, gone = 목록에서 빠짐)',
+    '- items.json: 검토 범위 공매 물건(track A 수도권 주택 · B 땅 · P 그 밖의 파산자산 전부 — 목록 + 원문 mapDetail + 회차·최저가 이력 history, firstSeen = 처음 본 날, gone = 목록에서 빠짐)',
     '- results.json: 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가)',
     '- trades/<시군구코드>-<종류>.json: 실거래 {연월: [[가격원, 면적㎡, 층, 일, 지번, 이름, 건축년도, 해제, 거래유형, 읍면동, 추가]]} — 전월세는 [보증금, 면적, 층, 일, 지번, 이름, 건축년도, false, 계약구분, 읍면동, 월세]',
     '- summary.json: 이번 묶음 숫자',
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: NOW, items: items.length, A: items.filter((x) => x.track === 'A').length, B: items.filter((x) => x.track === 'B').length, newToday: newToday.length, newIds: newToday, details: dN, detailMissing: items.filter((x) => !x.gone && !x.detail).length, results: resById.size, resultsNew: rN, tradeMonths: tN, minutes: Math.round((Date.now() - t0) / 60e3) }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: NOW, items: items.length, A: items.filter((x) => x.track === 'A').length, B: items.filter((x) => x.track === 'B').length, P: items.filter((x) => x.track === 'P').length, newToday: newToday.length, newIds: newToday, details: dN, detailMissing: items.filter((x) => !x.gone && !x.detail).length, results: resById.size, resultsNew: rN, tradeMonths: tN, minutes: Math.round((Date.now() - t0) / 60e3) }, null, 1));
   console.log(`끝 ${Math.round((Date.now() - t0) / 60e3)}분`);
 })().catch((e) => { console.error('묶음 실패', e); process.exit(1); });
