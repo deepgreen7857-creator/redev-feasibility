@@ -24,7 +24,7 @@ async function getJson(url) {
       let res;
       if (PROXY && !proxyDead) {
         const params = Object.fromEntries([...url.searchParams].filter(([k]) => k !== 'key' && k !== 'domain'));
-        res = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PROXY_TOKEN}` }, body: JSON.stringify({ path: url.pathname.replace(/^\//, ''), params }), signal: AbortSignal.timeout(30000) });
+        res = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PROXY_TOKEN}` }, body: JSON.stringify({ action: 'vworld', path: url.pathname.replace(/^\//, ''), params }), signal: AbortSignal.timeout(30000) });
         if (res.status === 404) { proxyDead = true; console.log('중계 함수 없음(404) — 직접 조회로 바꿈'); throw new Error('중계 함수 없음'); }
       } else {
         const x = new URL(url); if (!x.searchParams.get('key')) x.searchParams.set('key', KEY); if (!x.searchParams.get('domain')) x.searchParams.set('domain', DOMAIN);

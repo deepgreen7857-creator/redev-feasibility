@@ -1007,6 +1007,8 @@ exports.ingestCourt = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY, DATA
   const auth = String(req.get('authorization') || '');
   if (!COURT_INGEST_TOKEN.value() || auth !== `Bearer ${COURT_INGEST_TOKEN.value()}`) { res.status(401).send('토큰이 맞지 않습니다'); return; }
   const body = req.body || {};
+  // (2026-12-07) 새 함수 vworldProxy는 배포 계정에 공개 호출 권한을 줄 수 없어 401 → 이미 공개된 이 함수로 브이월드 중계
+  if (body.action === 'vworld') { await vworldRelay(body, res); return; }
   if (['file', 'fileMeta', 'fileText', 'fileRef'].includes(body.action)) {
     try { res.json(await handleCourtFile(body)); } catch (e) { logger.error('court file', body.listingId, body.kind, e.message); res.status(500).json({ ok: false, error: e.message.slice(0, 200) }); }
     return;
@@ -1037,11 +1039,8 @@ exports.ingestCourt = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY, DATA
 
 // POST /vworldProxy  머리글 Authorization: Bearer <COURT_INGEST_TOKEN>  본문 { path: 'req/data' | 'req/search' | 'ned/data/<op>', params: {…} }
 //  (2026-12-07) GitHub 서버(미국 IP)는 브이월드에 막힘 → '공부 받기'(.github/workflows/gongbu.yml)가 서울 리전의 이 함수를 거쳐 조회. 인증키·도메인은 여기서 붙임, api.vworld.kr 세 경로만 허용.
-exports.vworldProxy = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY], timeoutSeconds: 60, memory: '256MiB', cors: false }, async (req, res) => {
-  if (req.method !== 'POST') { res.status(405).send('POST만 받습니다'); return; }
-  const auth = String(req.get('authorization') || '');
-  if (!COURT_INGEST_TOKEN.value() || auth !== `Bearer ${COURT_INGEST_TOKEN.value()}`) { res.status(401).send('토큰이 맞지 않습니다'); return; }
-  const { path: p, params } = req.body || {};
+async function vworldRelay(body, res) {
+  const { path: p, params } = body || {};
   if (!/^(req\/data|req\/search|ned\/data\/[A-Za-z]+)$/.test(String(p || ''))) { res.status(400).json({ ok: false, error: '허용하지 않는 경로' }); return; }
   const u = new URL(`https://api.vworld.kr/${p}`);
   for (const [k, v] of Object.entries(params || {})) if (v != null && k !== 'key' && k !== 'domain') u.searchParams.set(k, String(v));
@@ -1051,4 +1050,10 @@ exports.vworldProxy = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY], tim
     const r = await fetch(u, { signal: AbortSignal.timeout(25000) });
     res.status(r.status).type('application/json').send(await r.text());
   } catch (e) { res.status(502).json({ ok: false, error: e.message.slice(0, 200) }); }
+}
+exports.vworldProxy = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY], timeoutSeconds: 60, memory: '256MiB', cors: false }, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).send('POST만 받습니다'); return; }
+  const auth = String(req.get('authorization') || '');
+  if (!COURT_INGEST_TOKEN.value() || auth !== `Bearer ${COURT_INGEST_TOKEN.value()}`) { res.status(401).send('토큰이 맞지 않습니다'); return; }
+  await vworldRelay(req.body, res);
 });
