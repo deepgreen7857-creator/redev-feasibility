@@ -1,0 +1,26 @@
+# 키 확인(2026-12-07) — GitHub 비밀값 DATA_GO_KR_KEY로 공공데이터포털을 한 번 불러 맞는 키인지 봄(키는 찍지 않음)
+name: 키 확인
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/keycheck.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 공공데이터포털 키
+        env:
+          K: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -z "$K" ]; then echo "- DATA_GO_KR_KEY 없음" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          echo "- 키 길이: ${#K}글자" >> "$GITHUB_STEP_SUMMARY"
+          r=$(curl -s -G "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo" --data-urlencode "serviceKey=$K" -d sigunguCd=28177 -d bjdongCd=10300 -d numOfRows=1 -d pageNo=1 -d _type=json | head -c 600)
+          if echo "$r" | grep -q '"resultCode":"00"\|<resultCode>00<'; then
+            echo "- 공공데이터포털: 키 정상(건축물대장 조회 성공)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- 공공데이터포털: 실패 — 응답 앞부분: $(echo "$r" | tr -d '\n' | sed 's/[A-Za-z0-9]\{40,\}/(가림)/g' | head -c 200)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
