@@ -1,0 +1,43 @@
+# 법령 받기 — 국가법령정보센터 조례·법령 본문(스크립트로 불러오는 화면)을 크로미움으로 열어 글자로 받아 data-law 가지에 남김(2026-12-07)
+#  tools/law-requests.json 에 [{name, url?}]를 적어 main에 올리면 돔
+name: 법령 받기
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/law-requests.json', 'tools/law-fetch.cjs', '.github/workflows/law.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: law
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 크로미움 준비
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.47.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 이전 결과 받기
+        run: |
+          git fetch --depth 1 origin data-law 2>/dev/null && git worktree add out FETCH_HEAD 2>/dev/null || mkdir -p out
+      - name: 본문 받기
+        run: NODE_PATH=/tmp/pw/node_modules node tools/law-fetch.cjs tools/law-requests.json out | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: data-law 가지에 올리기
+        run: |
+          cd out
+          rm -rf .git 2>/dev/null; git init -q -b data-law
+          git config user.name "jbslab 법령 받기"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "법령 받기 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-law
