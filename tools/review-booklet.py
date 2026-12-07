@@ -1,8 +1,8 @@
 # 물건 검토서 4쪽 소책자 만들기 — 물건 하나의 검토 자료(JSON)로 A4 4쪽 PDF와, A3 한 장을 반 접어 양면으로 읽는 소책자 PDF(앞면: 4쪽|1쪽, 뒷면: 2쪽|3쪽)를 만든다.
-#  양식은 review/물건검토-기본틀.md: 1쪽 기본 현황(카드·소축척·대축척·지적도·인근 지목) · 2쪽 현장 사진·체크표 · 3쪽 회차표·1차·2차 판정·출구 · 4쪽 결론·남은 조건·예측·채점
+#  양식은 review/물건검토-기본틀.md(네 쪽 같은 글자 크기 · 머리 띠 · 핵심 숫자 칸 · 진입 회차 강조 · 남는 높이는 그림·메모 칸): 1쪽 기본 현황(카드·소축척·대축척·지적도·인근 지목) · 2쪽 현장 사진·체크표 · 3쪽 회차표·1차·2차 판정·출구 · 4쪽 결론·남은 조건·예측·채점
 #  python3 tools/review-booklet.py <물건.json> <출력 폴더>   (Playwright 크로미움·pypdf 필요)
 #  A3 인쇄: 양면, '짧은 쪽으로 넘김', 실제 크기 — 반으로 접으면 1→2→3→4쪽 순서.
-import json, sys, html, os, base64, pathlib
+import json, sys, html, os, base64, pathlib, re
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter, PageObject, Transformation
 
@@ -34,130 +34,179 @@ def table(head, rows, cls=''):
     tr = ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows)
     return f'<table class="{cls}"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
 
-ICON = {'ok': '<b class="ok">✔</b>', 'na': '<b class="na">–</b>', 'wait': '<b class="wait">⏳</b>', 'no': '<b class="no">✘</b>'}
-VERDICT_COLOR = {'입찰': '#1b7f3b', '조건부': '#b26a00', '보류': '#5b5b5b', '제외': '#b3261e'}
+ICON = {'ok': '<span class="st ok">확인</span>', 'na': '<span class="st na">해당 없음</span>', 'wait': '<span class="st wait">남음</span>', 'no': '<span class="st no">문제</span>'}
+VERDICT_COLOR = {'입찰': '#1b7f3b', '조건부': '#b26a00', '보류': '#5b5b5b', '제외': '#b3261e', '탈락': '#b3261e'}
 
 def header(page):
-    return f'<div class="hd"><span>{E(d["title"])}</span><span>{E(d["kind"])} · {E(d["id"])} · 검토 {E(d["date"])}</span><span>{page}/4</span></div>'
+    return (f'<div class="hd"><span class="hk">{E(d["kind"])}</span><span class="ht">{E(d["title"])}</span>'
+            f'<span>관리번호 {E(d["id"])} · 검토 {E(d["date"])}</span><span class="pn">{page} / 4</span></div>')
+
+def kv(items):
+    return '<table class="kv"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(x)}</td></tr>' for k, x in items) + '</tbody></table>'
+
+def mark_rows(rows, key):
+    # 진입 회차 줄은 강조, 결과가 이미 난 줄(유찰 등)은 흐리게
+    out = []
+    for r in rows:
+        cls = 'cur' if key and str(r[0]).startswith(key) else ''
+        last = str(r[-1]).strip()
+        if not cls and len(r) == 5 and last and not last.startswith(('입찰', '예정')): cls = 'past'
+        out.append((cls, r))
+    return out
+
+def table_rows(head, rows, cls=''):
+    th = ''.join(f'<th>{E(h)}</th>' for h in head)
+    tr = ''.join(f'<tr class="{c}">' + ''.join(f'<td>{E(x)}</td>' for x in r) + '</tr>' for c, r in rows)
+    return f'<table class="{cls}"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
+
+def sec(n, t, sub=''):
+    return f'<h2>{("<i>" + n + "</i>") if n else ""}{E(t)}{(" <small>" + E(sub) + "</small>") if sub else ""}</h2>'
 
 # 쪽 순서(사용자 결정 2026-12-07): 1 기본 현황 → 2 현장 사진·체크표 → 3 회차표·1차·2차 판정 → 4 결론
 v = d['verdict']; vc = next((c for k, c in VERDICT_COLOR.items() if v.startswith(k)), '#333')
 e = d['entry']; c = d['card']; maps = d.get('maps', []); nb = d.get('neighbors'); pt = d['profit_table']
-nb_html = (f'<h2>인근 토지 현황</h2>' + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb.get("note",""))}</p>' if nb.get('note') else '')) if nb else ''
-p1 = f'''<section>{header(1)}
-<h1>{E(d["title"])}</h1>
-<h2>① 기본 현황</h2>
-{table(['항목','내용'], [[E(k), E(x)] for k, x in c.items()], 'kv')}
-<div class="grow" style="--imgmin:{d.get('p2_min', 70)}mm"><div class="grid {'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))}">{''.join(fig(m) for m in maps)}</div></div>
-{nb_html}
-</section>'''
+m_ = re.search(r'(\d{3})', v); entry_round = m_.group(1) if m_ else None
+sp = d.get('summary_profit') or {'head': [], 'rows': []}
+mid = sp['rows'][len(sp['rows']) // 2] if sp.get('rows') else None
+tiles = [('판정', v), ('회차 · 마감', e.get('회차·마감')), ('입찰가', e.get('입찰가')), ('필요 현금', e.get('필요 현금'))]
+if mid: tiles.append((f'세후 (매도 {mid[0]})', mid[1]))
+strip = '<div class="strip">' + ''.join(
+    f'<div class="tile{" vt" if i == 0 else ""}" style="--vc:{vc}"><div class="tl">{E(k)}</div><div class="tv">{E(x)}</div></div>'
+    for i, (k, x) in enumerate(tiles) if x) + '</div>'
+
+nb_html = ''
+if nb:
+    nb_html = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
+    if nb.get('note'): nb_html += f'<p class="note">{E(nb["note"])}</p>'
+grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
+p1 = (f'<section>{header(1)}<h1>{E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv(c.items())}'
+      f'<div class="grow" style="--imgmin:{min(d.get("p2_min", 55), 55)}mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+      f'{nb_html}</section>')
 
 photos = d.get('photos', [])
-p2 = f'''<section>{header(2)}
-<h2>현장 사진 <small>{E(d.get('photo_note',''))}</small></h2>
-<div class="grow" style="--imgmin:{d.get('p3_min', 95)}mm"><div class="grid g3">{''.join(fig(x) for x in photos)}</div></div>
-<h2>② 체크표 <small>✔ 확인 · – 해당 없음 · ⏳ 남은 길(보수 가정)</small></h2>
-{table(['묶음','','내용'], [[E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d["checks"]], 'checks')}
-</section>'''
+p2 = (f'<section>{header(2)}{sec("", "현장 사진", d.get("photo_note", ""))}'
+      f'<div class="grow" style="--imgmin:{min(d.get("p3_min", 80), 80)}mm"><div class="grid g3">{"".join(fig(x) for x in photos)}</div></div>'
+      f'{sec("②", "체크표", "확인 · 해당 없음 · 남음(보수 가정으로 계산)")}'
+      + table(['묶음', '상태', '내용'], [[E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d['checks']], 'checks')
+      + '</section>')
 
-p3 = f'''<section>{header(3)}
-<h2>전 회차표</h2>
-{table(['회차','마감','최저가','감정 대비','결과'], [[E(x) for x in r] for r in d["rounds"]], 'rounds')}
-<h2>③ 1차 판정 — 대상인가</h2><p>{E(d["first_judgment"])}</p>
-<h2>④ 2차 판정 — 언제 들어가나 (회차별 수익표)</h2>
-<p class="note">{E(pt["basis"])}</p>
-{table(pt["head"], [[E(x) for x in r] for r in pt["rows"]], 'profit')}
-<p><b>판단:</b> {E(pt["decision"])}</p>
-<h2>출구 · 세금 · 거리</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["exit"])}</ul>
-<h2>원문</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["sources"])}</ul>
-{img(d.get("p3_image"))}
-</section>'''
+exit_ul = '<ul>' + ''.join(f'<li>{E(x)}</li>' for x in d['exit']) + '</ul>'
+src_ul = '<ul class="src">' + ''.join(f'<li>{E(x)}</li>' for x in d['sources']) + '</ul>'
+p3 = (f'<section>{header(3)}{sec("", "전 회차표")}'
+      + table_rows(['회차', '마감', '최저가', '감정 대비', '결과'], mark_rows(d['rounds'], entry_round), 'rounds')
+      + sec('③', '1차 판정 — 대상인가') + f'<div class="box">{E(d["first_judgment"])}</div>'
+      + sec('④', '2차 판정 — 언제 들어가나', pt['basis'])
+      + table_rows(pt['head'], mark_rows(pt['rows'], entry_round), 'profit')
+      + f'<div class="box em"><b>판단</b>{E(pt["decision"])}</div>'
+      + f'<div class="cols"><div>{sec("", "출구 · 세금 · 거리")}{exit_ul}</div><div>{sec("", "원문")}{src_ul}</div></div>'
+      + (img(d.get('p3_image')) or '<div class="memo"><span>현장 메모</span></div>')
+      + '</section>')
 
-p4 = f'''<section>{header(4)}
-<h2>⑤ 결론</h2>
-<div class="verdict" style="border-color:{vc};color:{vc}">{E(v)}</div>
-<p class="why">{E(d["why"])}</p>
-<h2>들어가기</h2>
-{table(['항목','내용'], [[E(k), E(x)] for k, x in e.items()], 'kv')}
-<h2>세후 수익 (요약)</h2>
-{table(d["summary_profit"]["head"], [[E(c) for c in r] for r in d["summary_profit"]["rows"]])}
-<p class="note">{E(d["summary_profit"].get("note",""))}</p>
-<h2>남은 조건 — 답에 따라</h2>
-<ul>{''.join(f'<li><b>{E(c["what"])}</b> — {E(c["ask"])}<br><span class="if">→ {E(c["then"])}</span></li>' for c in d["conditions"])}</ul>
-<h2>다음 회차 예측</h2><p>{E(d["prediction"])}</p>
-<h2>결과 기록 (채점)</h2>
-<table class="score"><tr><td>실제 결과</td><td></td><td>낙찰가·응찰자</td><td></td></tr><tr><td>예측 맞음/틀림</td><td></td><td>틀린 원인(체크 칸)</td><td></td></tr></table>
-<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p>
-</section>'''
+cond_ol = '<ol class="cond">' + ''.join(
+    f'<li><b>{E(x["what"])}</b><span class="ask">{E(x["ask"])}</span><span class="if">→ {E(x["then"])}</span></li>' for x in d['conditions']) + '</ol>'
+score = ('<div class="memo score"><div><span>실제 결과</span><span>낙찰가 · 응찰자 수</span></div>'
+         '<div><span>예측 맞음 / 틀림</span><span>틀린 원인 (체크 칸)</span></div></div>')
+p4 = (f'<section>{header(4)}{sec("⑤", "결론")}'
+      f'<div class="vcard" style="--vc:{vc}"><div class="vbig">{E(v)}</div><p>{E(d["why"])}</p></div>'
+      f'<div class="cols c46"><div>{sec("", "들어가기")}{kv(e.items())}</div>'
+      f'<div>{sec("", "세후 수익 (요약)")}' + table(sp['head'], [[E(x) for x in r] for r in sp['rows']], 'sum')
+      + (f'<p class="note">{E(sp.get("note", ""))}</p>' if sp.get('note') else '')
+      + f'{sec("", "다음 회차 예측")}<div class="box">{E(d["prediction"])}</div></div></div>'
+      + sec('', '남은 조건 — 답에 따라') + cond_ol
+      + sec('', '결과 기록 (채점)') + score
+      + '<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p></section>')
 
-css = '''@page{size:A4;margin:7mm 8mm}
-:root{--fs:9.6pt}
-body{font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:#1d1d1f;line-height:var(--lh,1.42);margin:0}
-section{page-break-after:always;height:283mm;overflow:hidden;display:flex;flex-direction:column;font-size:var(--fs);line-height:var(--lh,1.42)}
+css = """@page{size:A4;margin:8mm 9mm}
+:root{--fs:9.4pt;--ink:#1f2328;--sub:#59636e;--line:#d8dee4;--soft:#f6f8fa;--acc:#1f4e79}
+body{font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:var(--ink);margin:0;font-size:var(--fs);line-height:1.45}
+section{page-break-after:always;height:281mm;overflow:hidden;display:flex;flex-direction:column}
 section>*{flex:none}
 section:last-child{page-break-after:auto}
-.hd{display:flex;justify-content:space-between;font-size:.78em;color:#777;border-bottom:1px solid #ccc;padding-bottom:1.2mm;margin-bottom:2mm}
-h1{font-size:1.75em;margin:1mm 0 2mm}
-h2{font-size:1.14em;margin:.9em 0 .35em;border-left:3px solid #1d1d1f;padding-left:2mm}
-h2 small{font-size:.7em;color:#777;font-weight:400}
-.verdict{align-self:flex-start;border:2.5px solid;border-radius:2mm;padding:1.2mm 4mm;font-size:1.55em;font-weight:700}
-.why{font-size:1.04em;margin:.4em 0}
-table{border-collapse:collapse;width:100%;margin:.2em 0}
-th,td{border:1px solid #c9c9c9;padding:.25em .5em;vertical-align:top;text-align:left}
-th{background:#f1f1f1;font-weight:600}
-table.kv td:first-child{width:26mm;background:#fafafa;font-weight:600}
-table.checks td:first-child{width:18mm;font-weight:600}
-table.checks td:nth-child(2){width:6mm;text-align:center}
-.ok{color:#1b7f3b}.na{color:#888}.wait{color:#b26a00}.no{color:#b3261e}
-.note{font-size:.85em;color:#555;margin:.2em 0}
-.if{color:#333}
-ul{margin:.2em 0;padding-left:5mm}li{margin:.15em 0}
+.hd{display:flex;gap:3mm;align-items:center;font-size:.76em;color:var(--sub);border-bottom:.6mm solid var(--acc);padding-bottom:1.3mm;margin-bottom:2.5mm}
+.hd .hk{background:var(--acc);color:#fff;border-radius:1mm;padding:.15em .6em;font-weight:600;white-space:nowrap}
+.hd .ht{flex:1;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .pn{font-weight:700;color:var(--acc);white-space:nowrap}
+h1{font-size:1.6em;margin:0 0 2.5mm;letter-spacing:-.01em}
+h2{font-size:1.08em;margin:1em 0 .4em;color:var(--acc);display:flex;align-items:baseline;gap:.5em}
+h2 i{font-style:normal}
+h2 small{font-size:.72em;color:var(--sub);font-weight:400}
+h2::after{content:"";flex:1;border-bottom:1px solid var(--line);transform:translateY(-.3em)}
+.strip{display:flex;gap:2mm}
+.tile{flex:1;border:1px solid var(--line);border-radius:1.5mm;padding:1.6mm 2.2mm;background:var(--soft);min-width:0}
+.tile .tl{font-size:.72em;color:var(--sub)}
+.tile .tv{font-weight:700;line-height:1.3}
+.tile.vt{background:var(--vc);border-color:var(--vc);color:#fff}.tile.vt .tl{color:rgba(255,255,255,.8)}
+table{border-collapse:collapse;width:100%;margin:.15em 0}
+th,td{border-bottom:1px solid var(--line);padding:.32em .55em;vertical-align:top;text-align:left}
+thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#fbfcfd}
+table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
+table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
+table.checks td:nth-child(2){width:14mm;white-space:nowrap}
+.st{display:inline-block;border-radius:.8mm;padding:0 .45em;font-size:.82em;font-weight:700}
+.st.ok{background:#e3f2e8;color:#1b7f3b}.st.na{background:#eef0f2;color:#6a737d}.st.wait{background:#fff1d6;color:#9a5b00}.st.no{background:#fde4e2;color:#b3261e}
+tr.cur td{background:#e8f0f8!important;font-weight:700}
+tr.past td{color:#8a939c}
+.note{font-size:.84em;color:var(--sub);margin:.25em 0}
+.box{border-left:1mm solid var(--line);background:var(--soft);padding:1.4mm 2.5mm;margin:.2em 0}
+.box.em{border-color:var(--acc)}
+.box b{color:var(--acc);margin-right:.5em}
+ul,ol{margin:.2em 0;padding-left:4.5mm}li{margin:.18em 0}
+ul.src{font-size:.88em;color:var(--sub)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.cols.c46{grid-template-columns:1.15fr 1fr}
+.cols h2{margin-top:.8em}
+.vcard{border:1px solid var(--vc);border-left:2.2mm solid var(--vc);border-radius:1.5mm;padding:2mm 3.5mm}
+.vcard .vbig{font-size:1.7em;font-weight:800;color:var(--vc)}
+.vcard p{margin:.3em 0 0;font-size:1.02em}
+ol.cond li{margin:.4em 0}
+ol.cond b{display:block}
+ol.cond .ask{display:block;color:var(--sub)}
+ol.cond .if{display:block;color:var(--acc);font-weight:600}
 .grow{flex:1 1 0;min-height:var(--imgmin,38mm);margin:2mm 0 1mm;display:flex}
 .grow>*{flex:1;min-height:0}
 .grid{display:grid;gap:2mm;width:100%;height:100%}
+.g1{grid-template-columns:1fr}
 .g2{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
 .g3{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr}
-figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid #ddd}
-.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f6f6f6}
+figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:1mm;overflow:hidden}
+.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--soft)}
 .pic img{width:100%;height:100%;object-fit:cover}
-.g1{grid-template-columns:1fr}
 .gmap{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}
 .gmap figure:nth-child(2){grid-column:1;grid-row:1/3}
 .gmap figure:nth-child(1){grid-column:2;grid-row:1}
 .gmap figure:nth-child(3){grid-column:2;grid-row:2}
 .grid.g2 .pic img,section:nth-of-type(2) .pic img{object-fit:contain}
-figcaption{font-size:.8em;color:#444;padding:.3em .5em;text-align:center}
-.cell{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.cellh{font-weight:700;font-size:.95em;margin-bottom:.2em}
+figcaption{font-size:.78em;color:var(--sub);padding:.3em .5em;text-align:center;border-top:1px solid var(--line)}
 table.nb td:nth-child(-n+3){white-space:nowrap}
-.noimg{color:#999;font-size:8pt}
-.score td{height:2.4em}.score td:nth-child(odd){width:24mm;background:#fafafa;font-size:.85em}
-.foot{margin-top:auto;padding-top:2mm;font-size:.78em;color:#777}'''
+.noimg{color:#a0a8b0;font-size:.8em}
+.memo{flex:1 1 0;min-height:18mm;margin:2mm 0 0;border:1px dashed #b8c0c8;border-radius:1.5mm;padding:1.5mm 2.5mm;color:var(--sub);font-size:.8em;background:repeating-linear-gradient(transparent 0 6.5mm,#eef1f4 6.5mm 6.65mm)}
+.memo.score{display:grid;grid-template-rows:1fr 1fr;min-height:22mm;background:none;padding:0}
+.memo.score>div{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px dashed #b8c0c8}
+.memo.score>div:last-child{border:0}
+.memo.score span{padding:1.5mm 2.5mm}
+.memo.score span+span{border-left:1px dashed #b8c0c8}
+.foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
-
-# 쪽마다 글자 크기를 찾아 빈 여백 없이 채운다: 넘치지 않는 가장 큰 글자(7~14pt) → 남는 높이는 그림이 채움
+# 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~10.5pt). 남는 높이는 그림·메모 칸이 채움
 FIT_JS = """() => {
-  const out = [];
-  for (const s of document.querySelectorAll('section')) {
-    const H = s.clientHeight; const fits = fs => { s.style.setProperty('--fs', fs + 'pt'); s.style.height = 'auto'; const need = s.getBoundingClientRect().height; s.style.height = ''; return need <= H - 8; };
-    const used = fs => { s.style.setProperty('--fs', fs + 'pt');
-      let h = 0; for (const c of s.children) { if (c.classList.contains('grow')) continue; const r = c.getBoundingClientRect(); h = Math.max(h, r.bottom - s.getBoundingClientRect().top); } return h; };
-    const hasImg = !!s.querySelector('.grow');
-    let lo = 7, hi = 14;
-    if (!fits(lo)) { out.push([lo, 'over']); continue; }
-    for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; (fits(m) ? lo = m : hi = m); }
-    s.style.setProperty('--fs', lo + 'pt');
-    if (!hasImg) { let a = 1.42, z = 2.0; for (let i = 0; i < 14; i++) { const m = (a + z) / 2; s.style.setProperty('--lh', m); s.style.height = 'auto'; const need = s.getBoundingClientRect().height; s.style.height = ''; (need <= H - 8 ? a = m : z = m); } s.style.setProperty('--lh', a); }
-    out.push([+lo.toFixed(2), hasImg]);
-  }
-  return out;
+  const secs = [...document.querySelectorAll('section')];
+  const set = fs => document.documentElement.style.setProperty('--fs', fs + 'pt');
+  const fits = fs => { set(fs);
+    return secs.every(s => { const H = s.clientHeight; s.style.height = 'auto'; const need = s.getBoundingClientRect().height; s.style.height = ''; return need <= H - 4; }); };
+  let lo = 8, hi = 10.5;
+  if (!fits(lo)) { set(lo); return [lo, 'over']; }
+  if (fits(hi)) return [hi, 'ok'];
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; (fits(m) ? lo = m : hi = m); }
+  set(lo); return [+lo.toFixed(2), 'ok'];
 }"""
 html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}</body></html>'
 name = d.get('file', 'review')
 hp = os.path.join(out, f'{name}.html'); open(hp, 'w', encoding='utf-8').write(html_doc)
 a4 = os.path.join(out, f'{name} A4 4쪽.pdf')
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(); pg.set_viewport_size({'width':733,'height':1070}); pg.goto('file://' + os.path.abspath(hp)); pg.emulate_media(media='print'); print('글자 크기', pg.evaluate(FIT_JS)); pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
+    b = p.chromium.launch(); pg = b.new_page(); pg.set_viewport_size({'width': 733, 'height': 1070}); pg.goto('file://' + os.path.abspath(hp)); pg.emulate_media(media='print')
+    print('글자 크기(네 쪽 같음)', pg.evaluate(FIT_JS)); pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
 
 # A3 소책자: 앞면 [4|1], 뒷면 [2|3]
 r = PdfReader(a4); pages = r.pages
