@@ -1,5 +1,5 @@
 # 물건 검토서 4쪽 소책자 만들기 — 물건 하나의 검토 자료(JSON)로 A4 4쪽 PDF와, A3 한 장을 반 접어 양면으로 읽는 소책자 PDF(앞면: 4쪽|1쪽, 뒷면: 2쪽|3쪽)를 만든다.
-#  양식은 review/물건검토-기본틀.md: 1쪽 결론 · 2쪽 기본사항 카드(전 회차표·원문·위치) · 3쪽 체크표 · 4쪽 회차별 수익표·출구·채점 칸
+#  양식은 review/물건검토-기본틀.md: 1쪽 기본 현황(카드·소축척·대축척·지적도·인근 지목) · 2쪽 현장 사진·체크표 · 3쪽 회차표·1차·2차 판정·출구 · 4쪽 결론·남은 조건·예측·채점
 #  python3 tools/review-booklet.py <물건.json> <출력 폴더>   (Playwright 크로미움·pypdf 필요)
 #  A3 인쇄: 양면, '짧은 쪽으로 넘김', 실제 크기 — 반으로 접으면 1→2→3→4쪽 순서.
 import json, sys, html, os, base64, pathlib
@@ -40,10 +40,41 @@ VERDICT_COLOR = {'입찰': '#1b7f3b', '조건부': '#b26a00', '보류': '#5b5b5b
 def header(page):
     return f'<div class="hd"><span>{E(d["title"])}</span><span>{E(d["kind"])} · {E(d["id"])} · 검토 {E(d["date"])}</span><span>{page}/4</span></div>'
 
+# 쪽 순서(사용자 결정 2026-12-07): 1 기본 현황 → 2 현장 사진·체크표 → 3 회차표·1차·2차 판정 → 4 결론
 v = d['verdict']; vc = next((c for k, c in VERDICT_COLOR.items() if v.startswith(k)), '#333')
-e = d['entry']
+e = d['entry']; c = d['card']; maps = d.get('maps', []); nb = d.get('neighbors'); pt = d['profit_table']
+nb_html = (f'<h2>인근 토지 현황</h2>' + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb.get("note",""))}</p>' if nb.get('note') else '')) if nb else ''
 p1 = f'''<section>{header(1)}
 <h1>{E(d["title"])}</h1>
+<h2>① 기본 현황</h2>
+{table(['항목','내용'], [[E(k), E(x)] for k, x in c.items()], 'kv')}
+<div class="grow" style="--imgmin:{d.get('p2_min', 70)}mm"><div class="grid {'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))}">{''.join(fig(m) for m in maps)}</div></div>
+{nb_html}
+</section>'''
+
+photos = d.get('photos', [])
+p2 = f'''<section>{header(2)}
+<h2>현장 사진 <small>{E(d.get('photo_note',''))}</small></h2>
+<div class="grow" style="--imgmin:{d.get('p3_min', 95)}mm"><div class="grid g3">{''.join(fig(x) for x in photos)}</div></div>
+<h2>② 체크표 <small>✔ 확인 · – 해당 없음 · ⏳ 남은 길(보수 가정)</small></h2>
+{table(['묶음','','내용'], [[E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d["checks"]], 'checks')}
+</section>'''
+
+p3 = f'''<section>{header(3)}
+<h2>전 회차표</h2>
+{table(['회차','마감','최저가','감정 대비','결과'], [[E(x) for x in r] for r in d["rounds"]], 'rounds')}
+<h2>③ 1차 판정 — 대상인가</h2><p>{E(d["first_judgment"])}</p>
+<h2>④ 2차 판정 — 언제 들어가나 (회차별 수익표)</h2>
+<p class="note">{E(pt["basis"])}</p>
+{table(pt["head"], [[E(x) for x in r] for r in pt["rows"]], 'profit')}
+<p><b>판단:</b> {E(pt["decision"])}</p>
+<h2>출구 · 세금 · 거리</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["exit"])}</ul>
+<h2>원문</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["sources"])}</ul>
+{img(d.get("p3_image"))}
+</section>'''
+
+p4 = f'''<section>{header(4)}
+<h2>⑤ 결론</h2>
 <div class="verdict" style="border-color:{vc};color:{vc}">{E(v)}</div>
 <p class="why">{E(d["why"])}</p>
 <h2>들어가기</h2>
@@ -54,43 +85,9 @@ p1 = f'''<section>{header(1)}
 <h2>남은 조건 — 답에 따라</h2>
 <ul>{''.join(f'<li><b>{E(c["what"])}</b> — {E(c["ask"])}<br><span class="if">→ {E(c["then"])}</span></li>' for c in d["conditions"])}</ul>
 <h2>다음 회차 예측</h2><p>{E(d["prediction"])}</p>
-<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p>
-</section>'''
-
-c = d['card']
-maps = d.get('maps', [])
-nb = d.get('neighbors')
-nb_html = (f'<div class="cell"><div class="cellh">인근 토지 현황</div>' + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb.get("note",""))}</p>' if nb.get('note') else '') + '</div>') if nb else ''
-nb_html = (f'<h2>인근 토지 현황</h2>' + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb.get("note",""))}</p>' if nb.get('note') else '')) if nb else ''
-p2 = f'''<section>{header(2)}
-<h2>① 기본 현황</h2>
-{table(['항목','내용'], [[E(k), E(x)] for k, x in c.items()], 'kv')}
-<div class="grow" style="--imgmin:{d.get('p2_min', 70)}mm"><div class="grid {'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))}">{''.join(fig(m) for m in maps)}</div></div>
-{nb_html}
-</section>'''
-
-photos = d.get('photos', [])
-p3 = f'''<section>{header(3)}
-<h2>현장 사진 <small>{E(d.get('photo_note',''))}</small></h2>
-<div class="grow" style="--imgmin:{d.get('p3_min', 95)}mm"><div class="grid g3">{''.join(fig(x) for x in photos)}</div></div>
-<h2>② 체크표 <small>✔ 확인 · – 해당 없음 · ⏳ 남은 길(보수 가정)</small></h2>
-{table(['묶음','','내용'], [[E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d["checks"]], 'checks')}
-</section>'''
-
-pt = d['profit_table']
-p4 = f'''<section>{header(4)}
-<h2>전 회차표</h2>
-{table(['회차','마감','최저가','감정 대비','결과'], [[E(x) for x in r] for r in d["rounds"]], 'rounds')}
-<h2>③ 1차 판정</h2><p>{E(d["first_judgment"])}</p>
-<h2>④ 2차 판정 — 회차별 수익표</h2>
-<p class="note">{E(pt["basis"])}</p>
-{table(pt["head"], [[E(x) for x in r] for r in pt["rows"]], 'profit')}
-<p><b>판단:</b> {E(pt["decision"])}</p>
-<h2>출구 · 세금 · 거리</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["exit"])}</ul>
-<h2>원문</h2><ul>{''.join(f'<li>{E(x)}</li>' for x in d["sources"])}</ul>
-{img(d.get("p4_image"))}
 <h2>결과 기록 (채점)</h2>
 <table class="score"><tr><td>실제 결과</td><td></td><td>낙찰가·응찰자</td><td></td></tr><tr><td>예측 맞음/틀림</td><td></td><td>틀린 원인(체크 칸)</td><td></td></tr></table>
+<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p>
 </section>'''
 
 css = '''@page{size:A4;margin:7mm 8mm}
