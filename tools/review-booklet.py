@@ -81,7 +81,8 @@ def sec(n, t, sub=''):
 
 # 쪽 순서(사용자 결정 2026-12-07): 1 기본 현황 → 2 현장 사진·체크표 → 3 회차표·1차·2차 판정 → 4 결론
 v = d['verdict']; vc = next((c for k, c in VERDICT_COLOR.items() if v.startswith(k)), '#333')
-e = d['entry']; c = d['card']; maps = d.get('maps', []); nb = d.get('neighbors'); pt = d['profit_table']
+e = d['entry']; c = {k: re.sub(r'\s*·?\s*관리번호\s*' + re.escape(str(d['id'])) + r'\s*·?', ' · ', str(x)).strip(' ·') for k, x in d['card'].items()};  # 관리번호는 제목줄에만(2026-12-08 사용자)
+maps = d.get('maps', []); nb = d.get('neighbors'); pt = d['profit_table']
 m_ = re.search(r'(\d{3})', v); entry_round = d.get('entry_round') or (m_.group(1) if m_ else None)  # 캠코 회차 번호는 표에만(2026-12-08 사용자 '044회차가 너무 계속 나온다')
 sp = d.get('summary_profit') or {'head': [], 'rows': []}
 mid = sp['rows'][len(sp['rows']) // 2] if sp.get('rows') else None
