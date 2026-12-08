@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: gosi
@@ -29,8 +30,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 받기
+      - name: 구글 로그인(키 파일 없는 방식)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/780407673324/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@jbslab-auction.iam.gserviceaccount.com
+      - name: 받기(서울 수집 함수 경유 — 토지이음은 미국 IP를 막음)
+        env:
+          EUM_PROXY: ${{ secrets.INGEST_URL }}
         run: |
+          t=$(gcloud secrets versions access latest --secret=COURT_INGEST_TOKEN --project=jbslab-auction); echo "::add-mask::$t"; export EUM_PROXY_TOKEN="$t"
           node tools/gosi-fetch.cjs out "${{ inputs.start || '2026-01-01' }}" "${{ inputs.end }}" | tee fetch.log | tail -80
           echo "- $(grep -c '첨부' fetch.log) 건 받음" >> "$GITHUB_STEP_SUMMARY"
           grep '전체' fetch.log >> "$GITHUB_STEP_SUMMARY" || true

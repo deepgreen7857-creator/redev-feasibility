@@ -13,9 +13,12 @@ const dec = new TextDecoder('euc-kr');
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36' };
 const strip = s => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
+const PROXY = process.env.EUM_PROXY, PTOKEN = process.env.EUM_PROXY_TOKEN;   // 서울 수집 함수(ingestCourt action 'eum') — 미국 IP는 토지이음에 막힘
 async function get(url, opt = {}) {
   for (let i = 0; i < 3; i++) {
-    try { const r = await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) } }); if (r.ok) return r; console.log('응답', r.status, url); } catch (e) { console.log('실패', e.message, url); }
+    try { const u = new URL(url); const r = PROXY
+        ? await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PTOKEN}` }, body: JSON.stringify({ action: 'eum', path: u.pathname.replace(/^\//, ''), query: u.search.replace(/^\?/, ''), form: opt.body ? String(opt.body) : '' }), signal: AbortSignal.timeout(60000) })
+        : await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) } }); if (r.ok) return r; console.log('응답', r.status, url); } catch (e) { console.log('실패', e.message, url); }
     await sleep(3000 * (i + 1));
   }
   return null;
