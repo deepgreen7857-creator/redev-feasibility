@@ -1009,6 +1009,7 @@ exports.ingestCourt = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY, DATA
   const body = req.body || {};
   // (2026-12-07) 새 함수 vworldProxy는 배포 계정에 공개 호출 권한을 줄 수 없어 401 → 이미 공개된 이 함수로 브이월드 중계
   if (body.action === 'vworld') { await vworldRelay(body, res); return; }
+  if (body.action === 'eum') { await eumRelay(body, res); return; }   // (2026-12-08) 토지이음 고시정보 — 미국 IP 막힘
   if (['file', 'fileMeta', 'fileText', 'fileRef'].includes(body.action)) {
     try { res.json(await handleCourtFile(body)); } catch (e) { logger.error('court file', body.listingId, body.kind, e.message); res.status(500).json({ ok: false, error: e.message.slice(0, 200) }); }
     return;
@@ -1039,6 +1040,17 @@ exports.ingestCourt = onRequest({ secrets: [COURT_INGEST_TOKEN, VWORLD_KEY, DATA
 
 // POST /vworldProxy  머리글 Authorization: Bearer <COURT_INGEST_TOKEN>  본문 { path: 'req/data' | 'req/search' | 'ned/data/<op>', params: {…} }
 //  (2026-12-07) GitHub 서버(미국 IP)는 브이월드에 막힘 → '공부 받기'(.github/workflows/gongbu.yml)가 서울 리전의 이 함수를 거쳐 조회. 인증키·도메인은 여기서 붙임, api.vworld.kr 세 경로만 허용.
+// 토지이음 고시정보 중계(2026-12-08): 고시 목록·상세·첨부만. 본문(form)은 EUC-KR로 이미 인코딩된 문자열 그대로 보냄. 응답은 바이트 그대로
+async function eumRelay(body, res) {
+  const { path: p, query, form } = body || {};
+  if (!/^web\/(gs\/gv\/gvGosi(List|Det)\.jsp|FileDownload\.do)$/.test(String(p || ''))) { res.status(400).json({ ok: false, error: '허용하지 않는 경로' }); return; }
+  const u = new URL(`https://www.eum.go.kr/${p}`); if (query) u.search = String(query);
+  try {
+    const r = await fetch(u, { method: form ? 'POST' : 'GET', body: form || undefined, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130', ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) }, signal: AbortSignal.timeout(50000) });
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.status(r.status).type(r.headers.get('content-type') || 'application/octet-stream').send(buf);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message.slice(0, 200) }); }
+}
 async function vworldRelay(body, res) {
   const { path: p, params } = body || {};
   if (!/^(req\/data|req\/search|ned\/data\/[A-Za-z]+)$/.test(String(p || ''))) { res.status(400).json({ ok: false, error: '허용하지 않는 경로' }); return; }
