@@ -220,6 +220,7 @@ thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap
 tbody tr:nth-child(even) td{background:#fbfcfd}
 table.kv2 col.c1{width:25.5mm}
 table.kv2{table-layout:fixed}
+table.kv th{text-align:justify;text-align-last:justify;text-justify:inter-character;padding-right:1.2em}  /* 항목 이름 양쪽 맞춤(2026-12-08 사용자) */
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
 table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
 table.checks td:nth-child(2){width:14mm;white-space:nowrap}
