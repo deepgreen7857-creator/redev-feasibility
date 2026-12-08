@@ -90,7 +90,7 @@ def nb_section(nb):
     # 범례: 지도에 실제로 쓰인 색만(브이월드 연속지적 지목 색 — tools/gongbu-fetch.cjs와 같은 색)
     LEG = [('#ff7a7a', '본건'), ('#f5d76e', '도로'), ('#8ec5ff', '구거·하천'), ('#f4b6b6', '대'), ('#c8e6a0', '전'), ('#a8d8a0', '답'), ('#7fbf7f', '임야'), ('#e0d0f0', '묘지')]
     used = set(re.findall(r'fill="(#[0-9a-fA-F]{6})"', mp))
-    leg = '<div class="nbleg">' + ''.join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in LEG if c in used) + '<span class="src">브이월드 연속지적</span></div>'
+    leg = '<div class="nbleg">' + ''.join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in LEG if c in used) + '</div>'  # 출처는 아래 설명 줄에 한 번만
     return (sec('', '지적도 · 인근 토지 현황', '지도의 번호 = 오른쪽 설명')
             + f'<div class="nbwrap"><div><div class="nbmap">{mp}</div>{leg}</div><ol class="nblist">{items}</ol></div>'
             + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else ''))
