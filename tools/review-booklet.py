@@ -166,10 +166,11 @@ ck_head = ['#', '항목', '상태', '내용'] if n4 else ['묶음', '상태', '�
 ck_rows = [[E(r[0]), E(r[1]), ICON.get(r[2], E(r[2])), E(r[3])] if n4 else [E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d['checks']]
 nwait = sum(1 for r in d['checks'] if (r[2] if n4 else r[1]) == 'wait')
 ck_cls = 'checks n4' if n4 else 'checks'
-p2 = (f'<section>{header(2)}{sec("", "현장 사진", d.get("photo_note", ""))}'
-      f'<div class="grow" style="--imgmin:{min(d.get("p3_min", 80), 38)}mm"><div class="grid g3">{"".join(fig(x) for x in photos)}</div></div>'
-      + sec('', '전 회차표')
-      + table_rows(['회차', '마감', '최저가', '감정 대비', '결과'], mark_rows(d['rounds'], entry_round), 'rounds')
+p2 = (f'<section>{header(2)}'
+      # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다')
+      + '<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>'
+      + '<div class="p2rd">' + sec('', '전 회차표')
+      + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + '</div></div>'
       + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
       + table(ck_head, ck_rows, ck_cls + ' ckA')
       + '</section>')
@@ -291,6 +292,11 @@ ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
 ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
 ol.nblist span{color:var(--sub);font-size:.9em}
+.p2top{display:grid;grid-template-columns:.92fr 1.08fr;gap:4mm;align-items:stretch}
+.p2ph{display:flex;flex-direction:column}
+.grid.ph{flex:1;min-height:0;grid-template-rows:repeat(3,1fr)}
+table.rd2 td,table.rd2 th{padding:.14em .4em;line-height:1.28;font-size:.92em}
+table.rd2 td:nth-child(4){white-space:nowrap}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
 # 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~10.5pt). 남는 높이는 그림·메모 칸이 채움
