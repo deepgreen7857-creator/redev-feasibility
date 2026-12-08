@@ -44,6 +44,23 @@ def header(page):
 def kv(items):
     return '<table class="kv"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(x)}</td></tr>' for k, x in items) + '</tbody></table>'
 
+def kv2(items, long=24):
+    # 기본 현황: 짧은 항목은 두 개씩 한 줄(4칸), 긴 항목은 한 줄 통째로 — 1쪽 지도 칸을 크게 남기려고(2026-12-08 사용자)
+    rows, pend = [], []
+    for k, x in items:
+        if len(str(x)) > long:
+            if pend: rows.append(pend); pend = []
+            rows.append([(k, x)])
+        else:
+            pend.append((k, x))
+            if len(pend) == 2: rows.append(pend); pend = []
+    if pend: rows.append(pend)
+    tr = ''
+    for r in rows:
+        if len(r) == 2: tr += ''.join(f'<th>{E(k)}</th><td>{E(x)}</td>' for k, x in r).join(['<tr>', '</tr>'])
+        else: tr += f'<tr><th>{E(r[0][0])}</th><td colspan="3">{E(r[0][1])}</td></tr>'
+    return f'<table class="kv kv2"><colgroup><col class="c1"><col><col class="c1"><col></colgroup><tbody>{tr}</tbody></table>'
+
 def mark_rows(rows, key):
     # 진입 회차 줄은 강조, 결과가 이미 난 줄(유찰 등)은 흐리게
     out = []
@@ -80,8 +97,8 @@ if nb:
     nb_html = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
     if nb.get('note'): nb_html += f'<p class="note">{E(nb["note"])}</p>'
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
-p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv(c.items())}'
-      f'<div class="grow" style="--imgmin:{min(d.get("p2_min", 55), 55)}mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
+      f'<div class="grow" style="--imgmin:80mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
@@ -142,6 +159,8 @@ table{border-collapse:collapse;width:100%;margin:.15em 0}
 th,td{border-bottom:1px solid var(--line);padding:.32em .55em;vertical-align:top;text-align:left}
 thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap}
 tbody tr:nth-child(even) td{background:#fbfcfd}
+table.kv2 col.c1{width:22mm}
+table.kv2{table-layout:fixed}
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
 table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
 table.checks td:nth-child(2){width:14mm;white-space:nowrap}
