@@ -153,7 +153,7 @@ strip = '<div class="strip">' + ''.join(
 nb_html = nb_section(nb) if nb else ''
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
 p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
-      f'<div class="grow" style="--imgmin:50mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+      f'<div class="grow" style="--imgmin:62mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
@@ -220,6 +220,7 @@ thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap
 tbody tr:nth-child(even) td{background:#fbfcfd}
 table.kv2 col.c1{width:25.5mm}
 table.kv2{table-layout:fixed}
+table.kv2 th,table.kv2 td{padding:.16em .5em;line-height:1.3}  /* 1쪽 기본 현황 줄 간격을 좁혀 위치도·지적도 칸을 키움(2026-12-08 사용자) */
 table.kv th{text-align:justify;text-align-last:justify;text-justify:inter-character;padding-right:1.2em}  /* 항목 이름 양쪽 맞춤(2026-12-08 사용자) */
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
 table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
@@ -268,7 +269,7 @@ table.nb td:nth-child(-n+3){white-space:nowrap}
 .memo.score span{padding:1.5mm 2.5mm}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
 .nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
-.nbmap{border:1px solid var(--line);border-radius:1mm;height:78mm;background:#fff;overflow:hidden}
+.nbmap{border:1px solid var(--line);border-radius:1mm;height:84mm;background:#fff;overflow:hidden}
 .nbleg{display:flex;flex-wrap:wrap;gap:.2em .9em;font-size:.8em;color:var(--sub);margin-top:1mm}
 .nbleg i{display:inline-block;width:.95em;height:.95em;border:1px solid #888;vertical-align:-.12em;margin-right:.3em}
 .nbleg .src{margin-left:auto}
