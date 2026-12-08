@@ -185,8 +185,24 @@ p3 = (f'<section>{header(3)}'
       + (img(d.get('p3_image')) or '<div class="memo"><span>현장 메모</span></div>')
       + '</section>')
 
+# 체크표 규칙 검사(매뉴얼 10장 '걸러지는 규칙') — 어기면 경고를 찍고 검토서 맨 아래에도 붉게 적음
+warns = []
+if n4:
+    st = {r[0]: r[2] for r in d['checks']}
+    if len(d['checks']) != 34: warns.append(f'체크표가 34칸이 아님({len(d["checks"])}칸)')
+    for r in d['checks']:
+        if not str(r[3]).strip(): warns.append(f'{r[0]}번 칸 내용 없음')
+    linked = set(n for c in d['conditions'] for n in (c.get('check') or []))
+    for r in d['checks']:
+        if r[2] == 'wait' and r[0] not in linked: warns.append(f'{r[0]}번({r[1]})이 남음인데 남은 조건이 없음')
+    for c in d['conditions']:
+        if not c.get('check'): warns.append(f"남은 조건 '{c['what']}'에 체크 번호가 없음")
+        for n in c.get('check') or []:
+            if st.get(n) not in ('wait', 'no'): warns.append(f"남은 조건 '{c['what']}'이 가리키는 {n}번이 남음·문제가 아님")
+    if any(r[2] == 'wait' for r in d['checks']) and not v.startswith(('조건부', '보류', '제외', '탈락')): warns.append("남음 칸이 있는데 판정이 '조건부'가 아님")
+for w_ in warns: print('경고:', w_)
 cond_ol = '<ol class="cond">' + ''.join(
-    f'<li><b>{E(x["what"])}</b><span class="ask">{E(x["ask"])}</span><span class="if">→ {E(x["then"])}</span></li>' for x in d['conditions']) + '</ol>'
+    f'<li><b>{E(x["what"])}</b>' + (f' <span class="ck">체크 {"·".join(str(n) for n in x["check"])}</span>' if x.get('check') else '') + f'<span class="ask">{E(x["ask"])}</span><span class="if">→ {E(x["then"])}</span></li>' for x in d['conditions']) + '</ol>'
 score = ('<div class="memo score"><div><span>실제 결과</span><span>낙찰가 · 응찰자 수</span></div>'
          '<div><span>예측 맞음 / 틀림</span><span>틀린 원인 (체크 칸)</span></div></div>')
 p4 = (f'<section>{header(4)}{sec("⑤", "결론")}'
@@ -197,7 +213,7 @@ p4 = (f'<section>{header(4)}{sec("⑤", "결론")}'
       + f'{sec("", "다음 회차 예측")}<div class="box">{E(d["prediction"])}</div></div></div>'
       + sec('', '남은 조건 — 답에 따라') + cond_ol
       + sec('', '결과 기록 (채점)') + score
-      + '<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p></section>')
+      + (''.join(f'<p class="warn">⚠ {E(w_)}</p>' for w_ in warns)) + '<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p></section>')
 
 css = """@page{size:A4;margin:8mm 9mm}
 :root{--fs:9.4pt;--ink:#1f2328;--sub:#59636e;--line:#d8dee4;--soft:#f6f8fa;--acc:#1f4e79}
@@ -257,7 +273,8 @@ ul.src{font-size:.88em;color:var(--sub)}
 .vcard .vbig{font-size:1.7em;font-weight:800;color:var(--vc)}
 .vcard p{margin:.3em 0 0;font-size:1.02em}
 ol.cond li{margin:.4em 0}
-ol.cond b{display:block}
+ol.cond b{display:inline}
+ol.cond .ck{font-size:.8em;color:#9a5b00;background:#fff1d6;border-radius:.8mm;padding:0 .4em;margin-left:.3em}
 ol.cond .ask{display:block;color:var(--sub)}
 ol.cond .if{display:block;color:var(--acc);font-weight:600}
 .grow{flex:1 1 0;min-height:var(--imgmin,38mm);margin:2mm 0 1mm;display:flex}
@@ -300,6 +317,7 @@ ol.nblist span{color:var(--sub);font-size:.9em}
 .grid.ph{flex:1;min-height:105mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
 table.rd2 td,table.rd2 th{padding:.2em .35em;line-height:1.3;font-size:.86em}
 table.rd2 td:nth-child(4){white-space:nowrap}
+.warn{color:#b3261e;font-weight:700;margin:.2em 0}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
 # 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~10.5pt). 남는 높이는 그림·메모 칸이 채움
