@@ -31,7 +31,7 @@ async function listPage(p) {
   const h = dec.decode(await r.arrayBuffer());
   const rows = [];
   for (const m of h.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
-    const a = m[1].match(/href="gvGosiDet\.jsp\?seq=(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/); if (!a) continue;
+    const a = m[1].match(/href=["']gvGosiDet\.jsp\?seq=(\d+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/);   // 링크 따옴표가 작은따옴표 if (!a) continue;
     const tds = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => strip(x[1]));
     rows.push({ seq: a[1], title: strip(a[2]), tds });
   }
