@@ -269,7 +269,7 @@ table.nb td:nth-child(-n+3){white-space:nowrap}
 .memo.score span{padding:1.5mm 2.5mm}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
 .nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
-.nbmap{border:1px solid var(--line);border-radius:1mm;height:84mm;background:#fff;overflow:hidden}
+.nbmap{border:1px solid var(--line);border-radius:1mm;height:66mm;background:#fff;overflow:hidden}
 .nbleg{display:flex;flex-wrap:wrap;gap:.2em .9em;font-size:.8em;color:var(--sub);margin-top:1mm}
 .nbleg i{display:inline-block;width:.95em;height:.95em;border:1px solid #888;vertical-align:-.12em;margin-right:.3em}
 .nbleg .src{margin-left:auto}
