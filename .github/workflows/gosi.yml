@@ -1,0 +1,57 @@
+# 정비구역 최초 지정 고시 받기(2026-12-08) — 토지이음에서 올해 [신규] 재개발·재건축 고시의 원문·도면 첨부를 모두 받음
+#  - 원본(PDF·도면)은 릴리스 'gosi-<연도>'에 고시마다 zip 하나로(용량 커서 저장소에 안 넣음)
+#  - 글자(pdftotext)와 목록은 data-gosi 가지에(검증용으로 바로 읽음)
+#  - 사용자 컴퓨터에는 아무것도 내려받지 않음
+name: 고시 받기
+
+on:
+  workflow_dispatch:
+    inputs:
+      start: { description: '시작일', default: '2026-01-01' }
+      end: { description: '끝일(비우면 오늘)', default: '' }
+  push:
+    branches: [main]
+    paths: ['tools/gosi-fetch.cjs', '.github/workflows/gosi.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gosi
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 받기
+        run: |
+          node tools/gosi-fetch.cjs out "${{ inputs.start || '2026-01-01' }}" "${{ inputs.end }}" | tee fetch.log | tail -80
+          echo "- $(grep -c '첨부' fetch.log) 건 받음" >> "$GITHUB_STEP_SUMMARY"
+          grep '전체' fetch.log >> "$GITHUB_STEP_SUMMARY" || true
+      - name: 글자 뽑기
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          mkdir -p txt
+          for d in out/*/; do s=$(basename "$d"); mkdir -p "txt/$s"; cp "$d/meta.json" "txt/$s/" 2>/dev/null
+            for f in "$d"*; do case "${f,,}" in *.pdf) pdftotext -layout "$f" "txt/$s/$(basename "$f").txt" 2>/dev/null || true;; esac; done; done
+          cp out/list.json txt/
+      - name: 원본을 릴리스에(고시마다 zip)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          Y=$(date +%Y); TAG="gosi-$Y"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "정비구역 최초 지정 고시 원문·도면 $Y" --notes "토지이음 고시정보에서 받은 공개 고시 첨부(tools/gosi-fetch.cjs)"
+          mkdir -p zips; for d in out/*/; do s=$(basename "$d"); (cd "$d" && zip -q -r "../../zips/$s.zip" .); done
+          ls zips | wc -l
+          gh release upload "$TAG" zips/*.zip out/list.json --clobber
+      - name: 글자·목록을 data-gosi 가지에
+        run: |
+          cd txt && git init -q && git checkout -q -b data-gosi && git add -A
+          git -c user.name=gosi-bot -c user.email=gosi-bot@users.noreply.github.com commit -qm "고시 글자 $(date +%F)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-gosi
