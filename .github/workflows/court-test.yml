@@ -22,7 +22,7 @@ jobs:
           echo "- 첫 화면 응답: $code, $(wc -c < /tmp/p.html 2>/dev/null || echo 0)바이트" >> "$GITHUB_STEP_SUMMARY"
       - name: 설치
         working-directory: court-collector
-        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: 3건 시험(올리지 않음)
         working-directory: court-collector
         run: |
