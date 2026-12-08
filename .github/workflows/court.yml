@@ -1,0 +1,79 @@
+# 법원경매 수집 — 미니PC 대신 GitHub 서버에서(2026-12-08, 미니PC 좀비PC 사고 뒤)
+#  - 수집기(court-collector/src/run.js)가 스스로 01~06·09~14·17~22시(한국)만 돌고 하루 1,000화면에서 멈춤 → 구간 시작마다 한 번씩 켬
+#  - 수집 기록(state: 본 물건·진행·하루 화면 수)은 GitHub 캐시로 이어 감(저장소에 안 올림 — 공개 저장소)
+#  - 첨부 원본(PDF)은 이 서버에 남지 않음: 사이트에는 예전처럼 줄인 본이 올라감(관리자 전용). 원본 하드 보관은 새 서버(2호기)를 세우면 다시
+#  - 수집 토큰은 구글 Secret Manager(COURT_INGEST_TOKEN)에서 바로 읽음
+#  - 차단·보안문자가 나오면 state/blocked.txt를 남기고 멈춤(우회 안 함) → [Run workflow]에서 clear_block을 켜고 돌리면 지우고 재개
+name: 법원경매 수집
+
+on:
+  schedule:
+    - cron: '5 16 * * *'   # 01:05 KST
+    - cron: '5 0 * * *'    # 09:05 KST
+    - cron: '5 8 * * *'    # 17:05 KST
+  workflow_dispatch:
+    inputs:
+      clear_block:
+        description: '차단 표시(state/blocked.txt) 지우고 다시 시작'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: court
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 구글 로그인(키 파일 없는 방식)
+        id: gauth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/780407673324/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@jbslab-auction.iam.gserviceaccount.com
+      - name: 수집기 설정(.env — 이 서버 안에서만)
+        working-directory: court-collector
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/originals"
+          t=$(gcloud secrets versions access latest --secret=COURT_INGEST_TOKEN --project=jbslab-auction)
+          echo "::add-mask::$t"
+          printf 'INGEST_URL=%s\nINGEST_TOKEN=%s\nORIGINALS_DIR=%s\n' "$INGEST_URL" "$t" "$RUNNER_TEMP/originals" > .env
+      - name: 지난 수집 기록 받기
+        uses: actions/cache/restore@v4
+        with:
+          path: court-collector/state
+          key: court-state-${{ github.run_id }}
+          restore-keys: court-state-
+      - name: 설치
+        working-directory: court-collector
+        run: npm install --no-audit --no-fund && PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install --with-deps chromium
+      - name: 수집
+        working-directory: court-collector
+        run: |
+          rm -f state/run.lock
+          if [ "${{ inputs.clear_block }}" = "true" ]; then rm -f state/blocked.txt; echo "- 차단 표시 지움" >> "$GITHUB_STEP_SUMMARY"; fi
+          set +e
+          node src/run.js > /tmp/run.log 2>&1; code=$?
+          echo "- 종료 코드: $code" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; grep -E '끝:|차단|한도|오류|실패' /tmp/run.log | tail -15 >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          [ -f state/blocked.txt ] && echo "- **차단 표시가 있습니다** — 확인 후 clear_block으로 재개" >> "$GITHUB_STEP_SUMMARY"
+          rm -f .env
+          exit 0
+      - name: 수집 기록 남기기
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: court-collector/state
+          key: court-state-${{ github.run_id }}
