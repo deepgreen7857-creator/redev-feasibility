@@ -131,7 +131,8 @@ const Quick = {
       sup59: JbsFeas.supply(59) * k, sup84: JbsFeas.supply(84) * k, supRent: JbsFeas.supply(49) * k,
       rentRatio: num(q.rentRatio), mix114: num(q.mix114), members: num(q.members), generalPrice: num(q.generalPrice), memberRatio: num(q.memberRatio),
       memberPrice: num(q.generalPrice) * num(q.memberRatio) / 100, rentPrice: num(q.rentPrice), shopPrice: num(q.shopPrice),
-      conPrice: num(q.conPrice) * this.conMul(q), etcPct: num(q.etcPct) / (this.conMul(q) || 1), comp: 0,   // 공사비 단계를 바꿔도 기타 사업비는 기준 공사비 기준(오류기록 7번) priorMul: num(q.priorMul) || 1.4, src: '',
+      conPrice: num(q.conPrice) * this.conMul(q), etcPct: num(q.etcPct) / (this.conMul(q) || 1), comp: 0,   // 공사비 단계를 바꿔도 기타 사업비는 기준 공사비 기준(오류기록 7번)
+      priorMul: num(q.priorMul) || 1.4, src: '',   // 2026-12-08: 이 줄이 위 주석 안에 들어가 종전자산 배율이 비어 비례율이 '계산 전'이던 것 고침
     };
     const p = Assume.applyTo(t, v);
     // 토지조서가 아직 없으면 평균 공시지가(만원/㎡) × (구역 − 기존 공공시설) × 보정배율로 종전자산 추정
