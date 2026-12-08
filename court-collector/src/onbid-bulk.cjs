@@ -67,8 +67,12 @@ async function apiFetch(u, opts) {
   return { ok: true, status: res.status, text: async () => t };
 }
 
+// 2026-12-08: 수집 토큰이 틀리면(401) 사이트 DB 올리기만 끄고 수집(목록·원문·결과·보관 파일)은 끝까지 한다
+//  (예전엔 여기서 멈춰 원문·결과 단계를 통째로 건너뜀 — 12.08 22:49 실행)
+let NOPOST = false;
 async function post(body, tries = 4) {
   if (DRY) return { ok: true, dry: true, needDetail: [] };
+  if (NOPOST) return { ok: false, nopost: true, needDetail: [], items: [], fields: [] };
   let last;
   for (let i = 0; i < tries; i++) {
     try {
@@ -77,7 +81,7 @@ async function post(body, tries = 4) {
         body: JSON.stringify(body), signal: AbortSignal.timeout(280e3),
       });
       const t = await res.text();
-      if (res.status === 401) throw Object.assign(new Error('토큰이 맞지 않음(.env INGEST_TOKEN 확인)'), { fatal: true });
+      if (res.status === 401) { NOPOST = true; log('경고: 수집 토큰이 맞지 않음(INGEST_TOKEN) — 사이트 DB 올리기를 끄고 수집은 계속'); return { ok: false, nopost: true, needDetail: [], items: [], fields: [] }; }
       if (!res.ok) throw new Error(`서버 ${res.status} ${t.slice(0, 200)}`);
       const j = JSON.parse(t);
       if (j.ok === false) throw Object.assign(new Error(`서버 거절: ${j.error || t.slice(0, 200)}${j.error === '모르는 동작' ? ' [SERVER_OLD] 서버에 새 공매 저장 동작이 아직 배포되지 않음' : ''}`), { fatal: j.error === '모르는 동작' });
@@ -139,7 +143,7 @@ async function main() {
   const known = new Map();
   if (!DRY) {
     const k = await post({ action: 'onbidKnown' });
-    for (const row of k.items) { const o = Object.fromEntries(k.fields.map((f, i) => [f, row[i]])); known.set(o.id, o); }
+    for (const row of (k.items || [])) { const o = Object.fromEntries(k.fields.map((f, i) => [f, row[i]])); known.set(o.id, o); }
     log(`DB 공매 물건 ${known.size}건`);
   }
 
@@ -216,7 +220,10 @@ async function main() {
     const k = known.get(it.id);
     return !k || (!k.detailEmpty && Number(k.detailVer || 0) < onbid.DETAIL_VERSION);
   }).sort((a, b) => onbid.score(b) - onbid.score(a));
-  const todo = LIMIT ? targets.slice(0, LIMIT) : targets;
+  // 사이트 DB를 못 읽은 날(토큰 오류)에는 무엇이 이미 받아졌는지 모르니, 2주 안 마감 물건만 원문을 받는다(나머지는 묶음 단계가 받음)
+  const soon = kst(new Date(Date.now() + 14 * 86400e3)).toISOString().slice(0, 10);
+  const targets2 = (NOPOST && !known.size) ? targets.filter((it) => it.bidEnd && String(it.bidEnd).slice(0, 10) <= soon) : targets;
+  const todo = LIMIT ? targets2.slice(0, LIMIT) : targets2;
   stats.needDetail = targets.length;
   log(`원문 받을 물건 ${targets.length}건${LIMIT ? ` (시험: ${todo.length}건만)` : ''}`);
   let buf = []; let quotaHit = false;
