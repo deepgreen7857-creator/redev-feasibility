@@ -294,6 +294,9 @@ ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight
 ol.nblist span{color:var(--sub);font-size:.9em}
 .p2top{display:grid;grid-template-columns:1.25fr .75fr;gap:4mm;align-items:stretch}
 .p2ph{display:flex;flex-direction:column}
+.p2rd{display:flex;flex-direction:column}
+.p2rd table.rd2{flex:1;height:100%}  /* 회차표를 사진 칸 높이에 맞춰 세로로 늘림(2026-12-08 사용자) */
+.p2rd table.rd2 td{vertical-align:middle}
 .grid.ph{flex:1;min-height:105mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
 table.rd2 td,table.rd2 th{padding:.2em .35em;line-height:1.3;font-size:.86em}
 table.rd2 td:nth-child(4){white-space:nowrap}
