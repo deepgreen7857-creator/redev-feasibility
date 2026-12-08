@@ -87,7 +87,7 @@ def nb_section(nb):
         out = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
         return out + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else '')
     items = ''.join(f'<li><i>{nums[i] if i < len(nums) else i + 1}</i><b>{E(r[1])} {E(r[2])}</b> <span>{E(r[0])}</span><br>{E(r[3])}</li>' for i, r in enumerate(nb['rows']))
-    return (sec('', '인근 토지 현황', '지도의 번호 = 오른쪽 설명')
+    return (sec('', '지적도 · 인근 토지 현황', '연속지적 — 지도의 번호 = 오른쪽 설명')
             + f'<div class="nbwrap"><div class="nbmap">{mp}</div><ol class="nblist">{items}</ol></div>'
             + (f'<p class="note">{E(nb["note"])} · 색: 도로(노랑)·구거/하천(파랑)·대(분홍)·전답(연두)·임야(초록)</p>' if nb.get('note') else ''))
 
@@ -143,7 +143,7 @@ strip = '<div class="strip">' + ''.join(
 nb_html = nb_section(nb) if nb else ''
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
 p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
-      f'<div class="grow" style="--imgmin:58mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+      f'<div class="grow" style="--imgmin:50mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
@@ -257,7 +257,7 @@ table.nb td:nth-child(-n+3){white-space:nowrap}
 .memo.score span{padding:1.5mm 2.5mm}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
 .nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
-.nbmap{border:1px solid var(--line);border-radius:1mm;height:64mm;background:#fff;overflow:hidden}
+.nbmap{border:1px solid var(--line);border-radius:1mm;height:78mm;background:#fff;overflow:hidden}
 ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
 ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
