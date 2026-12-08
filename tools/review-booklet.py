@@ -87,9 +87,13 @@ def nb_section(nb):
         out = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
         return out + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else '')
     items = ''.join(f'<li><i>{nums[i] if i < len(nums) else i + 1}</i><b>{E(r[1])} {E(r[2])}</b> <span>{E(r[0])}</span><br>{E(r[3])}</li>' for i, r in enumerate(nb['rows']))
-    return (sec('', '지적도 · 인근 토지 현황', '연속지적 — 지도의 번호 = 오른쪽 설명')
-            + f'<div class="nbwrap"><div class="nbmap">{mp}</div><ol class="nblist">{items}</ol></div>'
-            + (f'<p class="note">{E(nb["note"])} · 색: 도로(노랑)·구거/하천(파랑)·대(분홍)·전답(연두)·임야(초록)</p>' if nb.get('note') else ''))
+    # 범례: 지도에 실제로 쓰인 색만(브이월드 연속지적 지목 색 — tools/gongbu-fetch.cjs와 같은 색)
+    LEG = [('#ff7a7a', '본건'), ('#f5d76e', '도로'), ('#8ec5ff', '구거·하천'), ('#f4b6b6', '대'), ('#c8e6a0', '전'), ('#a8d8a0', '답'), ('#7fbf7f', '임야'), ('#e0d0f0', '묘지')]
+    used = set(re.findall(r'fill="(#[0-9a-fA-F]{6})"', mp))
+    leg = '<div class="nbleg">' + ''.join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in LEG if c in used) + '<span class="src">브이월드 연속지적</span></div>'
+    return (sec('', '지적도 · 인근 토지 현황', '지도의 번호 = 오른쪽 설명')
+            + f'<div class="nbwrap"><div><div class="nbmap">{mp}</div>{leg}</div><ol class="nblist">{items}</ol></div>'
+            + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else ''))
 
 def kv2(items, long=24):
     # 기본 현황: 짧은 항목은 두 개씩 한 줄(4칸), 긴 항목은 한 줄 통째로 — 1쪽 지도 칸을 크게 남기려고(2026-12-08 사용자)
@@ -258,6 +262,9 @@ table.nb td:nth-child(-n+3){white-space:nowrap}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
 .nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
 .nbmap{border:1px solid var(--line);border-radius:1mm;height:78mm;background:#fff;overflow:hidden}
+.nbleg{display:flex;flex-wrap:wrap;gap:.2em .9em;font-size:.8em;color:var(--sub);margin-top:1mm}
+.nbleg i{display:inline-block;width:.95em;height:.95em;border:1px solid #888;vertical-align:-.12em;margin-right:.3em}
+.nbleg .src{margin-left:auto}
 ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
 ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
