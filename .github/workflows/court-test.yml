@@ -1,0 +1,32 @@
+# 법원경매 수집 시험(2026-12-08) — GitHub 서버(해외 IP)에서 법원경매정보 사이트가 열리는지, 3건만 읽어 보는지(서버에 안 올림)
+name: 법원경매 시험
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/court-test.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 사이트 열리는지
+        run: |
+          code=$(curl -s -o /tmp/p.html -w '%{http_code}' -A 'Mozilla/5.0' --max-time 30 https://www.courtauction.go.kr/ || true)
+          echo "- 첫 화면 응답: $code, $(wc -c < /tmp/p.html 2>/dev/null || echo 0)바이트" >> "$GITHUB_STEP_SUMMARY"
+      - name: 설치
+        working-directory: court-collector
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: 3건 시험(올리지 않음)
+        working-directory: court-collector
+        run: |
+          set +e
+          timeout 1200 node src/run.js --limit 3 --dry > /tmp/run.log 2>&1; echo "- 종료 코드: $?" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -25 /tmp/run.log >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls logs state 2>/dev/null
