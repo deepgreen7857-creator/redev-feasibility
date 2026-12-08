@@ -21,7 +21,8 @@ async function get(url, opt = {}) {
   return null;
 }
 async function listPage(p) {
-  const body = new URLSearchParams({ pageNo: String(p), mode: 'search', zonenm: '정비구역 지정', startdt: START, enddt: END, geul_yn: 'Y', gihyung_yn: 'Y', silsi_yn: 'Y', listSize: '50' });
+  // 토지이음은 EUC-KR 페이지라 검색어를 EUC-KR로 보내야 함(UTF-8이면 0건) — '정비구역 지정'
+  const body = `pageNo=${p}&mode=search&zonenm=%C1%A4%BA%F1%B1%B8%BF%AA%20%C1%F6%C1%A4&startdt=${START}&enddt=${END}&geul_yn=Y&gihyung_yn=Y&silsi_yn=Y&listSize=50`;
   const r = await get(BASE + '/web/gs/gv/gvGosiList.jsp', { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   if (!r) return [];
   const h = dec.decode(await r.arrayBuffer());
