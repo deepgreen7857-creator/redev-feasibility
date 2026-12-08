@@ -44,6 +44,53 @@ def header(page):
 def kv(items):
     return '<table class="kv"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(x)}</td></tr>' for k, x in items) + '</tbody></table>'
 
+def nb_map(path, rows, target):
+    # 인근 토지 현황을 지도 위에서 설명(2026-12-08 사용자): 공부 받기 연속지적 SVG에 표의 번호(①②…)를 필지마다 찍고 본건 둘레로 잘라 씀
+    q = (base / path) if not os.path.isabs(path) else pathlib.Path(path)
+    if not q.exists(): return None
+    svg = q.read_text(encoding='utf-8')
+    labels = [(float(x), float(y), t) for x, y, t in re.findall(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)</text>', svg)]
+    def find(j):
+        return [(x, y) for x, y, t in labels if re.match(re.escape(j.strip()) + r'(?![\d-])', t)]
+    nums = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫'
+    marks, pts = [], []
+    for i, r in enumerate(rows):
+        n = nums[i] if i < len(nums) else str(i + 1)
+        jl = [x for x in re.split(r'[·,/ ]+', str(r[1])) if x]
+        if len(jl) > 2 or '~' in str(r[1]): continue  # 여러 필지 묶음(마을·주변 밭)은 번호를 찍지 않고 설명에만 — 지도가 번호로 덮이지 않게
+        for j in jl:
+            m = re.match(r'^(산?)(\d+)(?:~(\d+))?(-\d+)?$', j)
+            if not m: continue
+            cands = [f'{m.group(1)}{k}' for k in range(int(m.group(2)), int(m.group(3)) + 1)] if m.group(3) else [j]
+            for cj in cands:
+                for x, y in find(cj):
+                    marks.append((x, y, n)); pts.append((x, y))
+    tg = find(target)
+    pts += tg
+    if not pts: return None
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    x0, x1, y0, y1 = min(xs) - 40, max(xs) + 40, min(ys) - 32, max(ys) + 22
+    add = ''.join(f'<circle cx="{x:.1f}" cy="{y - 14:.1f}" r="7" fill="#1f4e79" stroke="#fff" stroke-width="1.2"/>'
+                  f'<text x="{x:.1f}" y="{y - 10.6:.1f}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#fff">{k}</text>' for x, y, k in marks)
+    body = re.sub(r'^<svg[^>]*>', '', svg).replace('</svg>', '')
+    body = re.sub(r'<text x="[\d.]+" y="7\d\d"[^>]*>[^<]*</text>', '', body)   # 원래 아래 범례·축척 글자는 빼고 표 밑 설명으로
+    body = re.sub(r'<text x="870" y="30"[^>]*>[^<]*</text>', '', body)
+    body = re.sub(r'<line[^>]*y1="7\d\d[^>]*/>', '', body)
+    north = f'<text x="{x1 - 4:.1f}" y="{y0 + 13:.1f}" font-size="11" text-anchor="end" fill="#333">▲ 북</text>'
+    return (f'<svg viewBox="{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}" preserveAspectRatio="xMidYMid meet" '
+            f'style="width:100%;height:100%;display:block">{body}{add}{north}</svg>')
+
+def nb_section(nb):
+    nums = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫'
+    mp = nb_map(nb['map'], nb['rows'], d.get('target_jibun') or re.sub(r'^.*\s(\S+)$', r'\1', re.sub(r'\s*\(.*$', '', d['title']))) if nb.get('map') else None
+    if not mp:
+        out = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
+        return out + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else '')
+    items = ''.join(f'<li><i>{nums[i] if i < len(nums) else i + 1}</i><b>{E(r[1])} {E(r[2])}</b> <span>{E(r[0])}</span><br>{E(r[3])}</li>' for i, r in enumerate(nb['rows']))
+    return (sec('', '인근 토지 현황', '지도의 번호 = 오른쪽 설명')
+            + f'<div class="nbwrap"><div class="nbmap">{mp}</div><ol class="nblist">{items}</ol></div>'
+            + (f'<p class="note">{E(nb["note"])} · 색: 도로(노랑)·구거/하천(파랑)·대(분홍)·전답(연두)·임야(초록)</p>' if nb.get('note') else ''))
+
 def kv2(items, long=24):
     # 기본 현황: 짧은 항목은 두 개씩 한 줄(4칸), 긴 항목은 한 줄 통째로 — 1쪽 지도 칸을 크게 남기려고(2026-12-08 사용자)
     rows, pend = [], []
@@ -93,13 +140,10 @@ strip = '<div class="strip">' + ''.join(
     f'<div class="tile{" vt" if i == 0 else ""}" style="--vc:{vc}"><div class="tl">{E(k)}</div><div class="tv">{E(x)}</div></div>'
     for i, (k, x) in enumerate(tiles) if x) + '</div>'
 
-nb_html = ''
-if nb:
-    nb_html = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
-    if nb.get('note'): nb_html += f'<p class="note">{E(nb["note"])}</p>'
+nb_html = nb_section(nb) if nb else ''
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
 p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
-      f'<div class="grow" style="--imgmin:80mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+      f'<div class="grow" style="--imgmin:58mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
@@ -212,6 +256,12 @@ table.nb td:nth-child(-n+3){white-space:nowrap}
 .memo.score>div:last-child{border:0}
 .memo.score span{padding:1.5mm 2.5mm}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
+.nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
+.nbmap{border:1px solid var(--line);border-radius:1mm;height:64mm;background:#fff;overflow:hidden}
+ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
+ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
+ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
+ol.nblist span{color:var(--sub);font-size:.9em}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
 # 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~10.5pt). 남는 높이는 그림·메모 칸이 채움
