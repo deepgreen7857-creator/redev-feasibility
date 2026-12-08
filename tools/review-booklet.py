@@ -285,7 +285,8 @@ ol.cond .if{display:block;color:var(--acc);font-weight:600}
 .g3{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr}
 figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:1mm;overflow:hidden}
 .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--soft)}
-.pic img{width:100%;height:100%;object-fit:cover}
+.pic{position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}  /* 그림 원래 크기가 칸 높이를 밀어내지 않게 */
 .gmap{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}
 .gmap figure:nth-child(2){grid-column:1;grid-row:1/3}
 .gmap figure:nth-child(1){grid-column:2;grid-row:1}

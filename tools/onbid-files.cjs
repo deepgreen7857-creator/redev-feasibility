@@ -6,7 +6,10 @@
 const fs = require('fs');
 const path = require('path');
 const [REQ, DATA, OUT] = process.argv.slice(2);
-const reqs = JSON.parse(fs.readFileSync(REQ, 'utf8'));
+// REQ가 '--watched'면 검토·추천 물건(review/공매-예측채점.json·items·land·judge/picks.json의 관리번호)을 자동으로 — 정기 공매 수집 뒤에 돎
+const reqs = REQ === '--watched'
+  ? [...new Set(['review/공매-예측채점.json', 'review/items.json', 'review/land.json', 'judge/picks.json'].flatMap((f) => { try { return [...fs.readFileSync(f, 'utf8').matchAll(/(\d{4}-\d{4,5}-\d{3,6})/g)].map((m) => m[1]); } catch { return []; } }))].map((mng) => ({ mng }))
+  : JSON.parse(fs.readFileSync(REQ, 'utf8'));
 const want = new Set(reqs.map((r) => r.mng));
 const det = new Map();
 const scan = (f) => { try { for (const x of JSON.parse(fs.readFileSync(f, 'utf8'))) if (want.has(x.cltrMngNo) && x.detail && !det.has(x.cltrMngNo)) det.set(x.cltrMngNo, { detail: x.detail, title: x.title }); } catch { /* 없음 */ } };
