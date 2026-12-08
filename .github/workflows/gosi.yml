@@ -40,7 +40,8 @@ jobs:
           EUM_PROXY: ${{ secrets.INGEST_URL }}
         run: |
           t=$(gcloud secrets versions access latest --secret=COURT_INGEST_TOKEN --project=jbslab-auction); echo "::add-mask::$t"; export EUM_PROXY_TOKEN="$t"
-          node tools/gosi-fetch.cjs out "${{ inputs.start || '2026-01-01' }}" "${{ inputs.end }}" | tee fetch.log | tail -80
+          node tools/gosi-fetch.cjs out "${{ inputs.start || '2026-01-01' }}" "${{ inputs.end }}" > fetch.log 2>&1 || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -40 fetch.log >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
           echo "- $(grep -c '첨부' fetch.log) 건 받음" >> "$GITHUB_STEP_SUMMARY"
           grep '전체' fetch.log >> "$GITHUB_STEP_SUMMARY" || true
       - name: 글자 뽑기
