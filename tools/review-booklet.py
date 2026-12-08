@@ -68,7 +68,8 @@ e = d['entry']; c = d['card']; maps = d.get('maps', []); nb = d.get('neighbors')
 m_ = re.search(r'(\d{3})', v); entry_round = m_.group(1) if m_ else None
 sp = d.get('summary_profit') or {'head': [], 'rows': []}
 mid = sp['rows'][len(sp['rows']) // 2] if sp.get('rows') else None
-tiles = [('판정', v), ('회차 · 마감', e.get('회차·마감')), ('입찰가', e.get('입찰가')), ('필요 현금', e.get('필요 현금'))]
+short = lambda x: re.split(r'\s*\(', str(x))[0] if x else x
+tiles = [('판정', v), ('회차 · 마감', e.get('회차·마감')), ('입찰가', short(e.get('입찰가'))), ('필요 현금', short(e.get('필요 현금')))]
 if mid: tiles.append((f'세후 (매도 {mid[0]})', mid[1]))
 strip = '<div class="strip">' + ''.join(
     f'<div class="tile{" vt" if i == 0 else ""}" style="--vc:{vc}"><div class="tl">{E(k)}</div><div class="tv">{E(x)}</div></div>'
