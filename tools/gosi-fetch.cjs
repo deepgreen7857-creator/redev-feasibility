@@ -9,14 +9,14 @@ const fs = require('fs'), path = require('path');
 const LIMIT = Number(process.env.GOSI_LIMIT) || 12, SKIP = new Set((process.env.GOSI_SKIP || '').split(/\s+/).filter(Boolean));   // 한 번에 받을 고시 수, 이미 받은 것
 const OUT = process.argv[2] || 'gosi-out', START = process.argv[3] || '2026-01-01', END = process.argv[4] || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const BASE = 'https://www.eum.go.kr';
-const sleep = ms => new Promise(r => setTimeout(r, ms)), pause = () => sleep(700 + Math.random() * 800);
+const sleep = ms => new Promise(r => setTimeout(r, ms)), pause = () => sleep(3000 + Math.random() * 3000);   // 천천히(2026-12-09: 빠른 재시도 뒤 서버가 막힌 일)
 const dec = new TextDecoder('euc-kr');
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36' };
 const strip = s => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 const PROXY = process.env.EUM_PROXY, PTOKEN = process.env.EUM_PROXY_TOKEN;   // 서울 수집 함수(ingestCourt action 'eum') — 미국 IP는 토지이음에 막힘
 async function get(url, opt = {}) {
-  const tries = opt.tries || 3;
+  const tries = opt.tries || 2;
   for (let i = 0; i < tries; i++) {
     try { const u = new URL(url); const r = PROXY
         ? await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PTOKEN}` }, body: JSON.stringify({ action: 'eum', path: u.pathname.replace(/^\//, ''), query: u.search.replace(/^\?/, ''), form: opt.body ? String(opt.body) : '', utf8: !!opt.utf8 }), signal: AbortSignal.timeout(opt.timeout || 60000) })
@@ -67,7 +67,7 @@ const KEEP = t => /^\[신규\]/.test(t) && /재개발|재건축/.test(t) && !/�
     const got = [];
     for (const [j, f] of files.entries()) {
       await pause();
-      const res = await get(BASE + '/web/FileDownload.do', { method: 'POST', body: new URLSearchParams({ file: f, gosi: 'Y', seq: r.seq, mobile_yn: '' }), headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, utf8: true, tries: 2, timeout: 40000 });
+      const res = await get(BASE + '/web/FileDownload.do', { method: 'POST', body: new URLSearchParams({ file: f, gosi: 'Y', seq: r.seq, mobile_yn: '' }), headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, utf8: true, tries: 1, timeout: 40000 });
       if (!res) { got.push({ f, err: 'download' }); continue; }
       const buf = Buffer.from(await res.arrayBuffer());
       const name = `${String(j).padStart(2, '0')}_${path.basename(f).replace(/[\\/:*?"<>|]/g, '_')}`.slice(0, 120);

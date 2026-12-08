@@ -5,6 +5,8 @@
 name: 고시 받기
 
 on:
+  schedule:
+    - cron: '25 * * * *'   # 매시 25분 — 다 받으면 '남은 것 0'으로 아무것도 안 함
   workflow_dispatch:
     inputs:
       start: { description: '시작일', default: '2026-01-01' }
