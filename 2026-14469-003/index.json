@@ -1,0 +1,33 @@
+{
+ "mng": "2026-14469-003",
+ "name": "단양 덕상리 73-1·2",
+ "title": "충청북도 단양군 단양읍 덕상리 73-1, 73-2",
+ "at": "2026-12-08T21:43:14.619Z",
+ "files": [
+  {
+   "label": "감정평가서",
+   "name": "감정평가서-01.pdf",
+   "size": 2220460
+  },
+  {
+   "label": "사진",
+   "name": "사진-02.jpg",
+   "size": 1941276
+  },
+  {
+   "label": "사진",
+   "name": "사진-03.jpg",
+   "size": 1638619
+  },
+  {
+   "label": "사진",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17087442&atchSn=4&hashCrpsNo=APJAONJNCNOIBNOKBHAJOOGOFIBJHGFBLDFCINIKIFNAOCEPJJPBNHFOIINCDDGN",
+   "error": "200 1071바이트"
+  },
+  {
+   "label": "사진",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17087442&atchSn=5&hashCrpsNo=APJAONJNCNOIBNOKBHAJOOGOFIBJHGFBLDFCINIKIFNAOCEPJJPBNHFOIINCDDGN",
+   "error": "200 1071바이트"
+  }
+ ]
+}
