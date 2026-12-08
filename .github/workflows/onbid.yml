@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: onbid
@@ -32,6 +33,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 구글 로그인(키 파일 없는 방식)
+        id: gauth
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/780407673324/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@jbslab-auction.iam.gserviceaccount.com
+      - name: 서버 비밀값 받기(구글 Secret Manager가 원본 — 없으면 GitHub 비밀값)
+        if: steps.gauth.outcome == 'success'
+        run: |
+          for n in COURT_INGEST_TOKEN DATA_GO_KR_KEY; do
+            v=$(gcloud secrets versions access latest --secret=$n --project=jbslab-auction 2>/dev/null || true)
+            if [ -n "$v" ]; then echo "::add-mask::$v"; echo "SM_$n=$v" >> "$GITHUB_ENV"; echo "- $n: 서버 원본 사용" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
       - name: 필요한 것만 설치(브라우저 없음)
         working-directory: court-collector
         run: npm install --no-save --no-audit --no-fund --ignore-scripts fast-xml-parser@4 && mkdir -p ../auction-server/functions/node_modules && cp -r node_modules/* ../auction-server/functions/node_modules/
@@ -44,6 +59,8 @@ jobs:
           ONBID_DIR: ${{ github.workspace }}/onbid-out
         run: |
           if [ -n "$DATA_GO_KR_KEY_SECRET" ]; then export DATA_GO_KR_KEY="$DATA_GO_KR_KEY_SECRET"; fi
+          if [ -n "$SM_DATA_GO_KR_KEY" ]; then export DATA_GO_KR_KEY="$SM_DATA_GO_KR_KEY"; fi
+          if [ -n "$SM_COURT_INGEST_TOKEN" ]; then export INGEST_TOKEN="$SM_COURT_INGEST_TOKEN"; fi
           if [ -n "$INGEST_URL" ] && [ -n "$INGEST_TOKEN" ]; then
             node src/onbid-bulk.cjs
           else
@@ -57,6 +74,7 @@ jobs:
           PACK_MINUTES: '100'
         run: |
           if [ -n "$DATA_GO_KR_KEY_SECRET" ]; then export DATA_GO_KR_KEY="$DATA_GO_KR_KEY_SECRET"; fi
+          if [ -n "$SM_DATA_GO_KR_KEY" ]; then export DATA_GO_KR_KEY="$SM_DATA_GO_KR_KEY"; fi
           IN=$(ls -d onbid-out/*/ 2>/dev/null | sort | tail -1)
           if [ -z "$IN" ]; then echo "목록 폴더 없음 — 건너뜀" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rm -rf prev pack

@@ -10,6 +10,11 @@ on:
     branches: [main]
     paths: ['auction-server/**']
   workflow_dispatch:
+    inputs:
+      rotate_ingest:
+        description: '수집 토큰(COURT_INGEST_TOKEN)을 새 무작위 값으로 바꾸기'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,10 +66,9 @@ jobs:
         env:
           S_DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           S_VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
-          S_COURT_INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           S_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          for n in DATA_GO_KR_KEY VWORLD_KEY COURT_INGEST_TOKEN ANTHROPIC_API_KEY; do
+          for n in DATA_GO_KR_KEY VWORLD_KEY ANTHROPIC_API_KEY; do
             v="$(printenv "S_$n" || true)"
             if [ -n "$v" ]; then
               printf '%s' "$v" | npx -y firebase-tools@latest functions:secrets:set "$n" --data-file=- --project "$PROJECT" --non-interactive --force >/dev/null
@@ -73,6 +77,10 @@ jobs:
               echo "- $n: GitHub 비밀값 없음 → 그대로 둠" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+          if [ "${{ inputs.rotate_ingest }}" = "true" ]; then
+            openssl rand -hex 32 | tr -d '\n' | npx -y firebase-tools@latest functions:secrets:set COURT_INGEST_TOKEN --data-file=- --project "$PROJECT" --non-interactive --force >/dev/null
+            echo "- 수집 토큰 COURT_INGEST_TOKEN 새 값으로 바꿈(공매·공부 받기 작업은 서버 원본을 바로 읽음)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: 배포(함수 + Firestore 규칙)
         working-directory: auction-server
