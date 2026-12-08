@@ -157,16 +157,25 @@ p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["titl
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
-p2 = (f'<section>{header(2)}{sec("", "현장 사진", d.get("photo_note", ""))}'
-      f'<div class="grow" style="--imgmin:{min(d.get("p3_min", 80), 80)}mm"><div class="grid g3">{"".join(fig(x) for x in photos)}</div></div>'
-      f'{sec("②", "체크표", "확인 · 해당 없음 · 남음(보수 가정으로 계산)")}'
-      + table(['묶음', '상태', '내용'], [[E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d['checks']], 'checks')
-      + '</section>')
-
+# 쪽 배치(2026-12-08 사용자): 2쪽 = 현장 사진 → 전 회차표 → ② 체크표(32칸) / 3쪽 = 체크표 이어서 → ③ 1차 판정 → ④ 2차 판정 → 출구·원문
+#  체크표는 2쪽에 다 넣고, 넘치는 줄만 3쪽 첫머리로 옮긴다(FIT_JS의 reflow)
 exit_ul = '<ul>' + ''.join(f'<li>{E(x)}</li>' for x in d['exit']) + '</ul>'
 src_ul = '<ul class="src">' + ''.join(f'<li>{E(x)}</li>' for x in d['sources']) + '</ul>'
-p3 = (f'<section>{header(3)}{sec("", "전 회차표")}'
+n4 = bool(d['checks']) and len(d['checks'][0]) == 4
+ck_head = ['#', '항목', '상태', '내용'] if n4 else ['묶음', '상태', '내용']
+ck_rows = [[E(r[0]), E(r[1]), ICON.get(r[2], E(r[2])), E(r[3])] if n4 else [E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d['checks']]
+nwait = sum(1 for r in d['checks'] if (r[2] if n4 else r[1]) == 'wait')
+ck_cls = 'checks n4' if n4 else 'checks'
+p2 = (f'<section>{header(2)}{sec("", "현장 사진", d.get("photo_note", ""))}'
+      f'<div class="grow" style="--imgmin:{min(d.get("p3_min", 80), 38)}mm"><div class="grid g3">{"".join(fig(x) for x in photos)}</div></div>'
+      + sec('', '전 회차표')
       + table_rows(['회차', '마감', '최저가', '감정 대비', '결과'], mark_rows(d['rounds'], entry_round), 'rounds')
+      + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
+      + table(ck_head, ck_rows, ck_cls + ' ckA')
+      + '</section>')
+
+p3 = (f'<section>{header(3)}'
+      + f'<div class="ckBwrap">{sec("", "② 체크표 (이어서)")}' + table(ck_head, [], ck_cls + ' ckB') + '</div>'
       + sec('③', '1차 판정 — 대상인가') + f'<div class="box">{E(d["first_judgment"])}</div>'
       + sec('④', '2차 판정 — 언제 들어가나', pt['basis'])
       + table_rows(pt['head'], mark_rows(pt['rows'], entry_round), 'profit')
@@ -223,8 +232,13 @@ table.kv2{table-layout:fixed}
 table.kv2 th,table.kv2 td{padding:.16em .5em;line-height:1.3}  /* 1쪽 기본 현황 줄 간격을 좁혀 위치도·지적도 칸을 키움(2026-12-08 사용자) */
 table.kv th{text-align:justify;text-align-last:justify;text-justify:inter-character;padding-right:1.2em}  /* 항목 이름 양쪽 맞춤(2026-12-08 사용자) */
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
-table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
-table.checks td:nth-child(2){width:14mm;white-space:nowrap}
+table.n4 td:first-child{width:5mm;color:var(--sub);text-align:right}
+table.n4 td:nth-child(2){width:30mm;font-weight:600}
+table.n4 td:nth-child(3){width:12mm;white-space:nowrap}
+table.n4 th:first-child{text-align:right}
+table.n4 td{padding:.18em .45em;line-height:1.32}
+table.checks:not(.n4) td:first-child{width:17mm;font-weight:600;white-space:nowrap}
+table.checks:not(.n4) td:nth-child(2){width:14mm;white-space:nowrap}
 .st{display:inline-block;border-radius:.8mm;padding:0 .45em;font-size:.82em;font-weight:700}
 .st.ok{background:#e3f2e8;color:#1b7f3b}.st.na{background:#eef0f2;color:#6a737d}.st.wait{background:#fff1d6;color:#9a5b00}.st.no{background:#fde4e2;color:#b3261e}
 tr.cur td{background:#e8f0f8!important;font-weight:700}
@@ -262,7 +276,7 @@ figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid
 figcaption{font-size:.78em;color:var(--sub);padding:.3em .5em;text-align:center;border-top:1px solid var(--line)}
 table.nb td:nth-child(-n+3){white-space:nowrap}
 .noimg{color:#a0a8b0;font-size:.8em}
-.memo{flex:1 1 0;min-height:18mm;margin:2mm 0 0;border:1px dashed #b8c0c8;border-radius:1.5mm;padding:1.5mm 2.5mm;color:var(--sub);font-size:.8em;background:repeating-linear-gradient(transparent 0 6.5mm,#eef1f4 6.5mm 6.65mm)}
+.memo{flex:1 1 0;min-height:8mm;margin:2mm 0 0;border:1px dashed #b8c0c8;border-radius:1.5mm;padding:1.5mm 2.5mm;color:var(--sub);font-size:.8em;background:repeating-linear-gradient(transparent 0 6.5mm,#eef1f4 6.5mm 6.65mm)}
 .memo.score{display:grid;grid-template-rows:1fr 1fr;min-height:22mm;background:none;padding:0}
 .memo.score>div{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px dashed #b8c0c8}
 .memo.score>div:last-child{border:0}
@@ -283,13 +297,19 @@ ol.nblist span{color:var(--sub);font-size:.9em}
 FIT_JS = """() => {
   const secs = [...document.querySelectorAll('section')];
   const set = fs => document.documentElement.style.setProperty('--fs', fs + 'pt');
-  const fits = fs => { set(fs);
+  const A = document.querySelector('table.ckA tbody'), B = document.querySelector('table.ckB tbody'), Bw = document.querySelector('.ckBwrap');
+  const need = s => { s.style.height = 'auto'; const h = s.getBoundingClientRect().height; s.style.height = ''; return h; };
+  const reflow = () => { if (!A || !B) return; while (B.firstElementChild) A.appendChild(B.firstElementChild); Bw.style.display = 'none';
+    const s2 = A.closest('section'); const H = s2.clientHeight;
+    while (need(s2) > H - 4 && A.children.length > 1) { B.insertBefore(A.lastElementChild, B.firstElementChild); }
+    Bw.style.display = B.children.length ? '' : 'none'; };
+  const fits = fs => { set(fs); reflow();
     return secs.every(s => { const H = s.clientHeight; s.style.height = 'auto'; const need = s.getBoundingClientRect().height; s.style.height = ''; return need <= H - 4; }); };
   let lo = 8, hi = 10.5;
   if (!fits(lo)) { set(lo); return [lo, 'over']; }
-  if (fits(hi)) return [hi, 'ok'];
+  if (fits(hi)) return [hi, 'ok', A ? A.children.length : 0];
   for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; (fits(m) ? lo = m : hi = m); }
-  set(lo); return [+lo.toFixed(2), 'ok'];
+  set(lo); reflow(); return [+lo.toFixed(2), 'ok', A ? A.children.length : 0];
 }"""
 html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}</body></html>'
 name = d.get('file', 'review')
