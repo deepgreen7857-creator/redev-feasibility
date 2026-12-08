@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/onbid.yml']
+    paths: ['.github/workflows/onbid.yml', 'court-collector/src/onbid-bulk.cjs', 'court-collector/src/onbid-pack.cjs']
 
 permissions:
   contents: write
@@ -67,11 +67,14 @@ jobs:
             echo "INGEST_URL·INGEST_TOKEN 비밀값이 없어 시험 실행(--dry --limit 5)만 합니다." >> "$GITHUB_STEP_SUMMARY"
             node src/onbid-bulk.cjs --dry --limit 5
           fi
+      - name: 감정평가서 글자 뽑기 도구(pdftotext)
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null || echo "poppler 설치 실패 — 감정평가서 단계 건너뜀"
       - name: 분석 자료 묶음(data-onbid 가지) — 클라우드 Claude '공매 매일 검토'가 읽음
         if: always()
         env:
           DATA_GO_KR_KEY_SECRET: ${{ secrets.DATA_GO_KR_KEY }}
-          PACK_MINUTES: '100'
+          PACK_MINUTES: '170'
+          DOCS_MINUTES: '40'
         run: |
           if [ -n "$DATA_GO_KR_KEY_SECRET" ]; then export DATA_GO_KR_KEY="$DATA_GO_KR_KEY_SECRET"; fi
           if [ -n "$SM_DATA_GO_KR_KEY" ]; then export DATA_GO_KR_KEY="$SM_DATA_GO_KR_KEY"; fi

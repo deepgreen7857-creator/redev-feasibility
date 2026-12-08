@@ -166,6 +166,28 @@ async function main() {
     if (stopped) break;
   }
   stats.listRows = listed.size;
+  // 2-2) 전국 전부(보관용, 2026-12-08 사용자 '공매는 제약 없이 다 받아 사라지기 전에 남겨야 검토력이 오른다')
+  //  모든 시·도 × 모든 재산 종류 × 모든 용도. 사이트 DB에는 올리지 않고(기존 범위만 올림) 원자료 파일(목록.jsonl, archive:true)로만 남겨
+  //  onbid-pack.cjs가 data-onbid 가지 all/·archive/에 보관한다.
+  let archiveN = 0;
+  if (!DETAIL_ONLY && !stopped) {
+    for (const pv of ['N', 'Y']) {
+      const part = { sido: null, prptDivCd: onbid.PROPERTY_CODES, pvctTrgtYn: pv, label: `전국 전부(보관)/${pv}` };
+      for (let pageNo = 1; ; pageNo++) {
+        let page;
+        try { page = await onbid.fetchListPage({ part, pageNo, serviceKey: KEY, fetcher: apiFetch }); }
+        catch (e) { if (isRate(e)) { gap = Math.min(3000, gap * 2); await sleep(gap); pageNo--; continue; } err(`목록 ${part.label} ${pageNo}쪽: ${e.message}`); break; }
+        stats.listPages++;
+        const items = page.rows.filter((r) => r.cltrMngNo).map(onbid.mapListRow).map(onbid.withFlags).filter((it) => !listed.has(it.id)).map((it) => ({ ...it, archive: true }));
+        archiveN += items.length;
+        appendJsonl('목록.jsonl', items);
+        if (!page.rows.length || pageNo * 100 >= page.total) break;
+        await sleep(gap);
+      }
+      log(`목록 ${part.label}: 범위 밖 보관 누적 ${archiveN}건`);
+    }
+  }
+  stats.archiveRows = archiveN;
   // 목록이 한 건도 안 왔으면(인터넷·키·서비스 문제) 여기서 멈춘다 — 빈 결과로 '오늘 수집 완료'를 찍지 않게
   if (DETAIL_ONLY) {
     for (const k of known.values()) if (k.cltrMngNo && k.pbctCdtnNo) listed.set(k.id, { id: k.id, cltrMngNo: k.cltrMngNo, pbctCdtnNo: k.pbctCdtnNo, bidEnd: k.bidEnd, pnu: k.hasPnu ? 'y' : null });
@@ -253,21 +275,23 @@ async function main() {
     log(`결과: 채움 ${stats.results}, 아직 ${stats.resultPending}`);
 
     // 6) 입찰결과목록: 최근 4일 개찰된 것 전부(채점 자료)
-    const from = kst(new Date(Date.now() - 4 * 86400e3)).toISOString().slice(0, 10).replace(/-/g, '');
+    const from = kst(new Date(Date.now() - 7 * 86400e3)).toISOString().slice(0, 10).replace(/-/g, ''); // 2026-12-08: 4일 → 7일(실행이 빠진 날도 메움, 묶음에서 겹침 제거)
     // 2026-11-09 점검: 수도권 밖 땅·섬(11.06부터 목록 수집)도 결과를 받는다 — 전에는 수도권·파산만 받아 수도권 밖 끝난 물건 결과가 7% 뿐이었음
     const NATION = onbid.PROPERTY_CODES.split(',').filter((c) => c !== onbid.BANKRUPT_CODE).join(',');
     const parts = [...onbid.CAPITAL_SIDO.map((sido) => ({ sido, prptDivCd: onbid.PROPERTY_CODES })), { sido: null, prptDivCd: onbid.BANKRUPT_CODE },
-      { sido: null, prptDivCd: NATION, keep: onbid.keepOutsideCapital, label: '수도권 밖 땅·섬' }];
+      { sido: null, prptDivCd: NATION, keep: onbid.keepOutsideCapital, label: '수도권 밖 땅·섬' },
+      { sido: null, prptDivCd: onbid.PROPERTY_CODES, label: '전국 전부(보관)', archive: true }]; // 2026-12-08: 낙찰가·응찰자 수를 전국 전부 남김(사이트 DB에는 안 올림)
     for (const part of parts) {
-      for (let pageNo = 1; pageNo <= 50; pageNo++) {
+      for (let pageNo = 1; pageNo <= 300; pageNo++) {
         try {
           const page = await onbid.fetchResultPage({ ...part, from, to: TODAY, pageNo, serviceKey: KEY, fetcher: apiFetch });
           const rows = page.rows.filter((r) => r.cltrMngNo).map(onbid.mapResultRow).filter((r) => !part.sido || !r.sido || r.sido === part.sido).filter((r) => !part.keep || part.keep(r));
           appendJsonl('입찰결과목록.jsonl', rows);
-          if (rows.length) await post({ action: 'onbidResultRows', rows });
+          if (rows.length && !part.archive) await post({ action: 'onbidResultRows', rows });
           stats.resultRows += rows.length;
           if (!page.rows.length || pageNo * 100 >= (page.total || 0)) break;
-        } catch (e) { err(`결과목록 ${part.label || part.sido || '파산'}: ${e.message}`); break; }
+        } catch (e) { if (isRate(e)) { gap = Math.min(3000, gap * 2); await sleep(gap); pageNo--; continue; } err(`결과목록 ${part.label || part.sido || '파산'}: ${e.message}`); break; }
+        await sleep(gap);
       }
     }
     log(`입찰결과목록 ${stats.resultRows}행`);
@@ -280,7 +304,7 @@ async function main() {
   try { await post({ action: 'onbidState', state }); } catch (e) { log('수집 기록 저장 실패', e.message); }
   if (!DRY && !stopped) { try { await post({ action: 'onbidState', name: 'onbidResults', state: { lastDay: TODAY } }); } catch { /* 무시 */ } }
   if (OUT) fs.writeFileSync(path.join(OUT, '요약.json'), JSON.stringify(state, null, 1));
-  log(`=== 끝 (${min}분) 목록 ${stats.listRows} · 원문 ${stats.details}/${stats.needDetail} · 결과 ${stats.results} · 결과목록 ${stats.resultRows} · 오류 ${stats.errors.length}`);
+  log(`=== 끝 (${min}분) 목록 ${stats.listRows} · 보관(범위 밖) ${stats.archiveRows || 0} · 원문 ${stats.details}/${stats.needDetail} · 결과 ${stats.results} · 결과목록 ${stats.resultRows} · 오류 ${stats.errors.length}`);
 }
 
 main().catch((e) => { log('멈춤:', e.message); process.exitCode = /SERVER_OLD/.test(e.message) ? 3 : 1; });

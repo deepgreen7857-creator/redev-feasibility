@@ -10,6 +10,12 @@
 //   [B] 땅(대·전·답·과수원·임야·잡종지) — 최저가 3천만 이하, 섬·파산은 금액 무관, 청주권 포함
 //   [P] 파산자산 중 A·B가 아닌 것 전부(지방 주택·상가·공장·건물 등) — 2026-12-07 사용자 결정 '파산은 다 넣어라, 검토되는 건 들어가서 수익을 확보'
 //  묶음 크기를 줄이려고 원문은 mapDetail 결과만, 실거래는 압축 배열(trades.js compact)만 담는다.
+//
+//  2026-12-08 사용자 결정 '공매는 제약 없이 다 받고, 사라지기 전에 남겨야 홈페이지 검토력이 오른다':
+//   all/<시도>.json      — 범위(A·B·P) 밖까지 지금 목록에 있는 전국 모든 물건(목록 + 원문 + 회차 이력)
+//   archive/<YYYY-MM>.json — 목록에서 빠진 지 30일 넘은 물건을 지우지 않고 마지막 본 달별로 영구 보관
+//   results/<YYYY-MM>.json — 입찰결과목록(낙찰가·낙찰가율·유효 응찰자 수·유찰·취소) 전국 전부, 개찰 달별
+//   docs/<YYYY-MM>/<관리번호>.txt — 감정평가서 PDF를 처음 본 때 내려받아 뽑은 글자(범위·검토 물건 먼저)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -79,16 +85,32 @@ function track(it) {
   if (PREV && fs.existsSync(path.join(PREV, 'trades'))) {
     for (const f of fs.readdirSync(path.join(PREV, 'trades'))) fs.copyFileSync(path.join(PREV, 'trades', f), path.join(OUT, 'trades', f));
   }
+  // 영구 보관 폴더(archive·results·docs)는 이전 묶음에서 통째로 이어받음
+  const copyDir = (a, b) => { if (!fs.existsSync(a)) return; fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) { const s1 = path.join(a, f); const d1 = path.join(b, f); if (fs.statSync(s1).isDirectory()) copyDir(s1, d1); else fs.copyFileSync(s1, d1); } };
+  for (const d of ['archive', 'results', 'docs']) copyDir(path.join(PREV || '', d), path.join(OUT, d));
+  // 범위 밖 물건(all/)의 이전 기록
+  const prevAll = new Map();
+  if (PREV && fs.existsSync(path.join(PREV, 'all'))) for (const f of fs.readdirSync(path.join(PREV, 'all'))) for (const x of readJson(path.join(PREV, 'all', f), []) || []) prevAll.set(x.id, x);
+  for (const x of prevAll.values()) if (x.cltrMngNo && x.detail && !prevByMng.has(x.cltrMngNo)) prevByMng.set(x.cltrMngNo, x.detail);
 
   // 1) 오늘 목록 → 범위 물건
   const list = readJsonl(path.join(IN, '목록.jsonl'));
   const details = new Map(readJsonl(path.join(IN, '원문.jsonl')).map((r) => [r.id, onbid.mapDetail(r.raw)]));
   const seen = new Set();
   const items = [];
-  for (const it of list) {
-    if (seen.has(it.id)) continue; seen.add(it.id);
-    const tr = track(it); if (!tr) continue;
-    const old = prevItems.get(it.id);
+  const others = []; // 범위 밖(전국 전부 보관)
+  for (const it0 of list) {
+    if (seen.has(it0.id)) continue; seen.add(it0.id);
+    const { archive, ...it } = it0;
+    const tr = track(it);
+    if (!tr) {
+      const old = prevAll.get(it.id) || prevItems.get(it.id);
+      const rec = { ...it, track: 'Z', firstSeen: old ? old.firstSeen : TODAY, lastSeen: TODAY, detail: details.get(it.id) || (old && old.detail) || null, history: (old && old.history) || [] };
+      const h = rec.history[rec.history.length - 1];
+      if (!h || h.round !== it.round || h.minBid !== it.minBid || h.bidEnd !== it.bidEnd) rec.history.push({ at: TODAY, round: it.round, minBid: it.minBid, bidStart: it.bidStart, bidEnd: it.bidEnd, status: it.status });
+      others.push(rec); continue;
+    }
+    const old = prevItems.get(it.id) || prevAll.get(it.id);
     const rec = {
       ...it, track: tr,
       firstSeen: old ? old.firstSeen : TODAY, lastSeen: TODAY,
@@ -100,12 +122,24 @@ function track(it) {
     if (!h || h.round !== it.round || h.minBid !== it.minBid || h.bidEnd !== it.bidEnd) rec.history.push({ at: TODAY, round: it.round, minBid: it.minBid, bidStart: it.bidStart, bidEnd: it.bidEnd, status: it.status });
     items.push(rec);
   }
-  // 목록에서 빠진 물건(입찰 끝·취소)은 결과 확인을 위해 30일 남김
-  for (const [id, old] of prevItems) {
-    if (seen.has(id)) continue;
+  // 목록에서 빠진 물건(입찰 끝·취소)은 30일은 그대로 두고, 그 뒤에는 지우지 않고 archive/<마지막 본 달>.json으로 옮긴다(영구 보관)
+  const toArchive = [];
+  for (const [id, old] of [...prevItems, ...prevAll]) {
+    if (seen.has(id)) continue; seen.add(id);
     const age = (Date.parse(TODAY) - Date.parse(old.lastSeen)) / 864e5;
-    if (age <= 30) items.push({ ...old, gone: true });
+    if (age <= 30) (old.track === 'Z' ? others : items).push({ ...old, gone: true });
+    else toArchive.push({ ...old, gone: true });
   }
+  const archByMonth = new Map();
+  for (const x of toArchive) { const m = String(x.lastSeen || TODAY).slice(0, 7); const a = archByMonth.get(m) || []; a.push(x); archByMonth.set(m, a); }
+  fs.mkdirSync(path.join(OUT, 'archive'), { recursive: true });
+  for (const [m, rows] of archByMonth) {
+    const f = path.join(OUT, 'archive', `${m}.json`);
+    const cur = new Map((readJson(f, []) || []).map((x) => [x.id, x]));
+    for (const x of rows) cur.set(x.id, x);
+    fs.writeFileSync(f, JSON.stringify([...cur.values()]));
+  }
+  console.log(`범위 밖 보관 ${others.length}건 · 30일 지나 영구 보관으로 옮김 ${toArchive.length}건`);
   console.log(`[${NOW}] 범위 물건 ${items.length}건 (A ${items.filter((x) => x.track === 'A').length} · B ${items.filter((x) => x.track === 'B').length} · P ${items.filter((x) => x.track === 'P').length}) · 오늘 새로 ${items.filter((x) => x.firstSeen === TODAY).length}`);
 
   // 1-2) 입찰 끝난 범위 물건 결과(낙찰·유찰·낙찰가) — (2026-12-07 고침) 원문보다 먼저, 우리가 검토·예측한 물건부터.
@@ -130,6 +164,32 @@ function track(it) {
     } catch (e) { if (String(e.code) === '22') break; }
   }
   console.log(`결과 새로 확인 ${rN}/${ended.length}(검토 물건 ${ended.filter((x) => watched.has(x.cltrMngNo)).length}건 먼저)`);
+  // 1-1-2) 입찰결과목록(onbid-bulk 6단계, 최근 7일 전국 전부) — 낙찰가·응찰자 수가 여기 있다.
+  //  (2026-12-08 고침) 예전엔 이 파일을 받아 놓고 묶음에 안 넣어서 낙찰이 한 건도 안 잡혔다(입찰정보 이력은 낙찰된 회차를 늦게·안 보여 줌).
+  const scopeIds = new Set(items.map((x) => x.id));
+  const scopeMng = new Set(items.map((x) => x.cltrMngNo));
+  let lN = 0; const allRes = new Map();
+  for (const r of readJsonl(path.join(IN, '입찰결과목록.jsonl'))) {
+    if (!r.result || !r.cltrMngNo) continue;
+    const month = String(r.result.openAt || r.bidEnd || TODAY).slice(0, 7);
+    const rec = { id: r.id, cltrMngNo: r.cltrMngNo, round: r.round, minBid: r.minBid, appraisal: r.appraisal, bidEnd: r.bidEnd, title: r.title, sido: r.sido, sgg: r.sgg, usage: r.usage, propertyTypeName: r.propertyTypeName, landArea: r.landArea, buildingArea: r.buildingArea, at: TODAY, result: r.result };
+    const k = `${r.cltrMngNo}|${r.round}`;
+    const m = allRes.get(month) || new Map(); m.set(k, rec); allRes.set(month, m);
+    if (scopeIds.has(r.id) || scopeMng.has(r.cltrMngNo) || watched.has(r.cltrMngNo)) {
+      const key = `${r.id}|${r.round}`; const old = resById.get(key);
+      // 결과목록(낙찰가·응찰자)이 입찰정보보다 자세하므로 덮어씀
+      if (!old || !old.result || old.result.source !== '온비드 물건 입찰결과목록') { resById.set(key, { ...rec, track: (items.find((x) => x.id === r.id) || {}).track || null, address: r.title }); lN++; }
+    }
+  }
+  fs.mkdirSync(path.join(OUT, 'results'), { recursive: true });
+  let allResN = 0;
+  for (const [month, m] of allRes) {
+    const f = path.join(OUT, 'results', `${month}.json`);
+    const cur = new Map((readJson(f, []) || []).map((x) => [`${x.cltrMngNo}|${x.round}`, x]));
+    for (const [k, v] of m) { cur.set(k, v); allResN++; }
+    fs.writeFileSync(f, JSON.stringify([...cur.values()]));
+  }
+  console.log(`입찰결과목록 전국 ${allResN}행 보관(results/) · 범위·검토 물건 결과 ${lN}건 반영`);
   // 검토 물건은 지난 회차 이력(입찰정보 history — 회차별 유찰·낙찰·낙찰가)을 통째로 받아 watched.json에 남김(목록에서 지난 회차 행이 빠져도 결과를 알 수 있게)
   const watchedOut = {};
   for (const mng of watched) {
@@ -205,6 +265,67 @@ function track(it) {
   fs.writeFileSync(path.join(OUT, 'trades', '_done.json'), JSON.stringify(tradeDone));
   console.log(`실거래 받은 달 ${tN} (오류 ${tErr}) · 시군구 ${want.size}`);
 
+  // 4-2) 감정평가서 PDF → 글자(docs/<달>/<관리번호>.txt) — 처음 본 때 한 번. 검토 물건 → 범위(마감 가까운 순) → 범위 밖 순, 이번 실행 최대 DOCS_MINUTES분
+  const docsDone = readJson(path.join(OUT, 'docs', '_done.json'), {}) || {};
+  const { execFileSync } = require('child_process');
+  const hasPdftotext = (() => { try { execFileSync('pdftotext', ['-v'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+  const docsDeadline = Date.now() + (Number(process.env.DOCS_MINUTES) || 25) * 60e3;
+  let docN = 0, docErr = 0;
+  if (hasPdftotext) {
+    const tmp = path.join(require('os').tmpdir(), 'onbid-doc.pdf');
+    const pool = [...items, ...others].filter((x) => x.cltrMngNo && x.detail && !x.gone && !docsDone[x.cltrMngNo]);
+    const firstOf = new Map(); for (const x of pool) if (!firstOf.has(x.cltrMngNo)) firstOf.set(x.cltrMngNo, x);
+    const order = [...firstOf.values()].sort((a, b) => (watched.has(b.cltrMngNo) - watched.has(a.cltrMngNo)) || ((b.track !== 'Z') - (a.track !== 'Z')) || (upcoming(a) < upcoming(b) ? -1 : 1));
+    for (const x of order) {
+      if (Date.now() > docsDeadline || Date.now() > DEADLINE - 15 * 60e3) break;
+      const files = [...new Set([x.detail.appraisalFile, ...((x.detail.appraisals || []).map((a) => a.file))].filter(Boolean))];
+      if (!files.length) { docsDone[x.cltrMngNo] = { at: TODAY, none: true }; continue; }
+      const texts = [];
+      for (const u of files.slice(0, 3)) {
+        try {
+          const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(60e3) });
+          const buf = Buffer.from(await res.arrayBuffer());
+          if (!res.ok || buf.slice(0, 4).toString() !== '%PDF') { texts.push(`[내려받기 실패 ${res.status} ${buf.length}바이트] ${u}`); docErr++; continue; }
+          fs.writeFileSync(tmp, buf);
+          texts.push(execFileSync('pdftotext', ['-layout', tmp, '-'], { maxBuffer: 64 * 1024 * 1024 }).toString('utf8'));
+        } catch (e) { texts.push(`[오류 ${String(e.message || e).slice(0, 80)}] ${u}`); docErr++; }
+        await sleep(300);
+      }
+      const month = TODAY.slice(0, 7);
+      fs.mkdirSync(path.join(OUT, 'docs', month), { recursive: true });
+      fs.writeFileSync(path.join(OUT, 'docs', month, `${x.cltrMngNo}.txt`), `# ${x.title}\n# 관리번호 ${x.cltrMngNo} · 감정평가서 ${files.length}개 · 받은 날 ${TODAY}\n\n` + texts.join('\n\n=====\n\n'));
+      docsDone[x.cltrMngNo] = { at: TODAY, file: `docs/${month}/${x.cltrMngNo}.txt`, ok: texts.some((t) => !t.startsWith('[')) };
+      docN++;
+    }
+  }
+  fs.mkdirSync(path.join(OUT, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'docs', '_done.json'), JSON.stringify(docsDone));
+  console.log(hasPdftotext ? `감정평가서 글자 ${docN}건(실패 ${docErr})` : '감정평가서: pdftotext 없음 — 건너뜀');
+
+  // 4-3) 범위 밖 물건 원문(남은 시간으로, 마감 가까운 순, 관리번호마다 한 번)
+  const oByMng = new Map();
+  for (const x of others) { if (!x.cltrMngNo) continue; const a = oByMng.get(x.cltrMngNo) || []; a.push(x); oByMng.set(x.cltrMngNo, a); }
+  for (const [k, rows] of oByMng) { const d = (rows.find((x) => x.detail) || {}).detail || prevByMng.get(k); if (d) for (const x of rows) if (!x.detail) x.detail = d; }
+  const oNeed = [...oByMng.values()].filter((rows) => !rows[0].detail && rows.some((x) => !x.gone && x.pbctCdtnNo)).sort((a, b) => (a.map(upcoming).sort()[0] < b.map(upcoming).sort()[0] ? -1 : 1));
+  let oN = 0;
+  for (const rows of oNeed) {
+    if (Date.now() > DEADLINE - 3 * 60e3) break;
+    const it = rows.filter((x) => !x.gone && x.pbctCdtnNo).sort((a, b) => (upcoming(a) < upcoming(b) ? -1 : 1))[0];
+    try { const raw = await paced(() => onbid.fetchDetail({ cltrMngNo: it.cltrMngNo, pbctCdtnNo: it.pbctCdtnNo, serviceKey: KEY, raw: true, fetcher: apiFetch })); if (raw) { const d = onbid.mapDetail(raw); for (const x of rows) x.detail = d; oN++; } }
+    catch (e) { if (['22', '20', '30', '31', '32'].includes(String(e.code))) break; }
+  }
+  console.log(`범위 밖 원문 새로 받음 ${oN}/${oNeed.length}`);
+  // all/<시도>.json(파일 하나 80MB 넘으면 나눔)
+  fs.mkdirSync(path.join(OUT, 'all'), { recursive: true });
+  const bySido = new Map();
+  for (const x of others) { const k = String(x.sido || '기타').replace(/[^가-힣A-Za-z0-9]/g, ''); const a = bySido.get(k) || []; a.push(x); bySido.set(k, a); }
+  for (const [k, rows] of bySido) {
+    rows.sort((a, b) => (a.bidEnd || '9') < (b.bidEnd || '9') ? -1 : 1);
+    const txt = JSON.stringify(rows);
+    if (txt.length < 80e6) fs.writeFileSync(path.join(OUT, 'all', `${k}.json`), txt);
+    else { const n = Math.ceil(txt.length / 70e6); const per = Math.ceil(rows.length / n); for (let i = 0; i < n; i++) fs.writeFileSync(path.join(OUT, 'all', `${k}-${i + 1}.json`), JSON.stringify(rows.slice(i * per, (i + 1) * per))); }
+  }
+
   // 5) 쓰기
   items.sort((a, b) => (a.bidEnd || '9') < (b.bidEnd || '9') ? -1 : 1);
   fs.writeFileSync(path.join(OUT, 'items.json'), JSON.stringify(items));
@@ -218,7 +339,11 @@ function track(it) {
     '- trades/<시군구코드>-<종류>.json: 실거래 {연월: [[가격원, 면적㎡, 층, 일, 지번, 이름, 건축년도, 해제, 거래유형, 읍면동, 추가]]} — 전월세는 [보증금, 면적, 층, 일, 지번, 이름, 건축년도, false, 계약구분, 읍면동, 월세]',
     '- summary.json: 이번 묶음 숫자',
     '- watched.json: 우리가 검토·예측한 물건(review/공매-예측채점.json·items·land)의 회차 이력(입찰정보 history) — 채점용',
+    '- all/<시도>.json: 범위(A·B·P) 밖 전국 모든 공매 물건(track Z) — 목록·원문·회차 이력. 목록에서 빠진 뒤 30일까지',
+    '- archive/<YYYY-MM>.json: 목록에서 빠진 지 30일 넘은 물건(범위 안팎 모두) — 지우지 않고 마지막 본 달별로 영구 보관',
+    '- results/<YYYY-MM>.json: 입찰결과목록 전국 전부(낙찰가·낙찰가율·유효 응찰자 수·유찰·취소), 개찰 달별 영구 보관',
+    '- docs/<YYYY-MM>/<관리번호>.txt: 감정평가서 PDF에서 뽑은 글자(처음 본 때 한 번), docs/_done.json = 받은 목록',
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: NOW, items: items.length, A: items.filter((x) => x.track === 'A').length, B: items.filter((x) => x.track === 'B').length, P: items.filter((x) => x.track === 'P').length, newToday: newToday.length, newIds: newToday, details: dN, detailMissing: items.filter((x) => !x.gone && !x.detail).length, results: resById.size, resultsNew: rN, tradeMonths: tN, minutes: Math.round((Date.now() - t0) / 60e3) }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: NOW, items: items.length, A: items.filter((x) => x.track === 'A').length, B: items.filter((x) => x.track === 'B').length, P: items.filter((x) => x.track === 'P').length, newToday: newToday.length, newIds: newToday, details: dN, detailMissing: items.filter((x) => !x.gone && !x.detail).length, others: others.length, othersDetailMissing: others.filter((x) => !x.gone && !x.detail).length, archived: toArchive.length, resultsAll: allResN, docs: docN, docsTotal: Object.keys(docsDone).length, results: resById.size, resultsNew: rN, tradeMonths: tN, minutes: Math.round((Date.now() - t0) / 60e3) }, null, 1));
   console.log(`끝 ${Math.round((Date.now() - t0) / 60e3)}분`);
 })().catch((e) => { console.error('묶음 실패', e); process.exit(1); });
