@@ -38,8 +38,8 @@ ICON = {'ok': '<span class="st ok">확인</span>', 'na': '<span class="st na">�
 VERDICT_COLOR = {'입찰': '#1b7f3b', '조건부': '#b26a00', '보류': '#5b5b5b', '제외': '#b3261e', '탈락': '#b3261e'}
 
 def header(page):
-    return (f'<div class="hd"><span class="hk">{E(d["kind"])}</span><span class="ht">{E(d["title"])}</span>'
-            f'<span>관리번호 {E(d["id"])} · 검토 {E(d["date"])}</span><span class="pn">{page} / 4</span></div>')
+    return (f'<div class="hd"><span class="hk">{E(d["kind"])}</span><span class="ht">{E(d["id"])} {E(d["title"])}</span>'
+            f'<span>검토 {E(d["date"])}</span><span class="pn">{page} / 4</span></div>')
 
 def kv(items):
     return '<table class="kv"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(x)}</td></tr>' for k, x in items) + '</tbody></table>'
@@ -79,7 +79,7 @@ if nb:
     nb_html = sec('', '인근 토지 현황') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb')
     if nb.get('note'): nb_html += f'<p class="note">{E(nb["note"])}</p>'
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
-p1 = (f'<section>{header(1)}<h1>{E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv(c.items())}'
+p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv(c.items())}'
       f'<div class="grow" style="--imgmin:{min(d.get("p2_min", 55), 55)}mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
@@ -127,6 +127,7 @@ section:last-child{page-break-after:auto}
 .hd .ht{flex:1;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .pn{font-weight:700;color:var(--acc);white-space:nowrap}
 h1{font-size:1.6em;margin:0 0 2.5mm;letter-spacing:-.01em}
+h1 .mng{color:var(--acc);margin-right:.25em}
 h2{font-size:1.08em;margin:1em 0 .4em;color:var(--acc);display:flex;align-items:baseline;gap:.5em}
 h2 i{font-style:normal}
 h2 small{font-size:.72em;color:var(--sub);font-weight:400}
