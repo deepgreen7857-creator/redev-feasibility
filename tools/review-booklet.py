@@ -292,10 +292,10 @@ ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
 ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
 ol.nblist span{color:var(--sub);font-size:.9em}
-.p2top{display:grid;grid-template-columns:.92fr 1.08fr;gap:4mm;align-items:stretch}
+.p2top{display:grid;grid-template-columns:1.25fr .75fr;gap:4mm;align-items:stretch}
 .p2ph{display:flex;flex-direction:column}
-.grid.ph{flex:1;min-height:0;grid-template-rows:repeat(3,1fr)}
-table.rd2 td,table.rd2 th{padding:.14em .4em;line-height:1.28;font-size:.92em}
+.grid.ph{flex:1;min-height:105mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
+table.rd2 td,table.rd2 th{padding:.2em .35em;line-height:1.3;font-size:.86em}
 table.rd2 td:nth-child(4){white-space:nowrap}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
