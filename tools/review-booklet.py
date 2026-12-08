@@ -170,7 +170,7 @@ p2 = (f'<section>{header(2)}'
       # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다')
       + '<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>'
       + '<div class="p2rd">' + sec('', '전 회차표')
-      + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + '</div></div>'
+      + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '</div></div>'
       + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
       + table(ck_head, ck_rows, ck_cls + ' ckA')
       + '</section>')
