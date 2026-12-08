@@ -87,7 +87,7 @@ m_ = re.search(r'(\d{3})', v); entry_round = d.get('entry_round') or (m_.group(1
 sp = d.get('summary_profit') or {'head': [], 'rows': []}
 mid = sp['rows'][len(sp['rows']) // 2] if sp.get('rows') else None
 short = lambda x: re.split(r'\s*\(', str(x))[0] if x else x
-tiles = [('판정', v), ('회차 · 마감', e.get('회차·마감')), ('입찰가', short(e.get('입찰가'))), ('필요 현금', short(e.get('필요 현금')))]
+tiles = [('판정', v.split(' — ')[0]), ('회차 · 마감', e.get('회차·마감')), ('입찰가', short(e.get('입찰가'))), ('필요 현금', short(e.get('필요 현금')))]
 if mid: tiles.append((f'세후 (매도 {mid[0]})', mid[1]))
 strip = '<div class="strip">' + ''.join(
     f'<div class="tile{" vt" if i == 0 else ""}" style="--vc:{vc}"><div class="tl">{E(k)}</div><div class="tv">{E(x)}</div></div>'
@@ -152,6 +152,10 @@ h2 i{font-style:normal}
 h2 small{font-size:.72em;color:var(--sub);font-weight:400}
 h2::after{content:"";flex:1;border-bottom:1px solid var(--line);transform:translateY(-.3em)}
 .strip{display:flex;gap:2mm}
+.tile:nth-child(1){flex:1.1}
+.tile:nth-child(2){flex:2.1}
+.tile:nth-child(n+3){flex:.85}
+.tile .tv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile{flex:1;border:1px solid var(--line);border-radius:1.5mm;padding:1.6mm 2.2mm;background:var(--soft);min-width:0}
 .tile .tl{font-size:.72em;color:var(--sub)}
 .tile .tv{font-weight:700;line-height:1.3}
