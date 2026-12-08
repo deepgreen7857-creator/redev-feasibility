@@ -347,6 +347,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.set_viewport_size({'width': 733, 'height': 1070}); pg.goto('file://' + os.path.abspath(hp)); pg.emulate_media(media='print')
     print('글자 크기(네 쪽 같음)', pg.evaluate(FIT_JS)); pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
 
+if os.environ.get('JBS_BOOKLET_NO_HTML'): os.remove(hp)   # 자동 검토서 대량 만들기(tools/onbid-auto-review.py)는 PDF만
+if os.environ.get('JBS_BOOKLET_A4_ONLY'): print(a4); sys.exit(0)
 # A3 소책자: 앞면 [4|1], 뒷면 [2|3]
 r = PdfReader(a4); pages = r.pages
 if len(pages) != 4: print('주의: 4쪽이 아님', len(pages))

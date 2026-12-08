@@ -1,0 +1,469 @@
+# 공매 물건 자동 검토서 만들기 — data-onbid 묶음(목록·원문·회차·결과·실거래·감정서 글자)만으로 물건마다 4쪽 검토서 JSON(review-booklet.py 양식, 34칸 체크표)을 채우고 A4 4쪽 PDF까지 만든다.
+#  사용자 요구(2026-12-09): "시세를 모르더라도 일단 모든 필지는 다 이렇게 4쪽짜리는 만들어 놔" — 사람 검토 전 '자동 1차' 검토서. 모르는 칸은 '남음'으로 두고 누가 어디서 확인할지 적는다.
+#  python3 tools/onbid-auto-review.py <data-onbid 폴더> <출력 폴더> [--from "2026-12-09 18:00"] [--to "2026-12-16 23:59"] [--jobs 6] [--json-only]
+#  출력: <출력>/json/<관리번호>.json, <출력>/pdf/<마감일>/<관리번호> <주소> A3 소책자.pdf(--a4면 A4 4쪽), <출력>/목록.csv, <출력>/목록.csv·목록.md
+#  규칙 근거: review/물건검토-기본틀.md(쪽 구성), review/공매-종합검토-매뉴얼.md 10장(34칸), review/HANDOFF.md(세후 0.67·취득세)
+import json, os, re, sys, glob, statistics, subprocess, argparse, datetime, csv
+from concurrent.futures import ThreadPoolExecutor
+
+ap = argparse.ArgumentParser()
+ap.add_argument('data'); ap.add_argument('out')
+ap.add_argument('--from', dest='frm', default=None); ap.add_argument('--to', default=None)
+ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--json-only', action='store_true')
+ap.add_argument('--a4', action='store_true', help='A4 4쪽으로(기본은 A3 소책자)')
+ap.add_argument('--ids', default=None, help='관리번호를 쉼표로 — 이것만')
+a = ap.parse_args()
+D = a.data.rstrip('/') + '/'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=9)
+TODAY = now.strftime('%Y-%m-%d')
+FRM = a.frm or now.strftime('%Y-%m-%d %H:%M')
+TO = a.to or (now + datetime.timedelta(days=7)).strftime('%Y-%m-%d 23:59')
+
+items = json.load(open(D + 'items.json'))
+results = json.load(open(D + 'results.json'))
+watched = json.load(open(D + 'watched.json')) if os.path.exists(D + 'watched.json') else {}
+res_all = {}
+for f in sorted(glob.glob(D + 'results/*.json')):
+    try:
+        for k, v in json.load(open(f)).items() if isinstance(json.load(open(f)), dict) else []: res_all[k] = v
+    except Exception: pass
+docs = {os.path.basename(p)[:-4]: p for p in glob.glob(D + 'docs/*/*.txt')}
+REV = ''
+for f in glob.glob(os.path.join(ROOT, 'review', '*.json')) + glob.glob(os.path.join(ROOT, 'judge', 'picks*.json')):
+    REV += open(f, encoding='utf-8').read()
+
+by = {}
+for x in items:
+    by.setdefault(x['cltrMngNo'], []).append(x)
+res_by = {}
+for r in results:
+    no = r.get('cltrMngNo') or r['id'].split('_')[1]
+    res_by.setdefault(no, []).append(r)
+
+TR = {}
+def trades(code, kind):
+    k = f'{code}-{kind}'
+    if k not in TR:
+        p = D + f'trades/{k}.json'
+        TR[k] = json.load(open(p)) if os.path.exists(p) else None
+    return TR[k]
+
+def man(n):
+    if n is None: return '—'
+    n = float(n)
+    if abs(n) >= 1e8: return f'{n / 1e8:,.2f}억'.replace('.00억', '억')
+    return f'{n / 1e4:,.1f}만'.replace('.0만', '만')
+
+def won(n): return f'{n:,.0f}원' if n is not None else '—'
+def d10(s): return (s or '')[:10]
+def md(s): return f'{int(s[5:7])}.{int(s[8:10])}' if s and len(s) >= 10 else (s or '')
+
+KIND = {'압류재산': '압류재산 공매(국세징수법)', '기타일반재산': '기타일반재산 공매(신탁·법인 등 — 공고문 확인)', '파산자산': '파산자산(파산관재인 매각)',
+        '국유재산': '국유재산 매각', '공유재산': '공유재산 매각', '수탁재산': '수탁재산 공매'}
+ZONE_RE = re.compile(r'(제[123]종(?:일반|전용)주거지역|준주거지역|(?:일반|근린|중심|유통)상업지역|(?:준|일반|전용)공업지역|(?:자연|생산|보전)녹지지역|(?:계획|생산|보전)관리지역|농림지역|자연환경보전지역)')
+FLAGS = ['개발제한구역', '농업진흥구역', '농업보호구역', '토지거래계약에관한허가구역', '토지거래허가구역', '정비구역', '재정비촉진', '군사기지', '상수원보호', '자연공원', '문화재', '도시자연공원', '접도구역', '하천구역', '소하천', '보전산지']
+SHAPE_RE = re.compile(r'(부정형|정방형|장방형|가로장방형|세로장방형|사다리형|세장형|삼각형|역삼각형|자루형|원형)[^\n]{0,25}?(평지|완경사지?|급경사지?|저지|고지|평탄)')
+ROAD_RE = re.compile(r'[^\n]{0,60}(노폭[^\n]{0,40}|도로[^\n]{0,15}접[^\n]{0,30}|맹지[^\n]{0,30}|진입로[^\n]{0,40}|접면[^\n]{0,30}도로[^\n]{0,30})')
+
+def doc_facts(no, lot=None):
+    p = docs.get(no)
+    if not p: return None
+    t = open(p, encoding='utf-8', errors='ignore').read()
+    t1 = re.sub(r'[ \t]+', ' ', t)
+    f = {'len': len(t), 'path': os.path.relpath(p, D)}
+    m = ZONE_RE.findall(t1); f['zone'] = sorted(set(m), key=m.index)[:3] if m else []
+    f['flags'] = [k for k in FLAGS if k in t1.replace(' ', '')]
+    m = SHAPE_RE.search(t1); f['shape'] = m.group(0).strip() if m else None
+    roads = [s.group(0).strip(' :-.') for s in ROAD_RE.finditer(t1)]
+    roads = [r for r in roads if not re.search(r'접면도로\s*상황\s*$|접면도로 상태|각지, 2면획지|5\.\s*토지이용', r)]
+    f['road'] = list(dict.fromkeys(roads))[:3]
+    f['blind'] = bool(re.search(r'맹지', t1))
+    f['nocar'] = bool(re.search(r'차량\s*(?:의\s*)?(?:진출입|출입|접근|진입)\s*(?:이\s*)?(?:불가|곤란|어려)', t1))
+    # 개별공시지가(원/㎡): '개별공시지가' 표 머리 뒤 30줄 안의 첫 금액(감정서 표 모양이 제각각 → 자동 추출, 확인 필요)
+    f['pub'] = None   # 공시지가는 감정서 표 모양이 제각각이라(평가사례 표의 공시지가를 잘못 뽑음) 자동 추출하지 않음 — 토지이음으로 확인
+    m = re.search(r'기준시점[^\n]{0,40}?(\d{4})\s*[.년-]\s*(\d{1,2})\s*[.월-]\s*(\d{1,2})', t1)
+    f['basedate'] = f'{m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}' if m else None
+    f['grave'] = bool(re.search(r'분묘', t1)); f['tower'] = bool(re.search(r'송전|철탑|고압선', t1))
+    f['extra'] = bool(re.search(r'제시\s*외', t1)) and not re.search(r'제시\s*외[^\n]{0,30}(없음|해당\s*없)', t1)
+    return f
+
+def lot_of(pnu):
+    if not pnu or len(pnu) < 19: return None
+    m, s = int(pnu[11:15]), int(pnu[15:19])
+    return (('산' if pnu[10] == '2' else '') + str(m) + ('' if s == 0 else f'-{s}'))
+
+def market(x, zone=None):
+    """시세: 주택은 같은 지번·같은 면적(±3%) 중개거래 최근 24개월 2건 이상·중앙값 ±15% / 땅은 같은 읍면동·같은 지목 실거래 ㎡당 하위 25%·중앙값"""
+    pnu = x.get('pnu') or (x.get('detail') or {}).get('pnu') or ''
+    code = pnu[:5]
+    since = (now - datetime.timedelta(days=730)).strftime('%Y%m')
+    if x['track'] == 'A':
+        usage = x.get('usage') or ''
+        kind = 'apt' if '아파트' in usage else 'rh'
+        t = trades(code, kind)
+        if t is None: return {'ok': False, 'why': f'실거래 파일 없음({code}-{kind})'}
+        lot = lot_of(pnu); ar = x.get('buildingArea') or 0
+        rows = [r for m, v in t.items() if m >= since for r in v if r[4] == lot and ar and abs(r[1] - ar) / ar <= 0.03 and not r[7]]
+        brk = [r for r in rows if r[8] == '중개거래']
+        if len(brk) < 2:
+            return {'ok': False, 'why': f'같은 지번·같은 면적(±3%) 중개거래 {len(brk)}건(직거래 포함 {len(rows)}건) — 2건 미만', 'rows': rows[:6]}
+        ps = sorted(r[0] for r in brk); medv = statistics.median(ps)
+        okp = [p for p in ps if abs(p - medv) / medv <= 0.15]
+        if len(okp) < 2: return {'ok': False, 'why': f'중개거래 {len(brk)}건이 중앙값 ±15% 안에 2건 미만', 'rows': brk[:6]}
+        return {'ok': True, 'low': min(okp), 'mid': statistics.median(okp), 'high': max(okp), 'n': len(okp),
+                'txt': f'같은 지번·같은 면적 중개 {len(okp)}건 {man(min(okp))}~{man(max(okp))}(최근 24개월)', 'rows': brk[:8]}
+    t = trades(code, 'land')
+    if t is None: return {'ok': False, 'why': f'토지 실거래 파일 없음({code})'}
+    dt = x.get('detail') or {}
+    jm = dt.get('landCategory') or x.get('usageSmall') or ''
+    la = x.get('landArea') or 0; emd = x.get('emd') or ''
+    if not la: return {'ok': False, 'why': '면적 없음'}
+    # 읍·면은 실거래 동 이름이 '장곡면 상송리'처럼 리까지 붙음 → 주소에서 리를 찾아 같은 리, 3건 미만이면 같은 읍·면
+    addr = (dt.get('addressFull') or x.get('title') or '')
+    m_ = re.search(re.escape(emd) + r'\s+(\S+리)\b', addr) if emd else None
+    ri = f'{emd} {m_.group(1)}' if m_ else None
+    def pick(fn): return [(m, r) for m, v in t.items() if m >= since for r in v if fn(r[9] or '') and (r[10] or '')[:1] == jm[:1] and not r[7] and r[1] > 0]
+    scopes = []
+    if ri: scopes.append((ri, lambda e: e == ri))
+    if emd and emd.endswith(('읍', '면')): scopes.append((f'{emd}(같은 읍·면)', lambda e: e == emd or e.startswith(emd + ' ')))
+    elif not ri: scopes.append((emd, lambda e: e == emd))
+    for where, fn in scopes:   # 좁은 범위(같은 리)부터, 3건이 안 되면 넓힘
+        rows0 = pick(fn)
+        day = {}
+        for m, r in rows0: day[(m, r[3])] = day.get((m, r[3]), 0) + 1
+        bulk = max(day.values()) if day else 0
+        rows = [r for m, r in rows0 if day[(m, r[3])] < 5]   # 같은 날 같은 동 5건 이상 = 시행사·일괄 매입 → 시세에서 뺌
+        nb = len(rows0) - len(rows)
+        if zone:   # 용도지역까지 같은 거래만(감정서에서 뽑은 용도지역)
+            rows = [r for r in rows if (r[5] or '') == zone]
+        if len(rows) >= 3: break
+    if not scopes: rows, nb, bulk, where = [], 0, 0, emd
+    emd = where or emd
+    if len(rows) < 3: return {'ok': False, 'why': f'{emd} 지목 {jm or "?"}{(" " + zone) if zone else ""} 실거래 {len(rows)}건 — 3건 미만', 'rows': rows[:6]}
+    pm = sorted(r[0] / r[1] for r in rows)
+    q1 = pm[len(pm) // 4]; medv = statistics.median(pm); q3 = pm[(len(pm) * 3) // 4]
+    return {'ok': True, 'low': q1 * la, 'mid': medv * la, 'high': q3 * la, 'n': len(rows), 'unit': (q1, medv, q3), 'bulk': bulk,
+            'txt': f'{emd} 지목 {jm}{(" " + zone) if zone else ""} 실거래 {len(rows)}건 ㎡당 하위25% {q1 / 1e4:,.1f}만·중앙 {medv / 1e4:,.1f}만·상위25% {q3 / 1e4:,.1f}만 × {la:g}㎡'
+                   + (f' (같은 날 묶음 거래 {nb}건은 시행사·일괄 매입으로 보고 뺌)' if nb else '')}
+
+def tax_rate(x, jm):
+    if x['track'] == 'A': return 0.011, '1.1% 가정(법인·공시가 1억 이하·정비구역 밖·과밀억제권역 중과 아님일 때만 — 공시가 미확인. 아니면 12.4%)'
+    if re.match(r'(전|답|과)', jm or ''): return 0.034, '농지 3.4%(법인·개인 같음, 농취증 전제)'
+    return 0.046, '토지 4.6%'
+
+def profit(bid, sale, tr, cost):
+    cash = bid * (1 + tr) + cost
+    pre = sale * (1 - 0.0055) - cash
+    return cash, (pre * 0.67 if pre > 0 else pre)
+
+def fmt_profit(v): return (f'{man(v)}' if v >= 0 else f'손실 {man(-v)}')
+
+def build(no, rows):
+    rows = sorted(rows, key=lambda r: r.get('bidEnd') or '')
+    x = next((r for r in rows if r.get('bidEnd', '') >= FRM), rows[-1])
+    dt = x.get('detail') or {}
+    fl = dt.get('flags') or {}
+    jm = dt.get('landCategory') or x.get('usageSmall') or ''
+    la = x.get('landArea'); ba = x.get('buildingArea')
+    addr = dt.get('addressFull') or x.get('title')
+    area_txt = (f'A={la:g}㎡ ({la / 3.3058:,.1f}평)' if la else '') + (f' · 건물 {ba:g}㎡' if ba and x['track'] != 'B' else '')
+    title = f'{addr} (지목 {jm or "미상"}, 면적 {area_txt or "미상"})'
+    kind = KIND.get(x.get('propertyTypeName'), x.get('propertyTypeName') or '공매')
+    df = doc_facts(no, lot_of(x.get('pnu') or dt.get('pnu') or ''))
+    mk = market(x, (df['zone'][0] if df and len(df['zone']) == 1 else None))
+    appr = x.get('appraisal'); mb = x.get('minBid')
+    tr, trtxt = tax_rate(x, jm)
+    cost = 500_000 if x['track'] != 'A' else 1_500_000
+    reviewed = no in REV
+
+    # ── 회차표: 같은 관리번호 목록 행 + 결과 + 입찰정보 이력
+    rd = {}
+    w = (watched.get(no) or {}).get('info', {}).get('history') or []
+    for h in w:
+        rd[(h['round'], d10(h['openAt']))] = [h['round'], md(d10(h['openAt'])), man(h['minBid']), f'{h["minBid"] / appr * 100:.0f}%' if appr and h.get('minBid') else '—',
+                                              h['status'] + (f' {man(h["soldPrice"])}' if h.get('soldPrice') else '')]
+    for r in res_by.get(no, []):
+        rr = r['result']
+        k = (r['round'], d10(rr['openAt']))
+        rd[k] = [r['round'], md(d10(rr['openAt'])), man(rr['minBid']), f'{rr["minBid"] / appr * 100:.0f}%' if appr and rr.get('minBid') else '—',
+                 rr['status'] + (f' {man(rr["soldPrice"])}·{rr.get("bidders")}명' if rr.get('soldPrice') else '')]
+    for r in rows:
+        k = (r['round'], d10(r['bidEnd']))
+        if not any(kk[0] == r['round'] and abs((datetime.date.fromisoformat(kk[1]) - datetime.date.fromisoformat(k[1])).days) <= 3 for kk in rd if kk[1] and k[1]):
+            st = '입찰 진행' if r.get('bidStart', '') <= now.strftime('%Y-%m-%d %H:%M') <= r.get('bidEnd', '') else ('예정' if r.get('bidEnd', '') >= now.strftime('%Y-%m-%d %H:%M') else '결과 미수집')
+            rd[k] = [r['round'], md(d10(r['bidEnd'])) + ' ' + (r['bidEnd'] or '')[11:16], man(r['minBid']), f'{r["minBid"] / appr * 100:.0f}%' if appr and r.get('minBid') else '—', st]
+    rounds = [v for k, v in sorted(rd.items(), key=lambda kv: kv[0][1])]
+    future = [r for r in rows if (r.get('bidEnd') or '') >= FRM and r.get('minBid')]
+    sold_before = [v for v in rounds if v[4].startswith('낙찰')]
+
+    # ── 권리
+    rights = dt.get('rights') or []; leases = dt.get('leases') or []; occ = dt.get('occupants') or []
+    rdates = [r['date'] for r in rights if r.get('date') and r.get('kind') not in ('위임기관',)]
+    base_date = min(rdates) if rdates else None
+    risky = []
+    for l in leases:
+        mi = l.get('moveIn')
+        if mi and base_date and mi < base_date: risky.append(l)
+        elif mi and not base_date: risky.append(l)
+    lease_txt = '; '.join(f'{l.get("kind") or ""} {l.get("tenant") or ""} 보증금 {man(l["deposit"]) if l.get("deposit") else "미상"} 전입 {l.get("moveIn") or "미상"} 확정 {l.get("fixedDate") or "—"} 배분요구 {l.get("claimed") if l.get("claimed") is not None else "미상"}' for l in leases) or '임차인 기록 없음'
+    rights_txt = ', '.join(f'{r.get("kind")} {r.get("date") or ""}{(" " + man(r["amount"])) if r.get("amount") else ""}' for r in rights) or '권리 기록 없음'
+    txt_all = ' '.join(str(dt.get(k) or '') for k in ('cautions', 'conditions', 'usageStatus', 'location', 'extraNotes', 'survivingRights', 'superficies', 'shareText'))
+
+    problems = []   # 확인된 결함('문제' 칸) — 탈락 사유
+    if x.get('share') or fl.get('share'): problems.append((8, '지분 매각 — 공유자 우선매수·단독 처분 불가'))
+    if fl.get('survivingRights') or dt.get('survivingRights'): problems.append((6, f'매각으로 소멸하지 않는 권리: {str(dt.get("survivingRights") or "")[:80]}'))
+    if fl.get('superficies') or dt.get('superficies'): problems.append((8, f'지상권·법정지상권 관련: {str(dt.get("superficies") or "")[:80]}'))
+    if re.search(r'대지권\s*(미등기|없)', txt_all): problems.append((8, '대지권 미등기·없음'))
+    if re.search(r'토지\s*(만|제외)|건물\s*(만|제외)', txt_all) and x['track'] != 'P': problems.append((8, '토지·건물 일부만 매각'))
+    if risky: problems.append((7, f'대항력 가능 임차인 {len(risky)}명(전입이 최선순위 권리 {base_date or "미상"}보다 앞섬) — 배분요구·보증금 확인 전 인수로 봄'))
+    if df and df['nocar']: problems.append((14, '감정서: 차량 진입 불가·곤란'))
+    if re.search(r'맹지', txt_all) or (df and df['blind'] and not df['road']): problems.append((14, '맹지(원문 문구)'))
+
+    # ── 34칸
+    C = []
+    def ck(n, item, st, txt): C.append([n, item, st, txt])
+    court = x.get('court') or ''; req = dt.get('requestOrg') or ''
+    ck(1, '물건 종류·처분청', 'ok', f'{kind} — {court}{(" · 위임 " + req) if req else ""}')
+    ck(2, '전 회차표', 'ok' if w or res_by.get(no) else 'wait',
+       f'목록 {len(rows)}개 회차 행' + (f' + 입찰정보 이력 {len(w)}건' if w else '') + (f' + 결과 {len(res_by.get(no, []))}건' if res_by.get(no) else '') + (' — 지난 회차 결과는 수집 전(온비드 입찰결과로 확인)' if not (w or res_by.get(no)) else ''))
+    ck(3, '지난 낙찰·재공매·미납', 'wait' if sold_before else ('ok' if (w or res_by.get(no)) else 'wait'),
+       ('지난 낙찰 뒤 다시 나옴: ' + ', '.join(f'{v[0]}회 {v[4]}' for v in sold_before) + ' — 미납·취소 사유 캠코 확인') if sold_before else ('수집된 이력에 낙찰 없음' if (w or res_by.get(no)) else '지난 이력 없음 — 온비드 물건 화면 입찰 이력 확인'))
+    ck(4, '입찰 조건', 'wait', f'보증금: 압류재산 최저가 10%(재공매 20% 여부), 그 밖은 공고문 · 대금 납부: 압류재산 매각결정 뒤 3천만 미만 7일·이상 30일, 그 밖은 공고문 · 입찰 방식 {dt.get("bidMethod") or x.get("bidMethod") or "미상"} — 입찰정보 화면으로 확인')
+    ck(5, '공매 취소 위험', 'wait', f'배분요구 종기 {dt.get("distributionDeadline") or "미상"} — 체납액·배분요구표는 공매재산명세서(이 클라우드는 PDF 못 받음). 매각결정 전 체납 납부 시 취소')
+    ck(6, '공매재산명세서', 'no' if any(p[0] == 6 for p in problems) else ('ok' if dt else 'wait'),
+       f'권리: {rights_txt} · 임차: {lease_txt} · 점유: {len(occ)}건' + (f' · 유의: {str(dt.get("cautions"))[:120]}' if dt.get('cautions') else '') + ('' if dt else ' — 온비드 원문 없음'))
+    ck(7, '대항력·인수 금액', 'no' if risky else ('ok' if dt else 'wait'),
+       (f'최선순위 권리 {base_date} · ' if base_date else '') + (f'대항력 가능 {len(risky)}명: ' + '; '.join(f'{l.get("tenant")} 전입 {l.get("moveIn")} 보증금 {man(l["deposit"]) if l.get("deposit") else "미상"}' for l in risky) if risky else ('인수 0원(명세서 요약 기준)' if dt else '원문 없음')))
+    p8 = [p[1] for p in problems if p[0] == 8]
+    ck(8, '확약·무잉여·지분·제시외·지상권', 'no' if p8 else ('wait' if (df and df['extra']) else 'ok'),
+       '; '.join(p8) if p8 else ('감정서에 제시외 물건 언급 — 매각 포함 여부 확인' if (df and df['extra']) else '지분 아님 · 지상권·소멸 안 되는 권리 표시 없음(목록 요약)'))
+    ck(9, '공고문 조건', 'na' if x.get('propertyTypeName') == '압류재산' else 'wait',
+       '압류재산 — 국세징수법 공매(별도 공고 조건 없음)' if x.get('propertyTypeName') == '압류재산' else f'{kind}: 공고문(매수자 부담 — 말소비·관리비·부가세·명도·토지거래허가) 확인 필요 · 조건: {str(dt.get("conditions") or "없음")[:120]}')
+    ck(10, '등기부', 'wait', '입찰 직전 열람(말소사항 포함, 700원) — 명세서와 같은지, 앞선 가처분·가등기')
+    gap = re.search(r'공부상\s*지목[^\n]{0,40}', txt_all)
+    ck(11, '용도·면적', 'wait' if gap else 'ok', (gap.group(0) if gap else f'지목 {jm or "미상"} · {area_txt}') + (' · 지분 ' + str(dt.get('shareText')) if dt.get('shareText') else ''))
+    ck(12, '감정서', 'ok' if df else 'wait',
+       (f'감정 {man(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"}) · 글자 {df["len"]:,}자 자동 판독' + (f' · 기준시점 {df["basedate"]}' if df.get('basedate') else '')) if df else f'감정 {man(appr)} — 감정서 글자 없음(PDF가 그림이거나 미수집)')
+    ck(13, '주변 필지(연속지적)', 'wait', '연속지적·맞닿은 필지 지목 — 이 클라우드는 브이월드에 못 닿음(공부 받기 data-gongbu 또는 디스코)')
+    if any(p[0] == 14 for p in problems):
+        ck(14, '실제 진입로', 'no', '; '.join(p[1] for p in problems if p[0] == 14))
+    else:
+        rtxt = ' / '.join(df['road']) if df and df['road'] else ''
+        ck(14, '실제 진입로', 'wait', (f'감정서: {rtxt[:160]}' if rtxt else '감정서에서 접면 도로 문구를 못 찾음') + ' — 지적 도로와 맞닿는지·현황 길 소유는 미확인')
+    ck(15, '형상·지세', 'ok' if (df and df['shape']) else 'wait', (df['shape'] if df and df['shape'] else '감정서 문구 없음') + (f' · 현황: {str(dt.get("usageStatus"))[:80]}' if dt.get('usageStatus') else ''))
+    ck(16, '점유·명도', 'wait' if occ or leases else 'ok' if dt else 'wait',
+       (f'점유 {len(occ)}건·임차 {len(leases)}건 — 인도명령 없음(협의·명도소송)' if occ or leases else '점유·임차 기록 없음(현장 확인 전)') + (f' · {str(dt.get("deliveryDuty"))} 명도 책임' if dt.get('deliveryDuty') else ''))
+    sp = [k for k, v in (('분묘', df and df['grave']), ('송전선', df and df['tower'])) if v]
+    ck(17, '남의 권리(분묘·송전·경작·통행)', 'wait', ('감정서 언급: ' + '·'.join(sp) + ' — ' if sp else '') + '위성·현장 확인 전')
+    zl = ', '.join(df['zone']) if df and df['zone'] else '미상'
+    ck(18, '토지이용계획', 'ok' if df and df['zone'] else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + ' — 토지이음으로 확인')
+    farm = bool(re.match(r'(전|답|과)', jm or ''))
+    ck(19, '농취증', 'wait' if farm else 'na', '농지 — 농취증(도시지역 주거·상업·공업지역이면 불필요), 매각결정 전 제출·심의 기간 확인' if farm else '농지 아님')
+    ck(20, '건축·분할', 'wait' if x['track'] != 'A' else 'na', '접도 기준·조례 도로 지정 — 시군 건축과' if x['track'] != 'A' else '집합건물')
+    ck(21, '이용 여건', 'wait', '물·하수·전기·꺼리는 시설·재해 — 사진·위성·현장')
+    ck(22, '토지거래허가·부가세·관리비', 'ok' if x.get('propertyTypeName') == '압류재산' else 'wait',
+       '압류재산 공매 — 토지거래허가 면제, 부가세 없음(일반)' + (' · 관리비 공용부분 3년 승계' if x['track'] == 'A' else '') if x.get('propertyTypeName') == '압류재산' else '신탁·파산·국공유 — 토지거래허가·부가세·관리비 전액 여부 공고문 확인')
+    pubv = df['pub'] if df else None
+    ck(23, '공시가·취득세·명의', 'wait' if x['track'] == 'A' or not pubv else 'ok',
+       (f'개별공시지가 ㎡당 {pubv:,}원(감정서 표 자동 추출 — 확인 필요) × {la:g}㎡ = {man(pubv * la)}' if pubv and la and x['track'] != 'A' else '공시가 미확인(이 클라우드는 공시가 조회 불가)') + f' · 취득세 {trtxt}')
+    ck(24, '시세', 'ok' if mk['ok'] else 'wait', mk['txt'] if mk['ok'] else f'시세 미확정 — {mk["why"]}')
+    cur = future[0] if future else x
+    if not cur.get('minBid'): cur = dict(cur, minBid=0)
+    cash0, _ = profit(cur['minBid'] + 10000, 0, tr, cost)
+    ck(25, '비용·필요 현금', 'ok', f'{cur["round"]}회차 최저 {man(cur["minBid"])}+1만 → 필요 현금 약 {man(cash0)}(취득세 {tr * 100:.1f}%·부대 {man(cost)}) · 보증금 약 {man(cur["minBid"] * 0.1)}')
+
+    # 수익표: 시세가 있으면 하단·중심·상단, 없으면 가정 매도가(공시지가·감정 70%·감정가)
+    if mk['ok']:
+        sales = [('시세 하단×0.93', mk['low'] * 0.93), ('시세 중심', mk['mid']), ('시세 상단', mk['high'])]
+        basis = '매도가 = 실거래 기준'
+    else:
+        sales = []
+        if pubv and la and x['track'] != 'A': sales.append(('공시지가', pubv * la))
+        if appr: sales += [('감정 70%', appr * 0.7), ('감정가', appr)]
+        basis = '시세 미확정 → 가정 매도가(공시지가·감정 70%·감정가) — 판단 근거로 쓰지 말 것'
+    head = ['회차', '마감', '입찰가', '필요 현금', '세후 (' + ' / '.join(s[0] for s in sales) + ')' if sales else '세후', '판단']
+    prow = []; best = None
+    for r in future[:6]:
+        bid = r['minBid'] + 10000
+        cash, _ = profit(bid, 0, tr, cost)
+        outs = [profit(bid, s[1], tr, cost)[1] for s in sales]
+        mark = ''
+        if outs:
+            low = outs[0]
+            mark = '세후 500만 이상(하단)' if low >= 5_000_000 else ('손실 가능' if low < 0 else '하단 500만 미만')
+            if best is None and low >= 5_000_000 and cash <= 50_000_000: best = (r, bid, cash, outs)
+        prow.append([r['round'], md(d10(r['bidEnd'])), man(bid), man(cash), ' / '.join(fmt_profit(v) for v in outs) if outs else '—', mark])
+    be = None
+    if future:
+        bid = future[0]['minBid'] + 10000
+        be = (bid * (1 + tr) + cost) / (1 - 0.0055)
+    ck(26, '세후 수익표', 'ok' if mk['ok'] else 'wait', (f'{basis} · 손익분기 매도가(첫 회차) 약 {man(be)}' if be else basis))
+    ck(27, '세금 심화', 'wait', '법인 세후 = 세전×0.67(법인세·지방세·비사업용 토지·주택 추가세 포함 어림) — 결손금·같은 해 양도·주택 수 따로')
+    nfail = len([v for v in rounds if v[4].startswith('유찰')])
+    ratio = (cur['minBid'] / appr) if appr else None
+    pred = ('유찰 가능성 큼' if ratio and ratio > 0.7 else '낙찰 가능' if ratio and ratio <= 0.4 else '모름') if ratio else '감정가 없음 — 모름'
+    ck(28, '예상 낙찰가·경쟁', 'wait', f'유찰 {nfail}회(수집 이력) · 지금 최저가 감정 대비 {ratio * 100:.0f}% → {pred}(자동 어림)' if ratio else f'유찰 {nfail}회 · {pred}')
+    ck(29, '회차 전략', 'wait' if not best else 'ok', (f'세후 하단 500만 넘는 첫 회차 {best[0]["round"]}({md(d10(best[0]["bidEnd"]))}) — 사람 검토 전' if best else '진입 회차 못 정함(시세 미확정이거나 수익 미달)'))
+    ck(30, '독립 반박', 'wait', '자동 검토서 — 독립 반박 안 함')
+    ck(31, '판정', 'ok', '자동 1차 판정(아래) — 사람 검토로 바뀔 수 있음')
+    ck(32, '출구', 'wait', '누가 살까(이웃·시행사·실수요)·매도 채널·기간 — 사람 검토')
+    ck(33, '위치·거리', 'wait', f'{dt.get("location") or x.get("address")}'[:150] + ' — 석남동·장심리 거리는 지도로')
+    ck(34, '원문 목록', 'ok', '온비드 목록·원문 요약(data-onbid) · ' + (f'감정서 글자 {df["path"]}' if df else '감정서 글자 없음') + (' · 실거래 trades' if mk.get('rows') or mk['ok'] else ''))
+
+    # ── 판정
+    if problems:
+        verdict = '제외 — ' + problems[0][1][:40]
+        why = '확인된 결함: ' + ' / '.join(p[1] for p in problems) + '. (자동 판독 — 원문 문구로 걸렀으니 억울한 탈락이면 사람 검토로 되살림)'
+    elif mk['ok'] and best:
+        verdict = f'조건부 — 자동 1차 통과, {best[0]["round"]}회차 {md(d10(best[0]["bidEnd"]))}'
+        why = f'시세가 확정되고 {best[0]["round"]}회차 입찰가 {man(best[1])}에 세후 하단 {man(best[3][0])} — 사람 검토(권리·진입로·출구)와 독립 반박 전'
+    elif mk['ok']:
+        verdict = '보류 — 시세 대비 수익 미달(지금 회차)'
+        why = f'{mk["txt"]} 기준 남은 회차 중 세후 하단 500만·현금 5,000만 조건을 넘는 회차 없음'
+    else:
+        verdict = '보류 — 시세 미확정(자동 검토서)'
+        why = f'{mk["why"]}. 가정 매도가로만 계산했으니 판단 근거로 쓰지 말 것. 걸러낼 결함은 원문 요약에서 못 찾음.'
+    if reviewed: why += ' ※ 사람 검토 기록 있음(review·judge 파일) — 그쪽 결론이 우선.'
+
+    conds = []
+    def cond(chks, what, ask, then):
+        chks = [c for c in chks if any(r[0] == c and r[2] in ('wait', 'no') for r in C)]
+        if chks: conds.append({'check': chks, 'what': what, 'ask': ask, 'then': then})
+    cond([24, 26, 28, 29], '시세', '같은 건물·같은 평형 중개 실거래(국토부 실거래가·호갱노노·디스코), 땅은 같은 리 같은 지목·도로 조건 거래', '시세 하단×0.93 매도에도 세후 500만이면 입찰 후보')
+    cond([23], '공시가', '부동산공시가격알리미(주택)·토지이음(공시지가)', '주택 공시가 1억 초과·정비구역이면 취득세 12.4% → 수익표 다시')
+    cond([4, 5, 6, 9, 22], '공고문·명세서·입찰 조건', f'온비드 관리번호 {no} → 공매재산명세서·공고문·입찰정보(보증금·대금 기한)', '인수 금액·매수자 부담이 나오면 비용에 넣음')
+    cond([2, 3, 28], '지난 회차·낙찰', f'온비드 {no} 입찰 이력', '낙찰 뒤 미납 재공매면 사유 확인 전 상한을 낮춤')
+    cond([7, 16], '점유·임차인', '전입세대열람·현장', '대항력 임차인이 보증금 미배분이면 인수 → 제외')
+    cond([8, 11, 12], '감정서 원문', '온비드 감정평가서 PDF(요항표·사진)', '제시외·공부 차이가 있으면 비용·위험 반영')
+    cond([13, 14, 15, 17, 20, 21, 33], '현장·지도', '디스코·토지이음·로드뷰(지적 도로 맞닿음, 현황 길 소유, 분묘·송전선)', '지적상 맹지·차량 진입 불가면 제외')
+    cond([18, 19], '토지이용계획·농취증', '토지이음 · 농지면 시군 농지 부서(매각결정 전 발급 가능 여부)', '진흥지역·면적 미달이면 농취증 불가 → 제외')
+    cond([10], '등기부', '인터넷등기소(입찰 직전)', '명세서에 없는 가처분·가등기면 제외')
+    cond([27, 30, 32], '사람 검토', '독립 반박·출구·세금 심화', '견디면 조건부 → 입찰')
+    if problems:
+        for p in problems:
+            if not any(p[0] in c['check'] for c in conds):
+                conds.append({'check': [p[0]], 'what': '결함 다시 보기', 'ask': '원문 확인', 'then': '결함이 아니면 되살림'})
+
+    ent_r = best[0] if best else cur
+    bid = (best[1] if best else cur['minBid'] + 10000)
+    entry = {'회차·마감': f'{ent_r["round"]}회차 · {md(d10(ent_r["bidEnd"]))} {ent_r["bidEnd"][11:16]}', '입찰가': f'{man(bid)} (최저+1만, 자동)',
+             '명의': '법인 가정' + (' — 농지면 법인 취득 제한 확인' if farm else ''), '입찰보증금': f'{man(ent_r["minBid"] * 0.1)} (최저가 10% 가정)',
+             '필요 현금': f'약 {man(profit(bid, 0, tr, cost)[0])}', '대금 납부': '압류재산 매각결정 뒤 7일(3천만 미만)·30일 / 그 밖 공고문'}
+    sp_rows = []
+    if future:
+        b0 = future[0]['minBid'] + 10000
+        for s in sales: sp_rows.append([f'{s[0]} {man(s[1])}', fmt_profit(profit(b0, s[1], tr, cost)[1])])
+    exits = ['자동 검토서 — 출구는 사람 검토에서', f'취득세 {trtxt}', '세후 = (매도가 − 중개 0.55% − 필요 현금) × 0.67']
+    if mk['ok'] and mk.get('bulk', 0) >= 5: exits.insert(0, '같은 날 묶음 거래(시행사 매입 가능) — 사업 구역 안이면 시행사가 출구, 밖이면 일반 매도')
+    src = [f'data-onbid items.json {x["id"]} (목록·원문 요약, 수집 {x.get("lastSeen")})']
+    if df: src.append(f'감정서 글자 {df["path"]} (자동 판독)')
+    if w: src.append('data-onbid watched.json 입찰정보 이력')
+    if res_by.get(no): src.append('data-onbid results.json')
+    if mk['ok'] or mk.get('rows'): src.append('국토부 실거래(data-onbid trades)')
+    src.append('지도·사진·연속지적·공시가: 이 클라우드에서 못 받음(온비드·브이월드·공시가 사이트 접속 불가)')
+
+    m_ri = re.search(re.escape(x.get('emd') or '@@') + r'\s+(\S+리)\b', addr or '')
+    fname = re.sub(r'[^\w가-힣 .-]', ' ', f'{no} {x.get("sgg") or ""} {x.get("emd") or ""} {m_ri.group(1) if m_ri else ""} {lot_of(x.get("pnu") or "") or ""}').strip()
+    fname = re.sub(r'\s+', ' ', fname)
+    dj = {
+        'file': fname, 'title': title, 'kind': kind + ' · 자동 검토서', 'id': no, 'date': TODAY,
+        'verdict': verdict, 'why': why, 'entry': entry,
+        'summary_profit': {'head': ['매도가', f'세후({future[0]["round"]}회차)' if future else '세후'], 'rows': sp_rows,
+                           'note': basis},
+        'conditions': conds,
+        'prediction': f'{cur["round"]}회차({md(d10(cur["bidEnd"]))}): {pred} — 자동 어림(유찰 {nfail}회, 최저가 감정 대비 {ratio * 100:.0f}%)' if ratio else f'{pred}',
+        'card': {
+            '종류': f'{kind} · {court}' + (f' · 위임 {req}' if req else ''),
+            '위치': str(dt.get('location') or x.get('address'))[:110],
+            '지목': f'{jm or "미상"}' + (f' ({gap.group(0)[:40]})' if gap else ''),
+            '면적': area_txt or '미상',
+            '용도지역·지구': zl + (f' · {", ".join(df["flags"][:5])}' if df and df['flags'] else '') + ' (감정서 자동 추출)',
+            '접면 도로': (' / '.join(df['road'])[:110] if df and df['road'] else '감정서에서 못 찾음'),
+            '이용 현황': str(dt.get('usageStatus') or '미상')[:110],
+            '형상·지세': (df['shape'] if df and df['shape'] else '미상'),
+            '감정가': f'{man(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"})' if appr else '없음',
+            '지금 최저가': f'{man(cur["minBid"])}' + (f' (감정 {ratio * 100:.0f}%)' if ratio else '') + f' · {cur["round"]}회차 {md(d10(cur["bidEnd"]))}',
+            '공시지가': (f'㎡당 {pubv:,}원 × {la:g}㎡ ≈ {man(pubv * la)} (자동 추출 — 확인)' if pubv and la and x['track'] != 'A' else '미확인'),
+            '시세': mk['txt'] if mk['ok'] else f'미확정 — {mk["why"]}',
+            '권리·임차': (rights_txt[:70] + ' / ' + lease_txt[:70]),
+        },
+        'card_pairs': [['종류', '위치'], ['이용 현황', '형상·지세']],
+        'rounds': rounds,
+        'rounds_note': f'목록 행·결과·입찰정보 이력을 합침(자동). 지난 회차 결과가 비면 온비드 입찰 이력 확인.',
+        'sources': src,
+        'checks': C,
+        'first_judgment': ('제외 — ' + ' / '.join(p[1] for p in problems)) if problems else '대상 — 원문 요약에서 제외할 결함(지분·소멸 안 되는 권리·지상권·대항력·맹지·차량 진입 불가)을 못 찾음. 남음 칸은 사람 확인.',
+        'profit_table': {'basis': f'법인 · 세후 = 세전×0.67 · 취득세 {tr * 100:.1f}% · 부대 {man(cost)} · {basis}', 'head': head, 'rows': prow,
+                         'decision': (f'{best[0]["round"]}회차가 세후 하단 500만·현금 5,000만 안에 드는 첫 회차' if best else ('시세 미확정 — 진입 회차를 정하지 않음' if not mk['ok'] else '남은 회차 모두 조건 미달'))},
+        'exit': exits,
+        'maps': [{'img': '', 'cap': '위치도·지적도 — 이 클라우드는 온비드·브이월드에 못 닿아 그림 없음(감정서 PDF 위치도 참고)'}],
+        'photos': [{'img': '', 'cap': '현장 사진 — 온비드 물건 화면'}],
+        'photo_note': '자동 검토서',
+        'entry_round': ent_r['round'],
+        '_meta': {'track': x['track'], 'bidEnd': cur['bidEnd'], 'minBid': cur['minBid'], 'appraisal': appr, 'market': mk['ok'], 'problems': len(problems), 'reviewed': reviewed,
+                  'addr': addr, 'jimok': jm, 'area': la or ba, 'verdict': verdict},
+    }
+    return dj
+
+ids = set(a.ids.split(',')) if a.ids else None
+targets = {}
+for no, rows in by.items():
+    if ids and no not in ids: continue
+    if not ids and not any(FRM <= (r.get('bidEnd') or '') <= TO and not r.get('gone') for r in rows): continue
+    targets[no] = [r for r in rows if not r.get('gone')] or rows
+
+os.makedirs(a.out + '/json', exist_ok=True)
+out = []
+for no, rows in sorted(targets.items()):
+    try:
+        dj = build(no, rows)
+    except Exception as e:
+        print('실패', no, e); continue
+    json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    out.append(dj)
+print('검토서 JSON', len(out), '건')
+
+def render(dj):
+    dd = f'{a.out}/pdf/{dj["_meta"]["bidEnd"][:10]}'
+    os.makedirs(dd, exist_ok=True)
+    if os.path.exists(f'{dd}/{dj["file"]} A4 4쪽.pdf') or os.path.exists(f'{dd}/{dj["file"]} A3 소책자.pdf'): return 0
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'review-booklet.py'), f'{a.out}/json/{dj["id"]}.json', dd],
+                       capture_output=True, text=True, env={**os.environ, 'JBS_BOOKLET_A4_ONLY': '1', 'JBS_BOOKLET_NO_HTML': '1'})
+    if r.returncode: print('PDF 실패', dj['id'], r.stderr[-300:]); return r.returncode
+    a4 = f'{dd}/{dj["file"]} A4 4쪽.pdf'
+    if not a.a4: to_a3(a4); os.remove(a4)
+    return 0
+
+def to_a3(a4):
+    # A3 반 접기 소책자: 앞면 [4|1], 뒷면 [2|3] — 양면 '짧은 쪽으로 넘김'(tools/review-booklet.py와 같은 배치)
+    from pypdf import PdfReader, PdfWriter, PageObject, Transformation
+    p = PdfReader(a4).pages
+    W, H = float(p[0].mediabox.width), float(p[0].mediabox.height)
+    w = PdfWriter()
+    for l, rr in ((3, 0), (1, 2)):
+        sh = PageObject.create_blank_page(width=W * 2, height=H)
+        sh.merge_transformed_page(p[l], Transformation().translate(0, 0))
+        sh.merge_transformed_page(p[rr], Transformation().translate(W, 0))
+        w.add_page(sh)
+    w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
+    out3 = a4.replace(' A4 4쪽.pdf', ' A3 소책자.pdf'); w.write(out3)
+    import shutil
+    if shutil.which('qpdf'):   # 글꼴 묶음 압축(약 900KB → 300KB)
+        subprocess.run(['qpdf', '--object-streams=generate', '--recompress-flate', '--compression-level=9', '--replace-input', out3], capture_output=True)
+
+if not a.json_only:
+    with ThreadPoolExecutor(a.jobs) as ex:
+        bad = sum(1 for rc in ex.map(render, out) if rc)
+    print('PDF 실패', bad, '건')
+
+# 목록
+out.sort(key=lambda d: (d['_meta']['bidEnd'], d['verdict'][:2] != '조건', d['id']))
+with open(f'{a.out}/목록.csv', 'w', encoding='utf-8-sig', newline='') as f:
+    wr = csv.writer(f)
+    wr.writerow(['마감', '관리번호', '구분', '주소', '지목', '면적', '최저가', '감정가', '판정', '시세', '사람 검토 기록', '파일'])
+    for d in out:
+        m = d['_meta']
+        wr.writerow([m['bidEnd'], d['id'], {'A': '주택', 'B': '땅', 'P': '파산'}.get(m['track'], m['track']), m['addr'], m['jimok'], m['area'], m['minBid'], m['appraisal'], m['verdict'],
+                     '확정' if m['market'] else '미확정', '있음' if m['reviewed'] else '', f'pdf/{m["bidEnd"][:10]}/{d["file"]} ' + ('A4 4쪽.pdf' if a.a4 else 'A3 소책자.pdf')])
+print('목록', f'{a.out}/목록.csv')
