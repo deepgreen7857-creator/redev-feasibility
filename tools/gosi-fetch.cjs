@@ -25,7 +25,7 @@ async function get(url, opt = {}) {
 }
 async function listPage(p) {
   // 토지이음은 EUC-KR 페이지라 검색어를 EUC-KR로 보내야 함(UTF-8이면 0건) — '정비구역 지정'
-  const body = `pageNo=${p}&mode=search&zonenm=%C1%A4%BA%F1%B1%B8%BF%AA%20%C1%F6%C1%A4&startdt=${START}&enddt=${END}&geul_yn=Y&gihyung_yn=Y&silsi_yn=Y&listSize=50`;
+  const body = `pageNo=${p}&mode=&zonenm_t=&area=&chrgorg_t=&selSggCd=&mobile_yn=&zonenm=%C1%A4%BA%F1%B1%B8%BF%AA%20%C1%F6%C1%A4&select2=&select3=&startdt=${START}&enddt=${END}&chrgorg=&gosichrg=&gosino=&geul_yn=Y&gihyung_yn=Y&silsi_yn=Y&prj_cat_cd=&listSize=50`;   // 화면 양식의 칸을 모두 보내야 목록이 나옴(mode는 빈 값)
   const r = await get(BASE + '/web/gs/gv/gvGosiList.jsp', { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   if (!r) return [];
   const h = dec.decode(await r.arrayBuffer());
