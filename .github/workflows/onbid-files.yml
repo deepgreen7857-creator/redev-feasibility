@@ -26,12 +26,12 @@ jobs:
           node-version: 22
       - name: 받기
         run: |
-          git fetch --depth 1 origin data-onbid && git worktree add data FETCH_HEAD
-          if git fetch --depth 1 origin data-onbid-files 2>/dev/null; then git worktree add out FETCH_HEAD; else mkdir -p out; fi
-          node tools/onbid-files.cjs tools/onbid-files-requests.json data out | tee -a "$GITHUB_STEP_SUMMARY"
+          git fetch --depth 1 origin data-onbid && git worktree add _od FETCH_HEAD
+          if git fetch --depth 1 origin data-onbid-files 2>/dev/null; then git worktree add _of FETCH_HEAD; else mkdir -p _of; fi
+          node tools/onbid-files.cjs tools/onbid-files-requests.json _od _of | tee -a "$GITHUB_STEP_SUMMARY"
       - name: data-onbid-files 가지에 올리기
         run: |
-          cd out
+          cd _of
           [ -d .git ] || [ -f .git ] || git init -q -b data-onbid-files
           git config user.name "jbslab 공매 첨부"
           git config user.email "actions@users.noreply.github.com"
