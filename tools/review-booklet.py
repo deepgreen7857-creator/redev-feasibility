@@ -98,7 +98,13 @@ def nb_section(nb):
 def kv2(items, long=24):
     # 기본 현황: 짧은 항목은 두 개씩 한 줄(4칸), 긴 항목은 한 줄 통째로 — 1쪽 지도 칸을 크게 남기려고(2026-12-08 사용자)
     rows, pend = [], []
+    items = list(items); force = {a: b for a, b in d.get('card_pairs', [])}; skip = set(force.values())
+    byk = dict(items)
     for k, x in items:
+        if k in skip: continue
+        if k in force and force[k] in byk:   # JSON card_pairs로 한 줄에 묶을 항목을 정함(2026-12-08 사용자 '이용 현황과 형상·지세를 한 줄로')
+            if pend: rows.append(pend); pend = []
+            rows.append([(k, x), (force[k], byk[force[k]])]); continue
         if len(str(x)) > long:
             if pend: rows.append(pend); pend = []
             rows.append([(k, x)])
@@ -212,7 +218,7 @@ table{border-collapse:collapse;width:100%;margin:.15em 0}
 th,td{border-bottom:1px solid var(--line);padding:.32em .55em;vertical-align:top;text-align:left}
 thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap}
 tbody tr:nth-child(even) td{background:#fbfcfd}
-table.kv2 col.c1{width:22mm}
+table.kv2 col.c1{width:25.5mm}
 table.kv2{table-layout:fixed}
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
 table.checks td:first-child{width:17mm;font-weight:600;white-space:nowrap}
