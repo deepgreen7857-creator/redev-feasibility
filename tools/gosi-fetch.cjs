@@ -19,7 +19,7 @@ async function get(url, opt = {}) {
   const tries = opt.tries || 3;
   for (let i = 0; i < tries; i++) {
     try { const u = new URL(url); const r = PROXY
-        ? await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PTOKEN}` }, body: JSON.stringify({ action: 'eum', path: u.pathname.replace(/^\//, ''), query: u.search.replace(/^\?/, ''), form: opt.body ? String(opt.body) : '' }), signal: AbortSignal.timeout(opt.timeout || 60000) })
+        ? await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PTOKEN}` }, body: JSON.stringify({ action: 'eum', path: u.pathname.replace(/^\//, ''), query: u.search.replace(/^\?/, ''), form: opt.body ? String(opt.body) : '', utf8: !!opt.utf8 }), signal: AbortSignal.timeout(opt.timeout || 60000) })
         : await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) } }); if (r.ok) return r; console.log('응답', r.status, url.slice(0, 90), (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160)); } catch (e) { console.log('실패', e.message, url); }
     await sleep(3000 * (i + 1));
   }
@@ -67,7 +67,7 @@ const KEEP = t => /^\[신규\]/.test(t) && /재개발|재건축/.test(t) && !/�
     const got = [];
     for (const [j, f] of files.entries()) {
       await pause();
-      const res = await get(BASE + '/web/FileDownload.do', { method: 'POST', body: new URLSearchParams({ file: f, gosi: 'Y', seq: r.seq, mobile_yn: '' }), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, tries: 2, timeout: 40000 });
+      const res = await get(BASE + '/web/FileDownload.do', { method: 'POST', body: new URLSearchParams({ file: f, gosi: 'Y', seq: r.seq, mobile_yn: '' }), headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, utf8: true, tries: 2, timeout: 40000 });
       if (!res) { got.push({ f, err: 'download' }); continue; }
       const buf = Buffer.from(await res.arrayBuffer());
       const name = `${String(j).padStart(2, '0')}_${path.basename(f).replace(/[\\/:*?"<>|]/g, '_')}`.slice(0, 120);
