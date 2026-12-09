@@ -31,7 +31,7 @@ Object.assign(Tabs, {
       if (!S.area.geojson) { bar.className = 'zone-bar'; bar.innerHTML = '<span>구역이 아직 없습니다 — 오른쪽 <b>어떻게 구역을 정할까요?</b>에서 방법을 고르세요.</span>'; return; }
       const nL = S.lands.length, sig = this.zoneSig(), done = S.area.confirmedSig && S.area.confirmedSig === sig, holes = this.zoneHoles();
       const area = Calc.siteArea(S);
-      const stat = `<span class="zb-stat">구역 면적 <b>${fmt(area)}㎡</b> (${fmt(area / 3.305785)}평) · 필지 <b>${fmt(nL)}</b>개${holes ? ` · <span class="warn">빈칸 ${holes}곳</span>` : ''}</span>`;
+      const stat = `<span class="zb-stat">구역 면적 <b>${fmt(area)}㎡</b> (${fmt(area / 3.305785)}평) · 필지 <b>${fmt(nL)}</b>개${holes ? ` · <span class="warn">빈칸 ${holes}곳</span>` : ''}${this.zonePieces() > 1 ? ` · <span class="warn">떨어진 덩어리 ${this.zonePieces()}개</span>` : ''}</span>`;
       let act;
       if (MapView.picking) act = `<span class="note">지도에서 더하거나 뺄 필지를 누르세요</span><button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
       else if (done) act = `<span class="good">✓ 구역 지정 완료</span><button class="btn small" id="zbReopen">필지 다시 고치기</button><button class="btn small primary" id="zbNext">다음: 빠른 사업성 →</button>`;
@@ -49,7 +49,7 @@ Object.assign(Tabs, {
       on('zbSnap', () => { const b = $('#btnSnapZone'); if (b) b.click(); });
       on('zbRoad', () => { const b = $('#btnRoadCut'); if (b) b.click(); });
       on('zbDone', async () => {
-        if (holes && !(await askYes(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?\n빈칸은 [필지 더 넣기·빼기]로 채울 수 있습니다.`, '그대로 마치기', '돌아가기'))) return;
+        if (!(await this.doneOk(holes))) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); App.go('quick');
       });
     },
@@ -125,7 +125,7 @@ Object.assign(Tabs, {
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
       on('btnAddrAdd', () => { const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(!MapView.picking); this.refresh(); });
       on('btnZoneDone', async () => {
-        if (holes && !(await askYes(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?\n빈칸은 [필지 더 넣기·빼기]로 채울 수 있습니다.`, '그대로 마치기', '돌아가기'))) return;
+        if (!(await this.doneOk(holes))) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); this.refresh();
       });
       on('btnZoneReopen', () => { S.area.confirmedSig = ''; App.persist(); MapView.setPicking(true); this.refresh(); });
@@ -158,6 +158,20 @@ Object.assign(Tabs, {
       return `${Math.round(num(S.area.drawnArea))}:${n}:${S.lands.length}`;
     },
     // 구역 다각형 안의 구멍(빠진 빈칸) 수
+    // 떨어진 덩어리 수(1이면 한 덩어리). 2026-12-09 가정동 시험 — 2,668㎡ 조각이 떨어져 있는데도 아무 알림 없이 구역 지정 완료가 됨
+    zonePieces() {
+      const g = S.area.geojson; if (!g) return 0;
+      const geom = g.type === 'Feature' ? g.geometry : g;
+      return geom.type === 'MultiPolygon' ? geom.coordinates.length : 1;
+    },
+    // 구역 지정 완료 전 확인(빈칸·떨어진 덩어리). 계속하면 true
+    async doneOk(holes) {
+      const pc = this.zonePieces(), msg = [];
+      if (holes) msg.push(`구역 안에 빈칸이 ${holes}곳 있습니다.`);
+      if (pc > 1) msg.push(`구역이 ${pc}덩어리로 떨어져 있습니다(결합 정비구역이 아니면 한 덩어리여야 합니다).`);
+      if (!msg.length) return true;
+      return askYes(`${msg.join(' ')} 그대로 구역 지정을 마칠까요?\n[필지 더 넣기·빼기]로 빈칸을 채우거나 떨어진 조각을 빼거나 이을 수 있습니다.`, '그대로 마치기', '돌아가기');
+    },
     zoneHoles() {
       const g = S.area.geojson; if (!g) return 0;
       const geom = g.type === 'Feature' ? g.geometry : g;
