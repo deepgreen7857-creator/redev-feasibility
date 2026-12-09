@@ -90,16 +90,7 @@ jobs:
           git add -A
           git commit -qm "공매 분석 자료 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-onbid
-      - name: 검토·추천 물건 첨부 원본(감정평가서 PDF·사진) — data-onbid-files 가지
-        if: always()
-        run: |
-          [ -d pack ] || exit 0
-          rm -rf _of; if git fetch --depth 1 origin data-onbid-files 2>/dev/null; then git worktree add _of FETCH_HEAD; else mkdir -p _of; fi
-          node tools/onbid-files.cjs --watched pack _of | tail -5 | tee -a "$GITHUB_STEP_SUMMARY"
-          cd _of; [ -d .git ] || [ -f .git ] || git init -q -b data-onbid-files
-          git config user.name "jbslab 공매 첨부"; git config user.email "actions@users.noreply.github.com"
-          git add -A; git commit -qm "공매 첨부(정기) $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')" || exit 0
-          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:data-onbid-files
+      # 첨부 원본(감정평가서 PDF·사진)은 '공매 첨부 받기'(onbid-files.yml)가 이 작업이 끝난 뒤 이어서 받아 릴리스에 올림(2026-12-09)
       - name: 요약
         if: always()
         working-directory: court-collector
