@@ -120,15 +120,19 @@ function defaultState() {
   return {
     version: 4,
     // zoningManual/locationManual: 사용자가 직접 고친 값이면 자동 입력으로 덮어쓰지 않음
-    meta: { name: '새 정비사업', type: 'redevelopment', location: '', zoning: '', memo: '', zoningList: [], zoningManual: false, locationManual: false },
+    meta: { name: '새 정비사업', type: 'redevelopment', location: '', zoning: '', memo: '', zoningList: [], zoningManual: false, locationManual: false,
+      // 아래는 기본값에 없어 새로 고치면 사라지던 값(2026-12-09 — mergeDefaults가 기본값에 있는 키만 남김)
+      zoningShares: [], zoningAuto: null, addrPt: null, addrZoneOk: null, parcel: null, repInfo: null },
     // importedKey: 조서(필지·건축물)를 마지막으로 불러온 구역의 지문(zoneKey), importedAt: 그 시각
     //  지금 구역의 지문과 다르면 3단계에 들어갈 때 다시 불러옴
     // siteGeo: 마지막으로 있던 구역(구역을 지워도 남김) — 새 구역이 이것과 겹치지 않으면 다른 사업으로 보고 설정을 처음으로(resetSiteSettings)
-    area: { geojson: null, drawnArea: 0, manualArea: 0, mode: 'ledger', center: [37.5665, 126.978], zoom: 16, importedKey: '', importedAt: '', showParcels: false, siteGeo: null },
+    area: { geojson: null, drawnArea: 0, manualArea: 0, mode: 'ledger', center: [37.5665, 126.978], zoom: 16, importedKey: '', importedAt: '', showParcels: false, siteGeo: null,
+      // confirmedSig·confirmedAt: [구역 지정 완료] 표시, roughGeo: 필지에 맞추기 전에 그린 선(경계 도로 정리 '처음 그린 선대로') — 새로 고치면 사라지던 값(2026-12-09)
+      confirmedSig: null, confirmedAt: null, roughGeo: null },
     // mode: 'ledger' 토지대장 면적 합계(조서 편입면적, 조서가 없으면 그린 면적) | 'drawn' 연속지적 도형 면적(참고) | 'manual' 직접 입력
     // 연면적 = (구역면적 − 정비기반시설) × 용적률 × 연면적 배율
     // infraMode: 'auto' 토지조서 지목(도로·공원 등) 합계 | 'ratio' 구역면적의 infraRatio% | 'area' infraArea㎡ 직접 입력 | 'urban' /urban 정비계획 계획값(비율로 적용)
-    plan: { far: 250, gfaFactor: 1.45, gfaManual: 0, infraMode: 'auto', infraRatio: 20, infraArea: 0 },
+    plan: { far: 250, gfaFactor: 1.45, gfaManual: 0, infraMode: 'auto', infraRatio: 20, infraArea: 0, farManual: null },
     lands: [],
     buildings: [],
     criteria: defaultCriteria(),

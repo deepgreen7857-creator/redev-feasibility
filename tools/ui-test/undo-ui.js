@@ -43,6 +43,10 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.reload(); await pg.waitForTimeout(2500);
   await pg.evaluate(() => App.go('area')); await pg.waitForTimeout(1200);
   check('다른 상태로 열면 예전 이력 버림', await pg.evaluate(() => MapView.hist.canUndo()), false);
+  // 새로 고쳐도 남아야 하는 값(기본값에 없어 사라지던 것 — 2026-12-09)
+  await pg.evaluate(() => { S.area.confirmedSig = 'sig1'; S.area.roughGeo = S.area.geojson; S.meta.zoningShares = [{ z: '제2종일반주거지역', a: 100 }]; S.plan.farManual = true; App.persist(); });
+  await pg.waitForTimeout(1200); await pg.reload(); await pg.waitForTimeout(2500);
+  check('새로 고쳐도 구역 지정 완료·처음 그린 선·용도지역 면적·용적률 직접 입력 유지', await pg.evaluate(() => [S.area.confirmedSig, !!S.area.roughGeo, S.meta.zoningShares.length, S.plan.farManual]), ['sig1', true, 1, true]);
   check('화면 오류 0', errs, []);
   console.log(`통과 ${ok.length} / 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);

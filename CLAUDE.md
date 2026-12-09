@@ -104,6 +104,9 @@
 - [새 사업]·처음으로는 jbs.project.v1을 새로 써서 구역 원본도 비워짐
 - 새 화면이 구역을 바꾸는 기능을 만들면 JbsProject.offerZone을 부를 것. 시험: `node tools/ui-test/zone-ui.js`(18항목). 구역·화면 연결을 건드렸으면 push 전에 project-ui·sync-ui와 함께 통과
 
+## 사업성 화면 상태 칸 주의(2026-12-09)
+- `js/state.js` defaultState에 없는 키는 새로 고칠 때 버려짐(mergeDefaults). S.area·S.meta·S.plan 등에 새 칸을 쓰면 defaultState에도 넣을 것(객체·도형은 null). 시험 `node tools/ui-test/undo-ui.js`
+
 ## 수정 후 확인 순서(push 전에 전부, 2026-11-08 정리)
 1. `node --check <수정한 파일>.js`
 2. `node tools/bump-versions.js` — `?v=` 번호를 파일 내용 지문으로 모든 페이지·작업 스레드에 자동으로 맞춤. **손으로 번호를 올리지 말 것**(예전엔 손으로 올려 같은 파일이 페이지마다 다른 번호로 불렸음). `--check`는 검사만
