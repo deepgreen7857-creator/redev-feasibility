@@ -128,7 +128,7 @@ function defaultState() {
     // siteGeo: 마지막으로 있던 구역(구역을 지워도 남김) — 새 구역이 이것과 겹치지 않으면 다른 사업으로 보고 설정을 처음으로(resetSiteSettings)
     area: { geojson: null, drawnArea: 0, manualArea: 0, mode: 'ledger', center: [37.5665, 126.978], zoom: 16, importedKey: '', importedAt: '', showParcels: false, siteGeo: null,
       // confirmedSig·confirmedAt: [구역 지정 완료] 표시, roughGeo: 필지에 맞추기 전에 그린 선(경계 도로 정리 '처음 그린 선대로') — 새로 고치면 사라지던 값(2026-12-09)
-      confirmedSig: null, confirmedAt: null, roughGeo: null },
+      confirmedSig: null, confirmedAt: null, roughGeo: null, repAskKey: null },
     // mode: 'ledger' 토지대장 면적 합계(조서 편입면적, 조서가 없으면 그린 면적) | 'drawn' 연속지적 도형 면적(참고) | 'manual' 직접 입력
     // 연면적 = (구역면적 − 정비기반시설) × 용적률 × 연면적 배율
     // infraMode: 'auto' 토지조서 지목(도로·공원 등) 합계 | 'ratio' 구역면적의 infraRatio% | 'area' infraArea㎡ 직접 입력 | 'urban' /urban 정비계획 계획값(비율로 적용)

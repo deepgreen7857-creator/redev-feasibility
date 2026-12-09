@@ -15,7 +15,7 @@ Object.assign(Tabs, {
     //  지도에서 불러온 행이 없으면 바로, 있으면 한 번 물어봄 (직접 입력한 행은 유지)
     //  구역이 그대로면, 대장 면적을 아직 조회하지 않은 필지(이 기능 전에 불러온 필지)만 자동으로 조회
     async autoImport() {
-      if (!VWorld.enabled || MapView.importing || MapView.ledgerBusy) return;
+      if (!VWorld.enabled || MapView.importing || MapView.ledgerBusy || MapView._placeAsking) return;   // 새 사업/구역만 바꾸기를 묻는 중이면 답을 받은 뒤 다시 부름
       if (!this.stale()) {
         if (S.lands.some(l => l.pnu && l.areaSrc === '연속지적' && !l.ledgerFail)) await this.refetchLedger();
         await this.bldgLedger();

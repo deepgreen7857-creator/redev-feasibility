@@ -25,6 +25,8 @@ const A = sq(0, 0, 100), A2 = sq(20, 0, 120), E = sq(400, 400, 80), F = sq(-500,
     return r.fulfill({ status: 204, body: '' }); });
   const errs = [], watch = pg => pg.on('pageerror', e => errs.push(pg.url().replace(U(''), '') + ' ' + e.message));
   const note = async pg => pg.evaluate(() => { const b = document.getElementById('jbsZoneNote'); return b ? b.textContent : ''; });
+  // 다른 곳에 구역을 그리면 '새 사업으로 시작 / 지금 사업 구역만 바꾸기'를 물음(2026-12-10) — yes = 새 사업
+  const answer = async (pg, yes) => { await pg.waitForSelector('#jbsAsk', { timeout: 3000 }); const t = await pg.evaluate(() => document.getElementById('jbsAsk').innerText); await pg.click(`#jbsAsk [data-y="${yes ? 1 : 0}"]`); await pg.waitForTimeout(500); return t; };
   const pg = await ctx.newPage(); watch(pg);
   await pg.goto(U('/robots.txt'));
   await pg.evaluate(({ A }) => {
@@ -44,7 +46,8 @@ const A = sq(0, 0, 100), A2 = sq(20, 0, 120), E = sq(400, 400, 80), F = sq(-500,
   check('겹치면 초기화 띠 없음', /기본값으로 되돌렸습니다/.test(await note(pg)), false);
 
   console.log('   다른 위치(E)로 바꾸기');
-  await pg.evaluate(E => MapView.setZoneGeo(E, '시험', '시험', true), E); await pg.waitForTimeout(500);
+  await pg.evaluate(E => MapView.setZoneGeo(E, '시험', '시험', true), E); await pg.waitForTimeout(300);
+  check('다른 곳이면 새 사업인지 물음', /새 사업으로 시작/.test(await answer(pg, true)), true);
   const d = await pg.evaluate(() => { const D = defaultState(); Quick.ensure(); return {
     type: S.meta.type === D.meta.type, zoningManual: S.meta.zoningManual === false, plan: JSON.stringify(S.plan) === JSON.stringify(D.plan), prior: JSON.stringify(S.prior) === JSON.stringify(D.prior),
     sales: S.sales.length === D.sales.length && S.sales.every(x => !x.units), quickZoneManual: !S.quick.zoneManual, quickFar: S.quick.farStep, quickInfra: S.quick.infraLevel, name: S.meta.name,
@@ -70,7 +73,8 @@ const A = sq(0, 0, 100), A2 = sq(20, 0, 120), E = sq(400, 400, 80), F = sq(-500,
   console.log('2. 구역을 지운 뒤 다른 곳(F)을 그리기');
   await pg.evaluate(() => { MapView.items.clearLayers(); MapView.save(); }); await pg.waitForTimeout(300);
   check('지운 뒤에도 설정은 아직 그대로(지우기만으로는 초기화 안 함)', await pg.evaluate(() => S.meta.type), 'reconstruction');
-  await pg.evaluate(F => { L.geoJSON(F).eachLayer(l => MapView.items.addLayer(l)); MapView.save(); }, F); await pg.waitForTimeout(500);
+  await pg.evaluate(F => { L.geoJSON(F).eachLayer(l => MapView.items.addLayer(l)); MapView.save(); }, F); await pg.waitForTimeout(300);
+  await answer(pg, true);
   check('지운 뒤 다른 곳 → 사업 유형 기본값', await pg.evaluate(() => S.meta.type), 'redevelopment');
   check('지운 뒤 다른 곳 → 용적률 기본값', await pg.evaluate(() => S.plan.far), 250);
   check('지운 뒤 다른 곳 → 빠른 사업성 용도지역 직접 고름 풀림', await pg.evaluate(() => !(S.quick && S.quick.zoneManual)), true);

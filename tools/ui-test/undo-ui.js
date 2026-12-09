@@ -47,14 +47,24 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.evaluate(() => { S.area.confirmedSig = 'sig1'; S.area.roughGeo = S.area.geojson; S.meta.zoningShares = [{ z: '제2종일반주거지역', a: 100 }]; S.plan.farManual = true; App.persist(); });
   await pg.waitForTimeout(1200); await pg.reload(); await pg.waitForTimeout(2500);
   check('새로 고쳐도 구역 지정 완료·처음 그린 선·용도지역 면적·용적률 직접 입력 유지', await pg.evaluate(() => [S.area.confirmedSig, !!S.area.roughGeo, S.meta.zoningShares.length, S.plan.farManual]), ['sig1', true, 1, true]);
-  // 위치가 바뀌어 설정을 처음으로 돌려도, 새 구역 안에서 검색해 정한 대표 지번은 남김(2026-12-10)
-  const kept = await pg.evaluate(() => {
+  // 다른 곳에 구역을 그리면 물음: 새 사업(대표 지번이 새 구역 근처면 남김) / 구역만 바꾸기(설정 그대로) — 2026-12-10
+  //  그 뒤 대표 지번이 구역 밖이면 한 번 더 물음
+  const ask = async yes => { await pg.waitForSelector('#jbsAsk', { timeout: 4000 }); const t = await pg.evaluate(() => document.getElementById('jbsAsk').innerText); await pg.click(`#jbsAsk [data-y="${yes ? 1 : 0}"]`); await pg.waitForTimeout(400); return t; };
+  const place = async (pt, zx) => pg.evaluate(([pt, zx]) => {
     const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] } });
-    const run = pt => { S.area.siteGeo = box(126.60, 37.40, 0.002); S.meta.parcel = '인천광역시 서해구 가정동 520-25'; S.meta.addrPt = pt; S.meta.repInfo = { pnu: '1' }; S.meta.type = 'reconstruction';
-      MapView.checkPlace(box(126.674, 37.514, 0.002)); return [S.meta.parcel, S.meta.type]; };
-    return [run([126.675, 37.515]), run([126.70, 37.60])];
-  });
-  check('새 구역 안 대표 지번·사업 유형은 남고, 먼 곳 대표 지번은 지워짐', kept, [['인천광역시 서해구 가정동 520-25', 'reconstruction'], [null, 'redevelopment']]);
+    S.area.siteGeo = box(126.60, 37.40, 0.002); S.area.repAskKey = null; S.meta.parcel = '인천광역시 서해구 가정동 520-25'; S.meta.addrPt = pt; S.meta.repInfo = { pnu: '1' }; S.meta.type = 'reconstruction';
+    MapView.setZoneGeo(box(zx, 37.514, 0.002), '시험', '시험', true);
+  }, [pt, zx]);
+  await place([126.675, 37.515], 126.674);
+  check('다른 곳 → 새 사업인지 물음', /새 사업으로 시작/.test(await ask(true)), true);
+  await pg.waitForTimeout(1500);
+  check('새 사업: 구역 안 대표 지번·사업 유형 남김, 구역 밖 물음 없음', await pg.evaluate(() => [S.meta.parcel, S.meta.type, !!document.getElementById('jbsAsk')]), ['인천광역시 서해구 가정동 520-25', 'reconstruction', false]);
+  await place([126.675, 37.515], 126.690);
+  await ask(false);
+  check('구역만 바꾸기: 설정 그대로', await pg.evaluate(() => S.meta.type), 'reconstruction');
+  check('대표 지번이 구역 밖 → 물음', /대표 지번이 구역 밖/.test(await ask(false)), true);
+  await pg.evaluate(() => MapView.save()); await pg.waitForTimeout(1500);
+  check('그대로 두기 뒤 같은 구역에선 다시 안 물음', await pg.evaluate(() => !!document.getElementById('jbsAsk')), false);
   // 단계 아래 '다음' 버튼이 위쪽 탭 줄 순서를 따르는지(2026-12-10 — 1단계 다음이 분양수입으로 가던 문제)
   check('다음 버튼 순서 1→구역계, 2→빠른 사업성, 3→조서·요건, 4→분양수입', await pg.evaluate(() => ['overview', 'area', 'quick', 'survey'].map(t => (document.querySelector(`#tab-${t} .step-nav .btn.primary`) || {}).dataset?.goto)), ['area', 'quick', 'survey', 'revenue']);
   check('화면 오류 0', errs, []);

@@ -355,22 +355,55 @@ const MapView = {
     if (!prev || !geom || !window.turf) return false;
     try { const x = turf.intersect(prev, geom.type === 'Feature' ? geom : { type: 'Feature', properties: {}, geometry: geom }); return !(x && turf.area(x) > 1); } catch (e) { return false; }
   },
+  // 다른 곳에 구역을 그렸을 때(바로 전 구역과 겹치지 않음) 묻기 — 2026-12-10 사용자 결정: 자동으로 비우지 말고
+  //  '새 사업으로 시작'(자동 백업 → 설정 기본값, 그린 구역은 그대로) / '지금 사업 구역만 바꾸기'(설정 그대로) 중에서 고르게.
+  //  [새 사업]으로 시작했으면 바로 전 구역(siteGeo)이 없어 묻지 않음. 묻는 동안 조서 자동 불러오기는 기다림(_placeAsking)
   checkPlace(geom) {
-    if (!this.isNewPlace(geom)) return false;
+    if (this._placeAsking || !this.isNewPlace(geom)) return false;
     const before = JSON.stringify(S), label = (S.meta.name && S.meta.name !== '새 정비사업') ? S.meta.name : '이전 구역';
-    if (window.JbsWork) { try { JbsWork.backup(`사업성 위치 변경 — 이전 사업(${label}) 초기화 전 자동 백업`); } catch (e) { /* 백업 실패해도 진행 */ } }
-    // 검색으로 정한 대표 지번이 새 구역 안(또는 300m 안)이면 그 대표 지번은 이 새 사업의 것 → 남김(2026-12-10 사용자 '대표지번을 검색해서 지정한 경우에 남겨야지')
-    const rep = { parcel: S.meta.parcel, addrPt: S.meta.addrPt, repInfo: S.meta.repInfo, location: S.meta.location, locationManual: S.meta.locationManual, type: S.meta.type };
-    let keepRep = false;
-    try { keepRep = !!(rep.parcel && rep.addrPt && window.turf && turf.booleanPointInPolygon(turf.point(rep.addrPt), turf.buffer(geom, 0.3, { units: 'kilometers' }))); } catch (e) { /* 판단 못 하면 지움 */ }
-    resetSiteSettings(S); this._placeReset = true;
-    if (keepRep) Object.assign(S.meta, rep);
-    if (window.JbsProject && JbsProject.noteAdopted) JbsProject.noteAdopted(`구역 위치가 바뀌어 이전 사업(${esc(label)})의 설정(용도지역·사업 유형·용적률·기반시설·조서·분양·사업비 등)을 기본값으로 되돌렸습니다. 이전 내용은 자동 백업했습니다.`, () => {
-      const o = JSON.parse(before); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, o);
-      if (this.items) { this.items.clearLayers(); if (S.area.geojson) L.geoJSON(S.area.geojson, { style: ZONE_STYLE }).eachLayer(l => this.items.addLayer(l)); }
+    this._placeAsking = true;
+    (async () => {
+      let fresh = false;
+      try {
+        fresh = await askYes(`다른 곳에 구역을 그렸습니다\n바로 전 구역(${esc(label)})과 겹치지 않습니다.<br><b>새 사업으로 시작</b> — 지금 작업을 자동 백업하고 사업 유형·용도지역·조서·용적률·분양·사업비 등을 기본값으로 시작합니다(그린 구역과 이 근처 대표 지번은 그대로).<br><b>지금 사업 구역만 바꾸기</b> — 설정은 그대로 두고 구역만 이곳으로 바꿉니다.`, '새 사업으로 시작', '지금 사업 구역만 바꾸기');
+      } finally { this._placeAsking = false; }
+      if (fresh) {
+        if (window.JbsWork) { try { JbsWork.backup(`사업성 위치 변경 — 이전 사업(${label}) 새 사업 시작 전 자동 백업`); } catch (e) { /* 백업 실패해도 진행 */ } }
+        // 대표 지번이 새 구역 안(또는 300m 안)이면 새 사업의 대표 지번으로 남김(대표 지번을 먼저 정하고 구역을 그리는 순서)
+        const rep = { parcel: S.meta.parcel, addrPt: S.meta.addrPt, repInfo: S.meta.repInfo, location: S.meta.location, locationManual: S.meta.locationManual, type: S.meta.type };
+        let keepRep = false;
+        try { keepRep = !!(rep.parcel && rep.addrPt && window.turf && turf.booleanPointInPolygon(turf.point(rep.addrPt), turf.buffer(S.area.geojson || geom, 0.3, { units: 'kilometers' }))); } catch (e) { /* 판단 못 하면 지움 */ }
+        resetSiteSettings(S); this._placeReset = true;
+        if (keepRep) Object.assign(S.meta, rep);
+        S.area.importedKey = '';
+        if (window.JbsProject && JbsProject.noteAdopted) JbsProject.noteAdopted(`새 사업으로 시작했습니다 — 이전 사업(${esc(label)})의 설정을 기본값으로 되돌렸습니다. 이전 내용은 자동 백업했습니다. 사업명은 위쪽 [이름 고치기]로 바꾸세요.`, () => {
+          const o = JSON.parse(before); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, o);
+          if (this.items) { this.items.clearLayers(); if (S.area.geojson) L.geoJSON(S.area.geojson, { style: ZONE_STYLE }).eachLayer(l => this.items.addLayer(l)); }
+          this.drawParcels(); App.update(true);
+        });
+      }
+      if (S.area.geojson) S.area.siteGeo = S.area.geojson;
       this.drawParcels(); App.update(true);
-    });
-    return true;
+      try { if (typeof Tabs !== 'undefined' && Tabs.survey) Tabs.survey.autoImport(); } catch (e) { /* 무시 */ }
+    })();
+    return false;
+  },
+
+  // 구역계를 닫은 뒤(그리기·추정·파일·필지 맞추기 등으로 구역이 정해진 뒤) 대표 지번이 구역 안에 없으면 묻기(2026-12-10 사용자 결정)
+  //  같은 구역·같은 대표 지번이면 한 번만(S.area.repAskKey). 다른 물음(새 사업?·조서 다시 불러오기)이 떠 있거나 꼭짓점 고치는 중이면 기다림
+  scheduleRepCheck() { clearTimeout(this._repT); this._repT = setTimeout(() => this.repCheck(), 900); },
+  async repCheck() {
+    if (this._placeAsking || this._editing || document.getElementById('jbsAsk')) { this.scheduleRepCheck(); return; }
+    const g = S.area.geojson, pt = S.meta.addrPt, rp = S.meta.parcel;
+    if (!g || !pt || !rp || !window.turf) return;
+    let inside = true;
+    try { inside = turf.booleanPointInPolygon(turf.point(pt), g.type === 'Feature' ? g : { type: 'Feature', properties: {}, geometry: g }); } catch (e) { return; }
+    if (inside) return;
+    const key = zoneKey(g) + '|' + rp;
+    if (S.area.repAskKey === key) return;
+    const yes = await askYes(`대표 지번이 구역 밖에 있습니다\n대표 지번(${esc(rp)})이 지금 구역계 안에 없습니다. 대표 지번은 구역 안 필지로 정합니다(조서·서류의 '대표 지번'·위치에 들어감).<br><b>대표 지번 다시 정하기</b> — 1단계 주소 검색으로 갑니다. <b>그대로 두기</b> — 이 구역에서는 다시 묻지 않습니다.`, '대표 지번 다시 정하기', '그대로 두기');
+    S.area.repAskKey = key; App.persist();
+    if (yes) { App.go('overview'); setTimeout(() => { const i = $('#ovSearchInput'); if (i) { i.focus(); i.select(); } }, 300); }
   },
 
   save() {
@@ -387,6 +420,7 @@ const MapView = {
       const gj = layers[0].toGeoJSON(false);
       this.checkPlace(gj);
       S.area.geojson = gj; S.area.siteGeo = gj;
+      this.scheduleRepCheck();
       S.area.drawnArea = window.turf ? turf.area(gj) : 0;
       // 구역이 정해지면 그 안의 용도지역을 자동으로 채움
       if (VWorld.enabled && window.turf) {
