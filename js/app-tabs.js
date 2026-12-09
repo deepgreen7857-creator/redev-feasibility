@@ -41,6 +41,16 @@ const Auto = {
       const list = bbox ? await VWorld.zoningsInBox(bbox) : (z ? [z] : []);
       if (z) S.meta.zoning = z;
       S.meta.zoningList = list;
+      // 구역 안 용도지역별 면적 — 가장 넓은 것을 현황 용도지역으로, 필지 용도지역이 비면 채움(2026-12-09)
+      const zone = S.area.geojson;
+      if (bbox && zone && VWorld.zoningShares) {
+        try {
+          const r = await VWorld.zoningShares(zone);
+          S.meta.zoningShares = r.shares;
+          if (r.shares.length) S.meta.zoning = r.shares[0].z;
+          S.lands.forEach(l => { if (!l.zoning && l.geom) { const u = r.at(l.geom); if (u) { l.zoning = u; l.zoningSrc = '용도지역도'; } } });
+        } catch (e) { console.warn('용도지역 면적 계산 실패', e); }
+      }
       App.update();
     } catch (e) { console.warn('용도지역 조회 실패', e); }
   },
@@ -111,7 +121,7 @@ const Tabs = {
       // 2026-11-08: 대표 지번·구역 없이 '자동'으로 남은 위치·용도지역은 예전 값이라 비움(직접 쓴 값은 둠)
       if (!S.meta.parcel && !S.area.geojson) {
         if (S.meta.location && !S.meta.locationManual) S.meta.location = '';
-        if (S.meta.zoning && !S.meta.zoningManual) { S.meta.zoning = ''; S.meta.zoningList = []; }
+        if (S.meta.zoning && !S.meta.zoningManual) { S.meta.zoning = ''; S.meta.zoningList = []; S.meta.zoningShares = []; }
       }
       this.repInfo();
       // 용도지역 목록에 없는 값(자동으로 받은 세부 용도지역 등)도 고를 수 있게
@@ -126,7 +136,8 @@ const Tabs = {
       $('#zoningBadge').hidden = !S.meta.zoning || S.meta.zoningManual;
       $('#locBadge').hidden = !S.meta.location || S.meta.locationManual;
       const others = (S.meta.zoningList || []).filter(z => z !== S.meta.zoning);
-      $('#zoningListNote').textContent = others.length ? `구역에 ${others.join(', ')}도 걸쳐 있습니다.` : '';
+      const sh = (S.meta.zoningShares || []).filter(x => x.a >= 50), st = sh.reduce((t, x) => t + x.a, 0);
+      $('#zoningListNote').textContent = sh.length > 1 ? `구역 안 용도지역: ${sh.map(x => `${x.z} ${Math.round(x.a / st * 100)}%`).join(' · ')}` : others.length ? `구역에 ${others.join(', ')}도 걸쳐 있습니다.` : '';
       const fz = FAR_BY_ZONING[S.meta.zoning];
       // 계획 용적률 자동: 직접 고치지 않았으면 용도지역의 허용 용적률(인천 2030 기본계획, 그 밖은 서울시 조례 참고값)
       const sugg = (() => {

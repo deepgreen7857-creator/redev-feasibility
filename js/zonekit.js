@@ -97,6 +97,17 @@ const VWorld = {
     return f ? f.properties.uname : '';
   },
 
+  // 구역(면) 안 용도지역별 면적 [{ z, a }] 큰 것부터 + 필지 → 용도지역 찾기 함수
+  //  2026-12-09: 서해구 등 새 PNU 필지는 토지특성에 용도지역이 비어 있어(필지별 zoning '') 구역 대표점 하나(제1종)로만 판단하던 문제 → 용도지역 도형과 겹쳐 셈
+  async zoningShares(zone) {
+    const fs = (await this.dataPage('LT_C_UQ111', `BOX(${turf.bbox(zone).join(',')})`, 1, 200)).features.filter(f => f.properties && f.properties.uname && f.geometry);
+    const m = {};
+    fs.forEach(f => { try { const x = turf.intersect(zone, f); if (x) m[f.properties.uname] = (m[f.properties.uname] || 0) + turf.area(x); } catch (e) { /* 넘김 */ } });
+    const shares = Object.entries(m).map(([z, a]) => ({ z, a: Math.round(a) })).filter(x => x.a >= 1).sort((a, b) => b.a - a.a);
+    const at = g => { try { const p = turf.pointOnFeature(g); const f = fs.find(f => turf.booleanPointInPolygon(p, f)); return f ? f.properties.uname : ''; } catch (e) { return ''; } };
+    return { shares, at };
+  },
+
   // 범위(bbox) 안에 걸친 용도지역 이름 목록
   async zoningsInBox(b) {
     const fs = (await this.dataPage('LT_C_UQ111', `BOX(${b.join(',')})`, 1, 100, false)).features;
