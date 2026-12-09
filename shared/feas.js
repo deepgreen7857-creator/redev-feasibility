@@ -49,15 +49,46 @@
       if (!v.rentFix && +v.rentRatio === 15) { delete v.rentRatio; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, v, { rentFix: 1 }))); } catch (e) { /* 무시 */ } }
       Object.keys(DEF).forEach(k => { if (v[k] !== undefined && v[k] !== '' && isFinite(+v[k])) out[k] = +v[k]; });
       out.rentPrice = Math.round(out.buildCost * PY * out.rentBuildPct / 100);   // 임대 건축물 인수가는 항상 기본형건축비에서 계산
+      // 일반분양가: 직접 고치기 전(gpUser 없음)에는 구역 위치(시군구)의 지역 기본값 — shared/criteria/price.json(2026-12-09 고시 대조)
+      const rp = this.regionPrice();
+      out.gpUser = !!v.gpUser; out.gpSrc = v.gpUser ? '직접 입력' : rp ? rp.이름 + ' 기준' : '전국 기본값';
+      if (!v.gpUser && rp) out.generalPrice = rp.가격;
+      out.cpUser = !!v.cpUser; if (!v.cpUser && rp && rp.공사비) out.conPrice = rp.공사비;   // 공사비도 지역 값이 적힌 단계(서울)만
       return out;
     },
     set(patch) {
-      const cur = this.get(); Object.assign(cur, patch);
+      const cur = this.get();
+      // 일반분양가를 지금 값과 다르게 고치면 '직접 입력' — 그 뒤로는 지역이 바뀌어도 그대로
+      if (patch.generalPrice !== undefined && Math.round(num(patch.generalPrice)) !== Math.round(cur.generalPrice)) cur.gpUser = 1;
+      else if (!cur.gpUser) delete cur.gpUser;
+      if (patch.conPrice !== undefined && Math.round(num(patch.conPrice)) !== Math.round(cur.conPrice)) cur.cpUser = 1;
+      else if (!cur.cpUser) delete cur.cpUser;
+      delete cur.gpSrc; Object.assign(cur, patch);
       // 59㎡형 비율만 바꾸면 84㎡형이 나머지를 채움(다른 평형은 그대로)
       if (patch.mix59 !== undefined && patch.mix84 === undefined) cur.mix84 = Math.max(0, 100 - Object.keys(cur).filter(k => /^mix\d+$/.test(k) && k !== 'mix84').reduce((s, k) => s + num(cur[k]), 0));
       try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) { /* 저장 못 해도 계산은 됨 */ }
       return cur;
     },
+    // ── 지역별 일반분양가(2026-12-09 사용자 결정 '분양가 기준을 지역별로 차등') ──
+    //  기준표 shared/criteria/price.json — 브라우저는 한 번 받아 'jbs-price-cache'(작업 파일에 안 들어감)에 두고 씀
+    //  지금 구역의 시군구 코드(PNU 앞 5자리)는 'jbs-feas-region'에 둠(구역을 불러오는 화면이 setRegion)
+    PRICES: null,
+    prices() {
+      if (this.PRICES) return this.PRICES;
+      try { const c = JSON.parse(localStorage.getItem('jbs-price-cache') || 'null'); if (c && c.단계) return (this.PRICES = c); } catch (e) { /* 없음 */ }
+      return null;
+    },
+    setRegion(code) {
+      const sig = String(code || '').replace(/\D/g, '').slice(0, 5); if (sig.length < 2) return;
+      try { if (localStorage.getItem('jbs-feas-region') !== sig) localStorage.setItem('jbs-feas-region', sig); } catch (e) { /* 무시 */ }
+    },
+    region() { try { return localStorage.getItem('jbs-feas-region') || ''; } catch (e) { return ''; } },
+    regionPrice(code) {
+      const P = this.prices(), sig = String(code || this.region() || ''); if (!P || !sig) return null;
+      const L = P.단계, has = (x, v) => [].concat(x || []).includes(v);
+      return L.find(t => has(t.시군구, sig)) || L.find(t => !t.시군구 && has(t.시도, sig.slice(0, 2))) || L.find(t => !t.시군구 && !t.시도) || null;
+    },
+    useRegionPrice() { let v = {}; try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { v = {}; } delete v.gpUser; delete v.cpUser; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* 무시 */ } return this.get(); },
     reset() { try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ } return this.get(); },
     supply(t) { return SUPPLY[t] || num(t) * 1.33; },
     // 분양 평형 비율 {전용㎡: %} — A의 mixNN 키 전부(0인 평형은 units()에서 빠짐)
@@ -144,5 +175,15 @@
   JbsFeas.ETC_SPLIT = { src: '검증사례 A구역(인천 재건축) 구성비, 1건', items: [['토지비', 4.92], ['세금과공과', 4.08], ['금융비용(이자)', 3.01], ['설계·감리', 2.78], ['외주용역', 2.59], ['예비비', 1.90], ['기타 경비', 1.32], ['분양 경비', 0.43]] };
   JbsFeas.etcSplit = function (amount) { const it = JbsFeas.ETC_SPLIT.items, t = it.reduce((a, x) => a + x[1], 0); return it.map(([n, v]) => [n, amount * v / t]); };
   g.JbsFeas = JbsFeas;
-  if (typeof module !== 'undefined' && module.exports) module.exports = JbsFeas;
+  if (typeof module !== 'undefined' && module.exports) {
+    try { JbsFeas.PRICES = require('./criteria/price.json'); } catch (e) { /* 기준표 없음 */ }
+    module.exports = JbsFeas;
+  } else if (typeof fetch === 'function' && typeof location !== 'undefined') {
+    fetch('/shared/criteria/price.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.단계) return;
+      const had = !!JbsFeas.prices(); JbsFeas.PRICES = j;
+      try { localStorage.setItem('jbs-price-cache', JSON.stringify(j)); } catch (e) { /* 무시 */ }
+      if (!had) g.dispatchEvent && g.dispatchEvent(new Event('jbs-price-ready'));
+    }).catch(() => {});
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

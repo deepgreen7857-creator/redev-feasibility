@@ -264,6 +264,7 @@ function planCore(a, infraPct, farCalc) {
   const gfa = site * farUse / 100;
   // 세대수는 공통 계산(shared/feas.js) — 사업성 검토 첫 화면과 같은 식·같은 평형 비율·같은 임대 비율(임대 49㎡형)
   //  평형은 전용㎡ 키 {39, 49, 59, 74, 84, 101, 114 …} — 비율이 0이거나 빈 평형은 빠짐
+  syncFeasRegion();
   const FA = JbsFeas.get(), U = JbsFeas.units(gfa, FA), mix = JbsFeas.mixOf(FA);
   const mixSum = Object.values(mix).reduce((s, v) => s + num(v), 0) || 1;
   const avgEx = Object.keys(mix).reduce((s, t) => s + num(t) * num(mix[t]), 0) / mixSum;
@@ -285,8 +286,11 @@ function planCore(a, infraPct, farCalc) {
     n59: U.sale[59] || 0, n84: U.sale[84] || 0, n114: U.sale[114] || 0, U, byType,   // n59 등·U.sale은 분양 세대(임대 제외), byType은 임대 포함
   };
 }
+// 지역별 일반분양가: 불러온 필지 PNU 앞 5자리(시군구)를 공통 가정값에 알림(shared/feas.js setRegion)
+function syncFeasRegion() { const pk = Object.keys(CACHE.parcels || {}).find(k => /^\d{19}$/.test(k)); if (pk) JbsFeas.setRegion(pk); }
 // 개략 사업성 — 첫 화면 ★빠른 사업성과 같은 가정값·같은 계산(shared/feas.js JbsFeas). 금액은 원 단위로 돌려줌(won 표시용)
 function biz(a, pl) {
+  syncFeasRegion();
   const A = JbsFeas.get();
   const useJiga = D.real && a.priorLand > 0;
   const landUnit = A.avgLand || P.landPrice;   // 만원/㎡ — 공시지가가 없을 때

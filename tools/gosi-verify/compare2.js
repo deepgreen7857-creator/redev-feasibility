@@ -1,11 +1,18 @@
 // 자료 완비 구역 — 고시값(면적·기반시설·용적률·종전자산)을 홈페이지 계산식에 넣어 세대수·수입·사업비·비례율을 고시와 대조
 global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }; global.window = global;
 const fs = require('fs'); eval(fs.readFileSync('/home/claude/redev-feasibility/shared/feas.js', 'utf8'));
-const F = global.JbsFeas, A = F.get(), PY = F.PY;
+global.JbsFeas.PRICES = JSON.parse(fs.readFileSync('/home/claude/redev-feasibility/shared/criteria/price.json', 'utf8'));
+const F = global.JbsFeas, A0 = F.get(), PY = F.PY;
 const RU = JSON.parse(fs.readFileSync('/home/claude/redev-feasibility/urban/rules/incheon.json', 'utf8')).far.by_zone;
+// 지역 코드: 서울·경기 단계 구분에 쓰는 구·시 이름 → 시군구 코드, 나머지는 시도 코드
+const GU = { 강남구: '11680', 서초구: '11650', 송파구: '11710', 용산구: '11170', 마포구: '11440', 성동구: '11200', 광진구: '11215', 동작구: '11590', 영등포구: '11560', 강동구: '11740', 양천구: '11470', 수정구: '41131', 중원구: '41133', 분당구: '41135', 군포시: '41410', 수성구: '27260' };
+const SIDO = { 서울: '11', 경기: '41', 인천: '28', 부산: '26', 대구: '27', 대전: '30', 울산: '31', 광주: '29', 기타: '47' };
+const REG = process.env.REGION !== '0';
 const Z = JSON.parse(fs.readFileSync('/home/claude/verify/zones.json', 'utf8')).filter(z => z.complete);
 const pct = (a, b) => (a && b ? +((a / b - 1) * 100).toFixed(1) : null);
 const out = Z.map(z => {
+  const rp = REG ? F.regionPrice(GU[z.gu] || SIDO[z.region] || '47') : null;
+  const A = rp ? Object.assign({}, A0, { generalPrice: rp.가격 }, rp.공사비 ? { conPrice: rp.공사비 } : {}) : A0;
   const lot = z.area - z.infra;
   const far = z.far_max && z.far_max > z.far_plan && z.far_max <= 500 ? z.far_max : z.far_plan;
   const farArea = lot * far / 100;

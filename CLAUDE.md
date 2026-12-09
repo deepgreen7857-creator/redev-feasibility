@@ -138,6 +138,7 @@
   - 시험 `node tools/ui-test/site-reset-ui.js`(33항목) — 구역·설정 연결을 건드렸으면 push 전에 통과
 - 면적은 EPSG:5186 평면 면적(2026-11-13, 오류기록 6번): `shared/area5186.js`를 turf 바로 다음에 불러 turf.area를 바꿈(JbsArea.m2·tm, 한국 밖 좌표면 예전 구면 계산). 새 페이지에 turf를 넣으면 이 파일도 넣을 것. Leaflet toGeoJSON은 좌표를 6자리로 잘라 면적이 틀리므로 toGeoJSON(false). 경위도 → m 어림(kx·ky)은 위도별 GRS80 식(111132.92 − 559.82cos2φ …), 110,540 상수 쓰지 말 것. A구역 구역 면적 40,448.41㎡ = 고시 CAD
 - 사업비(오류기록 7번): 공사비 대비 % 항목(기타 사업비)은 '기준' 공사비로 셈 — 민감도·공사비 단계에서 공사비만 움직임(Calc.costs conBase, JbsFeas.money A.etcConPrice, Quick conMul). Calc.result m.member = 조합원분양가 배율. 검토자용 검토서에 기타 사업비 나눠 보기(JbsFeas.ETC_SPLIT — A구역 구성비)와 ±5% 민감도 줄
+- 지역별 일반분양가·공사비(2026-12-09, 사용자 결정 '분양가 기준을 지역별로 차등'): `shared/criteria/price.json` 단계(서울 강남권 5,200·한강변 4,000·그 밖 3,000 / 경기 핵심 3,100·그 밖 2,500 / 인천 2,050 / 부산 2,350 / 대구 수성 2,900 / 광역시 1,950 / 그 밖 1,350만원/평, 서울은 공사비 940) — 2026 신규 지정 고시 69구역 총수입·총사업비 대조값(지방은 HUG × 0.9 가정). JbsFeas.get()이 'jbs-feas-region'(시군구 5자리 — 빠른 사업성 ensure·/urban syncFeasRegion이 조서 첫 PNU로 setRegion)으로 단계를 골라 generalPrice·conPrice를 채움. 사용자가 값을 바꾸면 gpUser·cpUser로 그 값을 유지, JbsFeas.useRegionPrice()로 되돌림. 기준표는 브라우저가 받아 'jbs-price-cache'에 둠. 다시 대조: `REGION=1 node tools/gosi-verify/compare2.js`
 - 공원(의무 아님, 오류기록 4번): 5만㎡ 미만 구역도 '의무 없어도 공원 넣기 __%'(기본 5%) — 빠른 사업성 S.quick.park 'add'·parkPct('최소' 단계에 더함, 평균·보수적은 공원 포함 경험치라 그대로), /urban P.parkMode 'always'·P.parkPct(parkPctOf). 사업성 → /urban 가져올 때 이어받음. 기본값은 법정 의무만(0㎡)
 
 ## 주의

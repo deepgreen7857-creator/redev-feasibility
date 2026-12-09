@@ -58,6 +58,8 @@ const Quick = {
   // 처음 열 때 기본값 채우기(사업성 가정값 창의 기본값과 같은 근거)
   ensure() {
     const q = S.quick || (S.quick = {});
+    // 지역별 일반분양가: 조서 첫 필지 PNU 앞 5자리(시군구)로 지역 기본값을 고름(2026-12-09)
+    const pk = (S.lands || []).map(l => String(l.pnu || '')).find(k => /^\d{19}$/.test(k)); if (pk) JbsFeas.setRegion(pk);
     const A = JbsFeas.get();
     // 용도지역은 개요(주소 검색·구역계로 자동 판정)를 따라감. 이 화면에서 직접 고른 뒤에는 그대로 둠(zoneManual)
     const syncZone = () => { if (!q.zoneManual && S.meta.zoning && q.zoneSrc !== S.meta.zoning) { q.zone = this.zoneKey(S.meta.zoning); q.zoneSrc = S.meta.zoning; } };
@@ -587,7 +589,7 @@ ${[['59', p.u59], ['84', p.u84], ['114', p.u114]].filter(([, n]) => n > 0).map((
 <tr><th class="k">총사업비</th><td class="n">${eok(r.cost.total)}</td></tr>
 <tr><th class="k">종전자산</th><td class="n">${eok(r.prior)}</td></tr>
 <tr class="sum"><th>추정 비례율</th><td class="n">${pct(r.ratio)}</td></tr>
-<tr><th class="k">적용 단가</th><td class="n">일반분양가 ${fmt(A.generalPrice)} · 조합원분양가 ${fmt(p.memberPrice)} · 공사비 ${fmt(e.v.conPrice)} (만원/평)</td></tr></table>
+<tr><th class="k">적용 단가</th><td class="n">일반분양가 ${fmt(A.generalPrice)}(${A.gpSrc || ''}) · 조합원분양가 ${fmt(p.memberPrice)} · 공사비 ${fmt(e.v.conPrice)} (만원/평)</td></tr></table>
 <table><tr class="h"><th>분양가·공사비 변동 시 비례율</th>${sc.map(o => `<th class="n">${scName[o.x.key] || o.x.key}</th>`).join('')}</tr><tr><td>추정 비례율</td>${sc.map(o => `<td class="n">${pct(o.v)}</td>`).join('')}</tr></table>
 
 <p class="note" style="margin-top:10px">※ 본 자료는 개략 검토 결과로, 인허가 및 심의 과정에서 변동될 수 있습니다.</p>
