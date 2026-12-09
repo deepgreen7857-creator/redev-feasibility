@@ -1,0 +1,48 @@
+{
+ "mng": "2026-1000-058451",
+ "name": "경상남도 양산시 중부동 54-1 전",
+ "title": "경상남도 양산시 중부동 54-1 전",
+ "at": "2026-12-09T01:16:46.642Z",
+ "files": [
+  {
+   "label": "감정평가서",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17117272&atchSn=8&hashCrpsNo=GHCGLBJDOGCFLDBGBIJJABBLLOEKGKEDEJGNJKJCEDKIIFGPLMGIEOPAGJKJMMNA",
+   "error": "200 283648바이트"
+  },
+  {
+   "label": "사진",
+   "name": "사진-02.png",
+   "size": 486940
+  },
+  {
+   "label": "사진",
+   "name": "사진-03.png",
+   "size": 454348
+  },
+  {
+   "label": "사진",
+   "name": "사진-04.png",
+   "size": 486940
+  },
+  {
+   "label": "사진",
+   "name": "사진-05.png",
+   "size": 454348
+  },
+  {
+   "label": "사진",
+   "name": "사진-06.png",
+   "size": 21408
+  },
+  {
+   "label": "사진",
+   "name": "사진-07.jpg",
+   "size": 191649
+  },
+  {
+   "label": "사진",
+   "name": "사진-08.jpg",
+   "size": 85064
+  }
+ ]
+}

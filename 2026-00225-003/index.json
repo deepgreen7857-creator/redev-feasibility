@@ -1,0 +1,33 @@
+{
+ "mng": "2026-00225-003",
+ "name": "경기도 여주시 가남읍 신해리 213-10",
+ "title": "경기도 여주시 가남읍 신해리 213-10",
+ "at": "2026-12-09T01:20:21.603Z",
+ "files": [
+  {
+   "label": "감정평가서",
+   "name": "감정평가서-01.pdf",
+   "size": 1755678
+  },
+  {
+   "label": "사진",
+   "name": "사진-02.jpg",
+   "size": 714793
+  },
+  {
+   "label": "사진",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17075305&atchSn=3&hashCrpsNo=APJAONJNCNOIBNOKBHAJOOGOFIBJHGFBLDFCINIKIFNAOCEPJJPBNHFOIINCDDGN",
+   "error": "200 2980854바이트"
+  },
+  {
+   "label": "사진",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17075305&atchSn=4&hashCrpsNo=APJAONJNCNOIBNOKBHAJOOGOFIBJHGFBLDFCINIKIFNAOCEPJJPBNHFOIINCDDGN",
+   "error": "200 2980854바이트"
+  },
+  {
+   "label": "사진",
+   "url": "https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17075305&atchSn=5&hashCrpsNo=APJAONJNCNOIBNOKBHAJOOGOFIBJHGFBLDFCINIKIFNAOCEPJJPBNHFOIINCDDGN",
+   "error": "200 1969826바이트"
+  }
+ ]
+}
