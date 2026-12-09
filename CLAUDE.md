@@ -8,7 +8,7 @@
 
 ## 사이트 구조
 - `index.html` + `css/style.css` + `js/`
-  - `config.js` 인증키(브이월드·공공데이터) · `util.js` · `state.js` · `calc.js` · `map.js` · `ledger.js`(건축물대장) · `pdfsave.js` · `overlay.js` · `export.js` · `roadcut.js` · `assume.js` · `app.js` · `forms.js`(법정서식·사업성 검토표 엑셀) · `review.js`(8 검토 모드)
+  - `config.js` 인증키(브이월드·공공데이터) · `util.js` · `state.js` · `calc.js` · `map.js` · `ledger.js`(건축물대장) · `pdfsave.js` · `overlay.js` · `export.js` · `roadcut.js` · `assume.js` · `app-tabs.js`(도우미·1·4~7탭) · `app-area.js`(2단계 구역계 탭) · `app-survey.js`(3단계 조서 탭) · `app.js`(App·CSV·서류) · `app-boot.js`(시작·구역 맞추기) — 2026-12-09 10만 자 app.js를 나눔, 불러오는 순서 그대로 · `forms.js`(법정서식·사업성 검토표 엑셀) · `review.js`(8 검토 모드)
 - 1~7단계 사업성 탭 + 8 검토 모드
 - 1단계는 계획 조건만. 면적(구역 → 기반시설 공제 → 건축 대지 → 연면적)은 2단계 면적 요약에서 다룸
 - 검토 모드: 명부(별지 제9호) → 공부 조회(브이월드 토지특성·연속지적, 건축물대장) → 명부 ↔ 공부 불일치 판단(기본 공부 우선) → 검토 완료 → 별지 제4호 토지·건축물 조서 엑셀

@@ -989,6 +989,26 @@ const ZoneUI = {
     // current: 지금 상태 스냅숏. 되돌릴 항목 { snap, label }을 돌려줌
     undo(current) { const it = this.undoS.pop(); if (it) this.redoS.push({ snap: current, label: it.label }); return it; }
     redo(current) { const it = this.redoS.pop(); if (it) this.undoS.push({ snap: current, label: it.label }); return it; }
+    // 새로 고쳐도 남게(2026-12-09 사용자 시험 '새로 고치면 취소가 안 됨'): 이력은 IndexedDB 'jbs-undo-cache'(작업 파일·서버에 안 들어감),
+    //  창을 닫을 때 지금 상태 지문을 localStorage에 남겨 두고, 다시 열 때 지금 상태가 그 지문과 같을 때만 이력을 이어 씀(다른 작업을 불러왔으면 버림)
+    //  name: 화면 이름, cur(): 지금 상태 스냅숏. 이력이 바뀌면 1.5초 뒤 저장
+    keep(name, cur) {
+      if (this._keep || typeof indexedDB === 'undefined') return Promise.resolve(false);
+      this._keep = { name, cur }; const hk = 'jbs-undo-cache-' + name;
+      const fp = t => { let h = 5381; for (let i = 0; i < t.length; i += 7) h = (h * 33 + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
+      const db = () => new Promise((res, rej) => { const r = indexedDB.open('jbs-undo-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      this._save = () => { clearTimeout(this._t); this._t = setTimeout(() => db().then(d => { d.transaction('h', 'readwrite').objectStore('h').put({ u: this.undoS, r: this.redoS }, name); }).catch(() => {}), 1500); };
+      const mark = () => { try { localStorage.setItem(hk, fp(cur())); } catch (e) {} };
+      addEventListener('pagehide', mark); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mark(); });
+      for (const k of ['push', 'undo', 'redo']) { const f = this[k].bind(this); this[k] = (...a) => { const v = f(...a); this._save(); return v; }; }
+      let was = null; try { was = localStorage.getItem(hk); } catch (e) {}
+      if (!was || was !== fp(cur())) return Promise.resolve(false);
+      return db().then(d => new Promise(res => { const q = d.transaction('h').objectStore('h').get(name); q.onsuccess = () => res(q.result); q.onerror = () => res(null); })).then(o => {
+        if (!o || !Array.isArray(o.u)) return false;
+        this.undoS = o.u.concat(this.undoS).slice(-this.max); if (!this.redoS.length) this.redoS = o.r || [];
+        return true;
+      }).catch(() => false);
+    }
   },
   // 폐합 검토 문제 위치를 지도에 표시하는 층
   closureLayer(map, r) {

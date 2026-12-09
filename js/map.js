@@ -128,6 +128,7 @@ const MapView = {
     if (force || !this.map.getBounds().contains(b)) this.map.fitBounds(b, { padding: [30, 30], maxZoom: 19 });
   },
   init() {
+    this.hist.keep('main', () => this.snapshot()).then(ok => { if (ok) this.syncUndo(); });
     if (this.map) { setTimeout(() => { this.map.invalidateSize(); this.fitZone(); }, 60); return; }
     if (!window.L || !L.Control.Draw) {
       $('#map').innerHTML = '<p class="map-error">지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>';
