@@ -57,7 +57,7 @@ const ZONE = JSON.parse(fs.readFileSync(path.join(ROOT, '검증사례/A구역_�
   const v1 = await val(); out.add5 = v1;
   near('공원 = 구역 × 5%', Math.round(v1.park), Math.round(out.area.site * 0.05), 2);
   check('공원을 넣으면 \'최소\' 단계로', v1.lv, 'min');
-  near('최소 비율 = 15%(조서 없음 가정) + 5%', v1.min, 20, 0.01);
+  near('최소 비율 = 재건축 5%(조서 없음 가정, 2026-12-09 고시 대조로 15 → 5) + 5%', v1.min, 10, 0.01);
   check('공원 넣으면 획지가 줄어듦', v1.lot < v0.lot, true);
   check('공원 넣으면 세대수가 줄어듦(사업성 반영)', v1.units < v0.units, true);
   check('공원 넣으면 총수입이 바뀜(사업성 반영)', v1.revTot !== v0.revTot, true);

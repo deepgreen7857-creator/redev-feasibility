@@ -19,7 +19,8 @@ const out = Z.map(z => {
   const u = F.units(farArea, A);
   // 홈페이지 '선만 그었을 때' 값: 기반시설 평균 25%, 인천 용적률 규칙(계획 용적률 260% 이하면 2종, 넘으면 3종으로 봄), 같은 세대 식
   const zr = RU[far > 260 ? '제3종일반주거지역' : '제2종일반주거지역'];
-  const aLot = z.area * (1 - A.infraAvg / 100), aFar = Math.min(zr.max, zr.allowed + 1.5 * (z.area * A.infraAvg / 100 - (z.old_facility || 0)) / aLot * zr.base);
+  const IA = (process.env.OLDINFRA === '1' ? 25 : F.infraOf(A, /재건축/.test(z.kind) ? 'reconstruction' : '').avg);
+  const aLot = z.area * (1 - IA / 100), aFar = Math.min(zr.max, zr.allowed + 1.5 * (z.area * IA / 100 - (z.old_facility || 0)) / aLot * zr.base);
   const aU = F.units(aLot * aFar / 100, A).total;
   const mixed = far > 450;
   const r = { 구역: z.zone.slice(0, 14), 유형: z.kind.slice(0, 3), 지역: z.region, 혼합: mixed || undefined, 면적: Math.round(z.area), 기반: z.infra_pct, 용적: far,

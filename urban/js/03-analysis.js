@@ -108,7 +108,7 @@ function judge(a, type) {
 
 /* ===== 계획 가정 ===== */
 const P = {
-  type: 'redev', infraRatio: 25, zone: '제3종일반주거지역', farMode: 'max', farCustom: 265,
+  type: 'redev', infraRatio: 23, zone: '제3종일반주거지역', farMode: 'max', farCustom: 265,
   bcr: 18, mix59: 40, mix84: 50, mix114: 10, supplyFactor: 1.33, rentalRatio: 15, coreUnits: 4,
   landPrice: 300, bldValue: 60, memberPrice: 1800, salePrice: 2300, rentalPrice: 18000,
   constCost: 700, basementRatio: 55, etcRatio: 20, priorMode: 'jiga', priorMult: 1.4, ghostIn: false,

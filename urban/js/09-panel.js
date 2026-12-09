@@ -156,7 +156,7 @@ function renderReq(a) {
   <div class="tscroll"><table><thead><tr><th>안</th><th class="r">면적㎡</th><th class="r">노후(동)</th><th class="r">노후(연면적)</th><th class="r">과소필지</th><th class="r">접도율</th><th class="r">호수밀도</th><th>판정</th></tr></thead><tbody>${cmp}</tbody></table></div>
   <p class="note">정비구역 지정은 조례 요건 외에 2030 정비기본계획(구역 경계설정 기준 등)도 따릅니다(제5조④). 기본계획 변경 고시문 대조 전입니다.</p>
   ${evalSection(a)}`;
-  const sel = document.getElementById('ptype'); sel.value = P.type; sel.onchange = () => { P.type = sel.value; saveP(); render(); };
+  const sel = document.getElementById('ptype'); sel.value = P.type; sel.onchange = () => { const was = JbsFeas.infraOf(null, P.type).avg; P.type = sel.value; if (num(P.infraRatio) === was || num(P.infraRatio) === 25) P.infraRatio = JbsFeas.infraOf(null, P.type).avg; saveP(); render(); };   // 기반시설 비율을 손대지 않았으면 유형별 고시 평균으로(2026-12-09)
 }
 // 공통 가정값(shared/feas.js) 입력칸 — 사업성 검토 첫 화면과 같은 값
 const feasField = (k, unit, attrs = 'step="any"') => `<div class="field"><label for="feas_${k}">${JbsFeas.LABEL[k] || k}</label><input id="feas_${k}" data-feas="${k}" type="number" value="${JbsFeas.get()[k] ?? ''}" ${attrs}><span class="u">${unit}</span></div>`;

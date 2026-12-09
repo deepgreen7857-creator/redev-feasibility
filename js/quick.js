@@ -19,7 +19,7 @@ const Quick = {
     max_incentive_formula: { public_facility_build: 1.5 },
   },
   // 정비기반시설 비율 3단계 — 평균·보수는 실무 경험치(가정값, 인천 고시 사례로 보정 전). 최소는 구역마다 자동 계산
-  get INFRA() { const A = JbsFeas.get(); return { avg: A.infraAvg, cons: A.infraCons, minFallback: A.infraMinFallback, parkPerUnit: A.parkPerUnit }; },
+  get INFRA() { const A = JbsFeas.get(), f = JbsFeas.infraOf(A, (typeof S !== 'undefined' && S.meta) ? S.meta.type : ''); return { avg: f.avg, cons: f.cons, minFallback: f.minFallback, parkPerUnit: A.parkPerUnit, recon: f.recon }; },
   // 시장 값은 공통 가정값(shared/feas.js)에서 읽음 — /urban 사업성 탭과 같은 값
   FEAS_KEYS: ['mix59', 'mix114', 'generalPrice', 'memberRatio', 'conPrice', 'etcPct', 'priorMul', 'houseMul', 'avgLand', 'rentRatio', 'gfaFactor', 'resRatio', 'rentPrice', 'shopPrice'],
   // 공사비 단계(기준 공사비 대비) — 구역마다 고름(S.quick.conLevel)
@@ -88,7 +88,7 @@ const Quick = {
     const site = Calc.siteArea(S); if (!(site > 0)) return { v: this.INFRA.minFallback, basis: '구역 면적 없음' };
     const old = this.existingInfra(S), pk = this.parkAdd(q, site);
     const pkTxt = pk.on ? ` + 공원 ${fmt(pk.pct, 1)}%(${fmt(pk.area)}㎡, 법정 의무 없으나 넣기로 함)` : '';
-    if (!S.lands.length) return { v: Math.ceil((this.INFRA.minFallback + pk.pct) * 2) / 2, park: pk, basis: '토지조서가 없어 15%로 둠(가정) — 토지조서를 채우면 구역에 맞게 다시 계산' + pkTxt };
+    if (!S.lands.length) return { v: Math.ceil((this.INFRA.minFallback + pk.pct) * 2) / 2, park: pk, basis: `토지조서가 없어 ${this.INFRA.minFallback}%로 둠(가정) — 토지조서를 채우면 구역에 맞게 다시 계산` + pkTxt };
     if (pk.on) { const v = Math.ceil((old / site * 100 + pk.pct) * 2) / 2; return { v, park: pk, basis: `기존 국공유 도로 등 ${fmt(old)}㎡(${fmt(old / site * 100, 1)}%)${pkTxt}. 진입도로 확폭은 /urban 정비기반시설에서 더함` }; }
     // 법정 공원은 정비계획 5만㎡ 이상일 때만(도시공원법 시행규칙 별표 2) — 그 미만이면 기존 국공유 시설 면적만(2026-11-07 학익장미 39,217㎡: 공원 1,766㎡를 넣어 최소가 과다했음)
     const parkOn = site >= 50000;
@@ -396,7 +396,7 @@ const Quick = {
     const eok = v => isFinite(v) ? fmt(v / 10000, 1) + '억원' : '–';
     const pct = v => isFinite(v) ? fmt(v, 1) + '%' : '–';
     const lvName = { min: '최소', avg: '평균', cons: '보수적', custom: '직접 입력' };
-    const levels = [['min', mi.v], ['avg', A.infraAvg], ['cons', A.infraCons]];
+    const levels = [['min', mi.v], ['avg', this.INFRA.avg], ['cons', this.INFRA.cons]];
     const grid = levels.map(([k, v]) => {
       const ee = this.evaluate({ ...q, infraPct: v });
       return { k, v, units: ee.p.total, far: ee.f.v, vals: this.SCEN.map(sc => Calc.result(ee.t, { construction: 1 + sc.con / 100, general: 1 + sc.gen / 100 }).ratio) };
@@ -414,7 +414,7 @@ const Quick = {
     const revRows = Object.entries(r.rev.byCat).filter(([, v]) => v > 0).map(([k, v]) => `<tr><td>${esc(revName[k] || k)}</td><td class="n">${eok(v)}</td></tr>`).join('');
     const grp = [['시장 값', [['generalPrice', '만원/평(공급)'], ['memberRatio', '%'], ['buildCost', '만원/㎡(기본형건축비, 2026.9.15. 고시)'], ['rentBuildPct', '% (임대 건축물 인수 비율, 부속토지는 감정가)'], ['shopPrice', '만원/평'], ['conPrice', '만원/평(계획연면적)'], ['etcPct', '% (공사비 대비)'], ['priorMul', '배 (공시지가 대비)']]],
       ['계획 값', [['gfaFactor', '배 (지하·공용 포함)'], ['resRatio', '%'], ['rentRatio', '% (49㎡형)'], ['mix59', '%'], ['mix84', '%'], ['mix114', '%']]],
-      ['정비기반시설 비율', [['infraAvg', '% (실무 경험치)'], ['infraCons', '% (실무 경험치)']]]];
+      ['정비기반시설 비율', [['infraAvg', '% (재개발, 고시 평균)'], ['infraCons', '% (재개발)'], ['infraAvgRecon', '% (재건축, 고시 평균)'], ['infraConsRecon', '% (재건축)']]]];
     const assume = grp.map(([g, ks]) => `<tr class="h"><th colspan="2">${g}</th></tr>` + ks.map(([k, u]) => `<tr><td>${esc((JbsFeas.LABEL[k] || k).replace(/\(.*\)$/, ''))}</td><td class="n">${fmt(A[k], k === 'gfaFactor' || k === 'priorMul' ? 2 : 0)} ${u}</td></tr>`).join('')).join('');
     // 검토자용 추가 표: 손잡이, 기반시설 비율 훑기, 공사비×분양가 민감도
     const lev = mode === 'staff' ? this.leverRows(q) : [];
@@ -766,7 +766,7 @@ Tabs.quick = {
         <div class="qk-scen">${scen.map(x => `<div class="${ratioClass(x.ratio)}"><span>${x.sc.key}</span><b>${fmtPct(x.ratio)}</b><em>${x.sc.note}</em></div>`).join('')}</div>
       </div>
       ${(() => {
-        const mi = Quick.minInfra(q0), lv = [['min', '최소', mi.v, mi.basis], ['avg', '평균', Quick.INFRA.avg, '실무 경험치(가정값)'], ['cons', '보수적', Quick.INFRA.cons, '도로·공원을 더 내놓는 경우(가정값)']];
+        const mi = Quick.minInfra(q0), lv = [['min', '최소', mi.v, mi.basis], ['avg', '평균', Quick.INFRA.avg, Quick.INFRA.recon ? '2026 신규 지정 고시 재건축 평균(가정값)' : '2026 신규 지정 고시 재개발 평균(가정값)'], ['cons', '보수적', Quick.INFRA.cons, '도로·공원을 더 내놓는 경우(가정값)']];
         const cur = q0.infraLevel || 'avg';
         const big = site >= 50000, pk = Quick.parkAdd(q0, site);
         const parkUi = `<div class="qk-park" style="grid-column:1/-1;font-size:13px;margin:2px 0 4px">공원: ${big ? `구역 ${fmt(site)}㎡ ≥ 5만㎡ — 법정 공원(세대당 2㎡ 또는 부지 5%)을 '최소'에 넣었습니다`

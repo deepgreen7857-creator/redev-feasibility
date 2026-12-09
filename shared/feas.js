@@ -26,14 +26,17 @@
     mix59: 40, mix84: 50, mix114: 10,   // 분양 평형 비율(%) — 평형 키는 전용㎡(shared/criteria/arch.json 평면과 같음)
     mix39: 0, mix49: 0, mix74: 0, mix101: 0,   // 소형·중형 평형(예전 저장값에는 없으므로 0)
     resRatio: 97,         // 용적률 연면적 중 주거 비율(나머지 상가)
-    infraAvg: 25,         // 정비기반시설 비율 '평균'(실무 경험치)
-    infraCons: 30,        // 정비기반시설 비율 '보수적'(실무 경험치)
-    infraMinFallback: 15, // 토지조서가 없을 때 '최소' 대신 쓰는 값
+    infraAvg: 23,         // 재개발 정비기반시설 비율 '평균' — 2026 신규 지정 고시 재개발 48구역 평균 22.7%(2026-12-09, 예전 25)
+    infraCons: 30,        // 재개발 '보수적'(고시 상위 4분의 1 수준 — 부산 등 30% 넘는 구역)
+    infraMinFallback: 15, // 재개발 토지조서가 없을 때 '최소' 대신 쓰는 값
+    infraAvgRecon: 10,    // 재건축 '평균' — 고시 재건축 21구역 평균 9.7%(1.7~24%, 2026-12-09)
+    infraConsRecon: 16,   // 재건축 '보수적'(고시 상위 4분의 1)
+    infraMinFallbackRecon: 5, // 재건축 토지조서가 없을 때 '최소'
     parkPerUnit: 2,       // 법정 공원 세대당 ㎡(도시공원법 시행규칙 별표2 — 정비계획 5만㎡ 이상)
   };
   const LABEL = {
     generalPrice: '일반분양가(만원/평)', memberRatio: '조합원분양가 비율(%)', rentPrice: '임대 건축물 인수가(만원/평)', buildCost: '기본형건축비(만원/㎡, 공급면적)', rentBuildPct: '임대 건축물 인수 비율(%)', rentLand: '임대 부속토지 감정가 포함(1/0)', shopPrice: '상가 분양가(만원/평)',
-    conPrice: '공사비(만원/평, 계획연면적)', gfaFactor: '계획연면적 배율', etcPct: '기타 사업비(공사비 대비 %)', priorMul: '종전자산 보정배율(공시지가 ×)', houseMul: '재건축 종전자산 배율(공동주택가격 ×)',
+    conPrice: '공사비(만원/평, 계획연면적)', infraAvgRecon: '재건축 정비기반시설 평균(%)', infraConsRecon: '재건축 정비기반시설 보수적(%)', infraMinFallbackRecon: '재건축 조서 없을 때 최소(%)', gfaFactor: '계획연면적 배율', etcPct: '기타 사업비(공사비 대비 %)', priorMul: '종전자산 보정배율(공시지가 ×)', houseMul: '재건축 종전자산 배율(공동주택가격 ×)',
     avgLand: '평균 공시지가(만원/㎡)', rentRatio: '임대주택 비율(%)', mix59: '59㎡형 비율(%)', mix84: '84㎡형 비율(%)', mix114: '114㎡형 비율(%)', mix39: '39㎡형 비율(%)', mix49: '49㎡형 비율(%)', mix74: '74㎡형 비율(%)', mix101: '101㎡형 비율(%)', resRatio: '주거 비율(%)', infraAvg: '기반시설 비율 평균(%)', infraCons: '기반시설 비율 보수적(%)',
   };
   // 표준 평면 공급면적(㎡) — shared/criteria/arch.json 평면과 같은 값. 모두 실제 사례 면적표(arch.json 평면 대표사례·면적사례)
@@ -68,6 +71,11 @@
       if (patch.mix59 !== undefined && patch.mix84 === undefined) cur.mix84 = Math.max(0, 100 - Object.keys(cur).filter(k => /^mix\d+$/.test(k) && k !== 'mix84').reduce((s, k) => s + num(cur[k]), 0));
       try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) { /* 저장 못 해도 계산은 됨 */ }
       return cur;
+    },
+    // 정비기반시설 비율 단계(평균·보수적·최소 대체값)는 사업 유형별 — type 'reconstruction'(본 화면)·'recon'(/urban)이면 재건축 값
+    infraOf(A, type) {
+      A = A || this.get(); const r = /^recon/.test(String(type || ''));
+      return r ? { avg: A.infraAvgRecon, cons: A.infraConsRecon, minFallback: A.infraMinFallbackRecon, recon: true } : { avg: A.infraAvg, cons: A.infraCons, minFallback: A.infraMinFallback, recon: false };
     },
     // ── 지역별 일반분양가(2026-12-09 사용자 결정 '분양가 기준을 지역별로 차등') ──
     //  기준표 shared/criteria/price.json — 브라우저는 한 번 받아 'jbs-price-cache'(작업 파일에 안 들어감)에 두고 씀
