@@ -171,10 +171,24 @@ ck_head = ['#', '항목', '상태', '내용'] if n4 else ['묶음', '상태', '�
 ck_rows = [[E(r[0]), E(r[1]), ICON.get(r[2], E(r[2])), E(r[3])] if n4 else [E(r[0]), ICON.get(r[1], E(r[1])), E(r[2])] for r in d['checks']]
 nwait = sum(1 for r in d['checks'] if (r[2] if n4 else r[1]) == 'wait')
 ck_cls = 'checks n4' if n4 else 'checks'
+# 회차 요약(2026-12-10 사용자 '항상 기본이 감정가하고 처음 시작, 어디까지 계획 몇 프로 — 사진 옆 표에'): 전 회차표 위에 감정가·처음 시작·지금·계획 끝
+def rd_summary(rd):
+    if not rd: return ''
+    ap_src = re.search(r'\((.*)\)\s*$', str(c.get('감정가') or ''))
+    cur = next((r for r in rd if entry_round and str(r[0]) == str(entry_round)), None) or next((r for r in rd if re.search(r'미수집|진행|예정', str(r[-1]))), None)
+    def row(r): return f'{r[0]}회차 · {r[1]} · {r[2]} ({r[3]})' if r else '—'
+    gap = []
+    for p_, q_ in zip(rd, rd[1:]):
+        if str(p_[0]).isdigit() and str(q_[0]).isdigit() and int(q_[0]) - int(p_[0]) > 1 and int(q_[0]) > int(p_[0]): gap.append(f'{p_[0]}→{q_[0]}')
+    items = [('감정가', (_ap_t or '—') + (f' · {ap_src.group(1)}' if ap_src else '')), ('처음 시작', row(rd[0])),
+             ('지금', row(cur) + (f' · {cur[-1]}' if cur else '')), ('계획 끝', row(rd[-1]) + f' · 남은 회차 {sum(1 for r in rd if re.search("예정|미수집|진행", str(r[-1])))}개')]
+    if gap: items.append(('빈 회차', ', '.join(gap) + ' 사이 회차 없음(중지·재공고 — 이력 확인)'))
+    return '<table class="rdsum"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(v)}</td></tr>' for k, v in items) + '</tbody></table>'
+
 p2 = (f'<section>{header(2)}'
       # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다')
       + '<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>'
-      + '<div class="p2rd">' + sec('', '전 회차표')
+      + '<div class="p2rd">' + sec('', '전 회차표') + rd_summary(d.get('rounds') or [])
       + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '</div></div>'
       + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
       + table(ck_head, ck_rows, ck_cls + ' ckA')
@@ -323,6 +337,7 @@ ol.nblist span{color:var(--sub);font-size:.9em}
 .grid.ph{flex:1;min-height:105mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
 table.rd2 td,table.rd2 th{padding:.2em .35em;line-height:1.3;font-size:.86em}
 table.rd2 td:nth-child(4){white-space:nowrap}
+table.rdsum{width:100%;margin:0 0 1.5mm;font-size:.86em;border-top:1.2px solid #1f4e79}table.rdsum th{width:4.2em;text-align:left;color:#1f4e79;font-weight:700;padding:.15em .3em;white-space:nowrap}table.rdsum td{padding:.15em .3em;line-height:1.3}
 .warn{color:#b3261e;font-weight:700;margin:.2em 0}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
