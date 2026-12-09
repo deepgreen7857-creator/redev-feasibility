@@ -144,7 +144,12 @@ m_ = re.search(r'(\d{3})', v); entry_round = d.get('entry_round') or (m_.group(1
 sp = d.get('summary_profit') or {'head': [], 'rows': []}
 mid = sp['rows'][len(sp['rows']) // 2] if sp.get('rows') else None
 short = lambda x: re.split(r'\s*\(', str(x))[0] if x else x
-tiles = [('판정', v.split(' — ')[0]), ('회차 · 마감', e.get('회차·마감')), ('입찰가', short(e.get('입찰가'))), ('필요 현금', short(e.get('필요 현금')))]
+def _exact(n):  # 최초 감정가를 반올림 없이(2026-12-10 사용자 '최초 감정가가 표시 안 돼')
+    n = int(n); eok, man_ = divmod(n, 100000000)
+    return (f'{eok}억' if eok else '') + (f'{man_ / 1e4:,.1f}만'.replace('.0만', '만') if man_ else '') or '0'
+_ap = (d.get('_meta') or {}).get('appraisal') or d.get('appraisal')
+_ap_t = _exact(_ap) if _ap else short(c.get('감정가'))
+tiles = [('판정', v.split(' — ')[0]), ('최초 감정가', _ap_t), ('마감', re.sub(r'^\s*\d{3}회차\s*·\s*', '', str(e.get('회차·마감') or '')) or None), ('입찰가', short(e.get('입찰가'))), ('필요 현금', short(e.get('필요 현금')))]
 if mid: tiles.append((f'세후 (매도 {mid[0]})', mid[1]))
 strip = '<div class="strip">' + ''.join(
     f'<div class="tile{" vt" if i == 0 else ""}" style="--vc:{vc}"><div class="tl">{E(k)}</div><div class="tv">{E(x)}</div></div>'

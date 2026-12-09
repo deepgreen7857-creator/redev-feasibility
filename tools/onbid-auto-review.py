@@ -428,7 +428,7 @@ def build(no, rows):
             '접면 도로': (' / '.join(df['road'])[:110] if df and df['road'] else '감정서에서 못 찾음'),
             '이용 현황': str(dt.get('usageStatus') or '미상')[:110],
             '형상·지세': (df['shape'] if df and df['shape'] else '미상'),
-            '감정가': f'{man(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"})' if appr else '없음',
+            '감정가': f'{won(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"})' if appr else '없음',
             '지금 최저가': f'{man(cur["minBid"])}' + (f' (감정 {ratio * 100:.0f}%)' if ratio else '') + f' · {cur["round"]}회차 {md(d10(cur["bidEnd"]))}',
             '공시지가': (f'㎡당 {pubv:,}원 × {la:g}㎡ ≈ {man(pubv * la)} (감정서)' if pubv and la and x['track'] != 'A' else '미확인'),
             '시세': mk['txt'] if mk['ok'] else f'미확정 — {mk["why"]}',
