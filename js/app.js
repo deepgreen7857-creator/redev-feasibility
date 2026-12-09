@@ -185,7 +185,10 @@ const Tabs = {
       let act;
       if (MapView.picking) act = `<span class="note">지도에서 더하거나 뺄 필지를 누르세요</span><button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
       else if (done) act = `<span class="good">✓ 구역 지정 완료</span><button class="btn small" id="zbReopen">필지 다시 고치기</button><button class="btn small primary" id="zbNext">다음: 빠른 사업성 →</button>`;
-      else act = `<button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
+      // 2026-12-09: 구역을 그린 뒤 [필지에 맞추기]·[경계 도로 정리]가 '구역 만들기' 탭의 닫힌 '고급' 안에만 있어 찾기 어렵던 것 → 막대에도
+      else act = (S.area.roughGeo ? '' : `<button class="btn small" id="zbSnap" title="그린 선에 50% 이상 들어간 필지로 구역계를 다시 그립니다">필지에 맞추기</button>`)
+        + `<button class="btn small" id="zbRoad" title="경계에 걸친 도로·작은 필지를 하나씩 보며 중심선까지·도로 전체·빼기·선대로 중에 고릅니다">경계 도로 정리</button>`
+        + `<button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
       bar.className = 'zone-bar' + (done ? ' done' : '');
       bar.innerHTML = stat + `<span class="zb-act">${act}</span>`;
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
@@ -193,6 +196,8 @@ const Tabs = {
       on('zbAdd', () => { const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(true); this.refresh(); });
       on('zbReopen', () => { S.area.confirmedSig = ''; App.persist(); const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(true); this.refresh(); });
       on('zbNext', () => App.go('quick'));
+      on('zbSnap', () => { const b = $('#btnSnapZone'); if (b) b.click(); });
+      on('zbRoad', () => { const b = $('#btnRoadCut'); if (b) b.click(); });
       on('zbDone', () => {
         if (holes && !confirm(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?`)) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); App.go('quick');

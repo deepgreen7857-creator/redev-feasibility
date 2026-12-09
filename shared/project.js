@@ -152,17 +152,34 @@
     box.addEventListener('click', async e => {
       const w = e.target && e.target.dataset && e.target.dataset.p; if (!w) return;
       if (w === 'ren') {
-        const n = prompt('사업명(모든 화면에 같이 바뀝니다)\n예: 학익장미아파트 주택재건축정비사업', JbsProject.name());
+        const n = await ask('사업명(모든 화면에 같이 바뀝니다)', '예: 학익장미아파트 주택재건축정비사업', JbsProject.name());
         if (n == null) return;
-        if (!isReal(n)) { alert('사업명을 넣어 주세요.'); return; }
+        if (!isReal(n)) return;
         JbsProject.setName(n, 'edit'); applyHere(clean(n)); // 다른 화면 사본은 그 페이지를 열 때 맞춰짐(열린 창은 스스로 고침)
       } else if (w === 'new') {
-        const n = prompt('새 사업 이름을 넣으세요.\n지금 작업(구역계·기반시설·배치·검토서·사업성)은 자동 백업한 뒤 모든 화면을 비웁니다.\n사업성 가정값은 그대로 둡니다.', '');
+        const n = await ask('새 사업 이름', '지금 작업(구역계·기반시설·배치·검토서·사업성)은 자동 백업한 뒤 모든 화면을 비웁니다. 사업성 가정값은 그대로 둡니다.', '');
         if (n == null) return;
         await JbsProject.startNew(n);
       }
     });
     paint();
+    // [새 사업] 뒤 화면을 다시 열면 사업성 '사업명' 칸이 기본값('새 정비사업')으로 남던 문제(2026-12-09) — 화면 코드가 상태를 만든 뒤 원본 이름을 한 번 더 넣음
+    setTimeout(() => { try { applyHere(clean(read().name)); } catch (e) { /* 무시 */ } }, 0);
+  }
+  // 이름 묻기 — 브라우저 기본 prompt()는 앱 안 브라우저 등에서 막혀 [새 사업]이 아무 반응 없던 문제(2026-12-09) → 화면 안 입력 창
+  function ask(title, note, def) {
+    return new Promise(res => {
+      const w = document.createElement('div'); w.id = 'jbsAsk';
+      w.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:14px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif';
+      w.innerHTML = `<form style="background:#fff;color:#1d2a33;border-radius:12px;padding:18px 20px;width:min(460px,calc(100vw - 32px));box-shadow:0 10px 30px rgba(0,0,0,.25)"><b style="font-size:16px">${title}</b><div style="color:#5b6670;font-size:13px;margin:4px 0 10px">${note}</div><input name="n" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b8c2cc;border-radius:8px;font:inherit"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-x="0" style="padding:6px 14px;border:1px solid #b8c2cc;background:#fff;border-radius:8px;cursor:pointer">취소</button><button type="submit" style="padding:6px 14px;border:0;background:#c2410c;color:#fff;border-radius:8px;cursor:pointer">확인</button></div></form>`;
+      const f = w.querySelector('form'), i = f.querySelector('input');
+      i.value = def || '';
+      const done = v => { w.remove(); res(v); };
+      f.onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (!isReal(v)) { i.style.borderColor = '#c92a2a'; i.placeholder = '이름을 넣어 주세요'; i.focus(); return; } done(v); };
+      w.querySelector('[data-x]').onclick = () => done(null);
+      w.addEventListener('keydown', e => { if (e.key === 'Escape') done(null); });
+      document.body.appendChild(w); i.focus(); i.select();
+    });
   }
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount(); }
 

@@ -44,12 +44,16 @@ const VWorld = {
   },
 
   // 2D 데이터 API 한 페이지 조회. data: LP_PA_CBND_BUBUN(연속지적도), LT_C_UQ111(용도지역), LT_C_BLDGINFO(GIS건물통합정보)
+  //  2026-12-09: 11만㎡ 구역 둘레 필지 711개가 18초 걸려 20초 한도에서 자주 끊김(경계 도로 정리 'timeout') → 60초 + 한 번 다시
   async dataPage(data, geomFilter, page = 1, size = 1000, geometry = true) {
-    const d = await jsonp('https://api.vworld.kr/req/data', {
+    const q = {
       service: 'data', request: 'GetFeature', data, key: this.key, domain: this.domain,
       geomFilter, geometry: String(geometry), attribute: 'true', crs: 'EPSG:4326',
       format: 'json', errorformat: 'json', size, page,
-    }, 20000);
+    };
+    let d;
+    try { d = await jsonp('https://api.vworld.kr/req/data', q, 60000); }
+    catch (e) { d = await jsonp('https://api.vworld.kr/req/data', q, 60000); }
     const r = d && d.response;
     if (!r || r.status === 'NOT_FOUND') return { features: [], pages: 0 };
     if (r.status !== 'OK') throw new Error((r.error && r.error.text) || 'VWorld 오류');
@@ -254,7 +258,7 @@ const ZoneKit = {
     say('그린 범위의 필지를 불러오는 중…');
     const [x0, y0, x1, y1] = turf.bbox(rough);
     const fs = await VWorld.dataAll('LP_PA_CBND_BUBUN', `BOX(${x0},${y0},${x1},${y1})`, 20);
-    const found = new Map(), report = [], boundary = new Map();
+    const found = new Map(), report = [], boundary = new Map(), bigOut = [];
     let i = 0;
     for (const f of fs) {
       if (++i % 200 === 0) { say(`필지 포함 여부 계산 중… ${i}/${fs.length}`); await new Promise(r => setTimeout(r)); }
@@ -272,11 +276,13 @@ const ZoneKit = {
         found.set(f.properties.pnu, f);
         boundary.set(f.properties.pnu, pct);
         report.push({ input: '', result: '경계 필지', jibun: sp.no, jimok: sp.jimok, area: this.area1(f), note: `그린 범위 안 ${pct}% – 포함함` });
+        // 2026-12-09: 구획정리 도로처럼 구역 밖까지 길게 이어진 도로 필지가 통째로 들어가 면적이 수천㎡ 늘던 일 → 알림용
+        if (/^(도|구|천)/.test(sp.jimok || '') && A * (1 - ratio) >= 300) bigOut.push({ jibun: sp.no, jimok: sp.jimok, area: A, out: A * (1 - ratio) });
       } else {
         report.push({ input: '', result: '경계 제외', jibun: sp.no, jimok: sp.jimok, area: this.area1(f), note: `그린 범위 안 ${pct}% – 제외함 (필요하면 필지 선택으로 추가)` });
       }
     }
-    return { found, report, boundary };
+    return { found, report, boundary, bigOut };
   },
 
   // 구역에 닿은 바깥 도로(지목 도) 조각. mode 'half': 중심선까지(구역 쪽 절반), 'all': 도로 폭 전체(구역에 닿은 구간만)

@@ -250,7 +250,7 @@ const MapView = {
     this.map.on(L.Draw.Event.CREATED, e => {
       if (typeof LotCut !== 'undefined' && LotCut.lineHandler) { LotCut.onLine(e.layer); return; }   // 대지 자르기 선
       this.remember('구역계 그리기');
-      if (this.roughLayer) { this.roughLayer.remove(); this.roughLayer = null; } this.items.clearLayers(); this.items.addLayer(e.layer); this.save();
+      if (this.roughLayer) { this.roughLayer.remove(); this.roughLayer = null; } S.area.roughGeo = null; this.items.clearLayers(); this.items.addLayer(e.layer); this.save();
     });
     this.map.on(L.Draw.Event.EDITED, () => { this.remember('꼭짓점 고치기'); this._editing = true; this.save(); this._editing = false; });
     this.map.on(L.Draw.Event.DELETED, () => { this.remember('구역계 지우기'); this.save(); });
@@ -650,6 +650,7 @@ const MapView = {
     if (S.area.geojson && !force && !confirm(`지금 구역계를 ${src}의 경계로 바꿀까요?`)) return false;
     const merged = safeUnion(polys);
     this.remember(`${what} 불러오기`);
+    S.area.roughGeo = null;
     if (this.roughLayer) { this.roughLayer.remove(); this.roughLayer = null; }
     this.items.clearLayers();
     L.geoJSON(merged, { style: ZONE_STYLE }).eachLayer(l => this.items.addLayer(l));
@@ -785,6 +786,7 @@ const MapView = {
     this.askClearSample();
     if (!this._noHist) this.remember('그린 구역을 필지에 맞추기');
     const rough = JSON.parse(JSON.stringify(S.area.geojson));
+    S.area.roughGeo = rough;   // 맞추기 전에 그린 선 — 경계 도로 정리에서 '처음 그린 선대로'로 씀(2026-12-09)
     let r;
     try { r = await ZoneKit.snapPick(rough, opts.threshold || 0.5, t => { msg.textContent = t; }); }
     catch (e) { msg.textContent = '필지를 불러오지 못했습니다: ' + e.message; return; }
@@ -792,6 +794,12 @@ const MapView = {
     if (this.roughLayer) this.roughLayer.remove();
     this.roughLayer = L.geoJSON(rough, { style: { color: '#555', weight: 2, dashArray: '6 6', fill: false }, interactive: false }).addTo(this.map);
     await this.buildZone(r.found, r.report, { ...opts, boundary: r.boundary }, `그린 범위에 걸친 필지 ${r.report.length}개 → `);
+    if (r.bigOut && r.bigOut.length) {
+      const tot = r.bigOut.reduce((a, b) => a + b.out, 0);
+      msg.insertAdjacentHTML('afterbegin', `<div class="warn" style="margin:0 0 6px">⚠ 그린 선 밖으로 크게 이어진 도로 필지 ${r.bigOut.length}개가 절반 넘게 걸쳐 통째로 들어갔습니다(선 밖 약 ${fmt(tot)}㎡): `
+        + r.bigOut.map(b => `${esc(b.jibun)} ${esc(b.jimok)} ${fmt(b.area)}㎡ 중 밖 ${fmt(b.out)}㎡`).join(', ')
+        + `. 고급의 [경계 도로·작은 필지 정리]에서 '처음 그린 선대로'나 '중심선까지'로 고르세요.</div>`);
+    }
   },
 
   // 고른 필지들로 구역계를 만들고(블록 사이 도로 잇기·갇힌 필지 포함) 조서·대조표까지

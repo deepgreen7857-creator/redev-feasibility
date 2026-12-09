@@ -186,7 +186,7 @@ const LotCut = {
 // 대지는 필지 경계 그대로가 원칙이고, "지금 구역선대로"를 고를 때만 잘림(분할 측량 필요 표시).
 const RoadCut = {
   ROAD: ['도', '구', '천'],
-  LABEL: { center: '중심선까지', whole: '도로 전체', include: '필지 전체 넣기', none: '빼기', line: '지금 구역선대로' },
+  LABEL: { center: '중심선까지', whole: '도로 전체', include: '필지 전체 넣기', none: '빼기', line: '지금 구역선대로', drawn: '처음 그린 선대로' },
   items: [], i: 0, layer: null, panel: null,
 
   feat(g) { return { type: 'Feature', properties: {}, geometry: g }; },
@@ -277,6 +277,13 @@ const RoadCut = {
       o.whole = { geom: it.f.geometry };
       o.none = { geom: null };
       o.line = { geom: line };
+      // 2026-12-09: [필지에 맞추기]가 걸친 도로 필지를 통째로 넣은 뒤에도, 맞추기 전에 그린 선(고시 경계선 등)대로 자를 수 있게
+      const rough = this.rough;
+      if (rough) {
+        let d = null; try { const x = turf.intersect(it.f, rough); d = x ? x.geometry : null; } catch (e) { d = null; }
+        const la = line ? turf.area(this.feat(line)) : 0, da = d ? turf.area(this.feat(d)) : 0;
+        if (Math.abs(la - da) > 1) o.drawn = { geom: d, note: '맞추기 전에 그린 선 — 도로 필지라 분할 측량 없이 고시 경계로 쓸 수 있습니다' };
+      }
     } else {
       o.include = { geom: it.f.geometry };
       o.none = { geom: null };
@@ -300,6 +307,9 @@ const RoadCut = {
     const c = turf.centroid(zone).geometry.coordinates;
     this.P = this.proj(c[1], c[0]);
     this.zone0 = zone;
+    const toF = g => !g ? null : g.type === 'FeatureCollection' ? (g.features.length === 1 ? g.features[0] : safeUnion(g.features)) : g.type === 'Feature' ? g : this.feat(g);
+    this.rough = null;
+    try { const rf = toF(S.area.roughGeo), zf = toF(zone); if (rf && zf && turf.booleanIntersects(rf, zf)) this.rough = rf; } catch (e) { this.rough = null; }
     const recs = [];
     for (let k = 0; k < fs.length; k++) {
       if (k % 150 === 149) { msg.textContent = `경계 필지를 찾는 중… ${k + 1}/${fs.length}`; await new Promise(r => setTimeout(r)); }

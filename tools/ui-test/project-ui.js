@@ -54,7 +54,7 @@ const check = (what, got, want) => { if (got === want) { ok.push(what); console.
   await pg.goto(U('/urban/')); await pg.waitForTimeout(1500);
   const hasTitle = await pg.$('#zoneTitle');
   if (hasTitle) { check('정비계획 구역명 칸', await pg.$eval('#zoneTitle', e => e.value), '가 구역 주택재개발정비사업'); await pg.fill('#zoneTitle', '나 구역 주택재건축정비사업'); await pg.dispatchEvent('#zoneTitle', 'change'); }
-  else { console.log('  (정비계획 화면이 외부 지도 없이 다 안 떠서 띠의 이름 고치기로 대신)'); pg.once('dialog', d => d.accept('나 구역 주택재건축정비사업')); await pg.click('#jbsProj [data-p="ren"]'); }
+  else { console.log('  (정비계획 화면이 외부 지도 없이 다 안 떠서 띠의 이름 고치기로 대신)'); await pg.click('#jbsProj [data-p="ren"]'); await pg.fill('#jbsAsk input[name=n]', '나 구역 주택재건축정비사업'); await pg.click('#jbsAsk button[type=submit]'); }
   await pg.waitForTimeout(300);
   check('원본 사업명 바뀜', (await store(pg, 'jbs.project.v1') || {}).name, '나 구역 주택재건축정비사업');
   for (const p of ['/', '/traffic/', '/env/', '/landscape/', '/arch/', '/decision/', '/proc/', '/topo/', '/panel/']) {
@@ -69,8 +69,7 @@ const check = (what, got, want) => { if (got === want) { ok.push(what); console.
   await mainPg.goto(U('/')); await mainPg.waitForTimeout(1200);
   const other = await ctx.newPage(); watch(other);
   await other.goto(U('/traffic/')); await other.waitForTimeout(800);
-  other.once('dialog', d => d.accept('다 구역 가로주택정비사업'));
-  await other.click('#jbsProj [data-p="ren"]'); await other.waitForTimeout(600);
+  await other.click('#jbsProj [data-p="ren"]'); await other.fill('#jbsAsk input[name=n]', '다 구역 가로주택정비사업'); await other.click('#jbsAsk button[type=submit]'); await other.waitForTimeout(600);
   check('열린 사업성 창 띠 바로 바뀜', await band(mainPg), '다 구역 가로주택정비사업');
   check('열린 사업성 창 머리 사업명 칸', await mainPg.$eval('input.proj-name', e => e.value).catch(() => '(칸 없음)'), '다 구역 가로주택정비사업');
   check('다른 창 경고 안 뜸', await mainPg.$('#otherTabBar') ? '뜸' : '안 뜸', '안 뜸');
@@ -81,6 +80,16 @@ const check = (what, got, want) => { if (got === want) { ok.push(what); console.
   const reset = await mainPg.evaluate(() => { try { App.fullReset(); return true; } catch (e) { return e.message; } });
   if (reset === true) { await mainPg.waitForTimeout(300); check('처음으로 뒤 원본 사업명', (await store(mainPg, 'jbs.project.v1') || {}).name, ''); }
   else console.log('  (사업성 화면 초기화 함수가 외부 지도 없이 실패 — 건너뜀:', reset, ')');
+
+  console.log('5. [새 사업] — 화면 안 입력 창(prompt 없이) → 새로 연 사업성 사업명 칸');
+  let sawPrompt = false; mainPg.on('dialog', d => { sawPrompt = true; d.dismiss(); });
+  await mainPg.click('#jbsProj [data-p="new"]'); await mainPg.waitForTimeout(300);
+  await mainPg.fill('#jbsAsk input[name=n]', '라 구역 재개발정비사업');
+  await Promise.all([mainPg.waitForNavigation({ timeout: 15000 }).catch(() => null), mainPg.click('#jbsAsk button[type=submit]')]);
+  await mainPg.waitForTimeout(1500);
+  check('브라우저 기본 입력 창 안 씀', sawPrompt ? '씀' : '안 씀', '안 씀');
+  check('새 사업 뒤 원본 사업명', (await store(mainPg, 'jbs.project.v1') || {}).name, '라 구역 재개발정비사업');
+  check('새 사업 뒤 사업성 머리 사업명 칸', await mainPg.$eval('input.proj-name', e => e.value).catch(() => '(칸 없음)'), '라 구역 재개발정비사업');
 
   console.log(`\n통과 ${ok.length} / 실패 ${bad.length}`);
   bad.forEach(b => console.log('  실패:', b));
