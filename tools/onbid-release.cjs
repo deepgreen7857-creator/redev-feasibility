@@ -22,6 +22,7 @@ const ONLY = opt('--ids', '') ? new Set(opt('--ids', '').split(',')) : null;
 const DRY = argv.includes('--dry');
 const REPO = process.env.GITHUB_REPOSITORY || 'deepgreen7857-creator/redev-feasibility';
 const PASS = process.env.JBS_DATA_KEY || '';
+const ASCII = { 감정평가서: 'appraisal', 사진: 'photo', 명세서: 'statement', 공고문: 'notice', 등기부: 'registry', 전입세대열람: 'residents' };
 const SEAL_LABELS = new Set(['등기부', '전입세대열람']);   // 잠가서 올릴 문서 — 사용자가 직접 뗀 비공개 문서만. 감정평가서·사진·공매재산명세서·매각물건명세서는 누구나 보는 공개 문서(이름 가림)라 그대로(2026-12-09 사용자)
 if (!DATA || !OUT) { console.error('사용법: node tools/onbid-release.cjs <data-onbid 폴더> <data-onbid-files 폴더> [--minutes 40]'); process.exit(2); }
 const T0 = Date.now();
@@ -116,7 +117,7 @@ async function fetchItem(mng) {
       const h = sha1(b);
       if (seen.has(h)) continue;   // 같은 감정서가 두 번 걸린 경우
       seen.add(h);
-      let name = `${label}-${String(i + 1).padStart(2, '0')}.${k}`, sealed = false;
+      let name = `${ASCII[label] || 'file'}-${String(i + 1).padStart(2, '0')}.${k}`, sealed = false;   // zip 안 이름은 영문(GitHub 서버 zip이 한글 이름을 #U… 로 깨뜨림, 2026-12-09) — 한글 종류는 index.json label
       if (SEAL_LABELS.has(label)) {
         if (PASS.length < 8) { files.push({ label, error: 'JBS_DATA_KEY 없어 잠그지 못해 올리지 않음' }); continue; }
         b = seal(b); name += '.enc'; sealed = true;
