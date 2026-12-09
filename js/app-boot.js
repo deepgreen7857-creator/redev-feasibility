@@ -134,7 +134,8 @@ function boot() {
   $('#farInput').addEventListener('input', () => { S.plan.farManual = true; });
 
   // 각 단계 아래에 이전/다음 버튼
-  const order = Object.keys(Tabs);
+  // 순서는 위쪽 탭 줄 그대로(2026-12-10: app.js를 나누며 Tabs에 구역계·조서를 뒤에 붙여 Object.keys 순서가 바뀌었음 — 1단계 '다음'이 분양수입으로 감)
+  const order = $$('#tabs a[data-tab]').map(a => a.dataset.tab).filter(t => Tabs[t] && $('#tab-' + t));
   order.forEach((t, i) => {
     const nav = document.createElement('div');
     nav.className = 'step-nav';

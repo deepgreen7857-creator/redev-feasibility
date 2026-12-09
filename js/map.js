@@ -359,7 +359,12 @@ const MapView = {
     if (!this.isNewPlace(geom)) return false;
     const before = JSON.stringify(S), label = (S.meta.name && S.meta.name !== '새 정비사업') ? S.meta.name : '이전 구역';
     if (window.JbsWork) { try { JbsWork.backup(`사업성 위치 변경 — 이전 사업(${label}) 초기화 전 자동 백업`); } catch (e) { /* 백업 실패해도 진행 */ } }
+    // 검색으로 정한 대표 지번이 새 구역 안(또는 300m 안)이면 그 대표 지번은 이 새 사업의 것 → 남김(2026-12-10 사용자 '대표지번을 검색해서 지정한 경우에 남겨야지')
+    const rep = { parcel: S.meta.parcel, addrPt: S.meta.addrPt, repInfo: S.meta.repInfo, location: S.meta.location, locationManual: S.meta.locationManual, type: S.meta.type };
+    let keepRep = false;
+    try { keepRep = !!(rep.parcel && rep.addrPt && window.turf && turf.booleanPointInPolygon(turf.point(rep.addrPt), turf.buffer(geom, 0.3, { units: 'kilometers' }))); } catch (e) { /* 판단 못 하면 지움 */ }
     resetSiteSettings(S); this._placeReset = true;
+    if (keepRep) Object.assign(S.meta, rep);
     if (window.JbsProject && JbsProject.noteAdopted) JbsProject.noteAdopted(`구역 위치가 바뀌어 이전 사업(${esc(label)})의 설정(용도지역·사업 유형·용적률·기반시설·조서·분양·사업비 등)을 기본값으로 되돌렸습니다. 이전 내용은 자동 백업했습니다.`, () => {
       const o = JSON.parse(before); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, o);
       if (this.items) { this.items.clearLayers(); if (S.area.geojson) L.geoJSON(S.area.geojson, { style: ZONE_STYLE }).eachLayer(l => this.items.addLayer(l)); }

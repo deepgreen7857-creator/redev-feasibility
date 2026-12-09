@@ -47,6 +47,16 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.evaluate(() => { S.area.confirmedSig = 'sig1'; S.area.roughGeo = S.area.geojson; S.meta.zoningShares = [{ z: '제2종일반주거지역', a: 100 }]; S.plan.farManual = true; App.persist(); });
   await pg.waitForTimeout(1200); await pg.reload(); await pg.waitForTimeout(2500);
   check('새로 고쳐도 구역 지정 완료·처음 그린 선·용도지역 면적·용적률 직접 입력 유지', await pg.evaluate(() => [S.area.confirmedSig, !!S.area.roughGeo, S.meta.zoningShares.length, S.plan.farManual]), ['sig1', true, 1, true]);
+  // 위치가 바뀌어 설정을 처음으로 돌려도, 새 구역 안에서 검색해 정한 대표 지번은 남김(2026-12-10)
+  const kept = await pg.evaluate(() => {
+    const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]] } });
+    const run = pt => { S.area.siteGeo = box(126.60, 37.40, 0.002); S.meta.parcel = '인천광역시 서해구 가정동 520-25'; S.meta.addrPt = pt; S.meta.repInfo = { pnu: '1' }; S.meta.type = 'reconstruction';
+      MapView.checkPlace(box(126.674, 37.514, 0.002)); return [S.meta.parcel, S.meta.type]; };
+    return [run([126.675, 37.515]), run([126.70, 37.60])];
+  });
+  check('새 구역 안 대표 지번·사업 유형은 남고, 먼 곳 대표 지번은 지워짐', kept, [['인천광역시 서해구 가정동 520-25', 'reconstruction'], [null, 'redevelopment']]);
+  // 단계 아래 '다음' 버튼이 위쪽 탭 줄 순서를 따르는지(2026-12-10 — 1단계 다음이 분양수입으로 가던 문제)
+  check('다음 버튼 순서 1→구역계, 2→빠른 사업성, 3→조서·요건, 4→분양수입', await pg.evaluate(() => ['overview', 'area', 'quick', 'survey'].map(t => (document.querySelector(`#tab-${t} .step-nav .btn.primary`) || {}).dataset?.goto)), ['area', 'quick', 'survey', 'revenue']);
   check('화면 오류 0', errs, []);
   console.log(`통과 ${ok.length} / 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);
