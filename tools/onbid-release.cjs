@@ -1,5 +1,5 @@
 // 공매 원본 보관 — 범위 물건(수도권 주택·땅·파산)의 감정평가서 PDF·사진을 온비드에서 받아 물건마다 zip으로 묶어 GitHub 릴리스에 올리고, 목록(원본목록.json)을 남긴다.
-//  사용자 결정(2026-12-09): '원문은 다 GitHub에 있어야', 구글 드라이브는 무료 15GB라 부족 → 릴리스(용량 제한 없음·0원)에 두고, 개인정보가 든 문서(명세서 등)는 JBS_DATA_KEY로 잠가서 올림.
+//  사용자 결정(2026-12-09): '원문은 다 GitHub에 있어야', 구글 드라이브는 무료 15GB라 부족 → 릴리스(용량 제한 없음·0원)에 두고, 공개 문서가 아닌 것(직접 뗀 등기부·전입세대열람)만 JBS_DATA_KEY로 잠가서 올림.
 //  GitHub 서버(.github/workflows/onbid-files.yml)에서 돎 — 클라우드 Claude는 온비드에 못 닿음. 나중에 석남동 서버(NAS)가 릴리스에서 끌어가 외장하드에 보관.
 //  node tools/onbid-release.cjs <data-onbid 폴더> <data-onbid-files 폴더> [--minutes 40] [--ids 관리번호,…] [--dry]
 //   · 순서: 검토·추천 물건(review·judge) → 범위 물건 중 마감 가까운 순 → 나머지. 이미 목록에 있으면 건너뜀. 시간 예산이 끝나면 다음 실행이 이어서.
@@ -22,7 +22,7 @@ const ONLY = opt('--ids', '') ? new Set(opt('--ids', '').split(',')) : null;
 const DRY = argv.includes('--dry');
 const REPO = process.env.GITHUB_REPOSITORY || 'deepgreen7857-creator/redev-feasibility';
 const PASS = process.env.JBS_DATA_KEY || '';
-const SEAL_LABELS = new Set(['명세서']);   // 잠가서 올릴 문서 종류(공매재산명세서 등 개인정보) — 감정평가서·사진은 온비드 공개 문서라 그대로
+const SEAL_LABELS = new Set(['등기부', '전입세대열람']);   // 잠가서 올릴 문서 — 사용자가 직접 뗀 비공개 문서만. 감정평가서·사진·공매재산명세서·매각물건명세서는 누구나 보는 공개 문서(이름 가림)라 그대로(2026-12-09 사용자)
 if (!DATA || !OUT) { console.error('사용법: node tools/onbid-release.cjs <data-onbid 폴더> <data-onbid-files 폴더> [--minutes 40]'); process.exit(2); }
 const T0 = Date.now();
 const left = () => MINUTES * 60e3 - (Date.now() - T0);
@@ -103,7 +103,7 @@ async function fetchItem(mng) {
   const d = x.detail;
   const pdfs = [...new Set([d.appraisalFile, ...((d.appraisals || []).map((a) => a.file))].filter(Boolean))];
   const photos = [...new Set((d.photos || []).map((u) => String(u).replace(/&?downloadImageKind=THNL_NM/, '')))];
-  const jobs = [...pdfs.map((u) => ['감정평가서', u]), ...photos.map((u) => ['사진', u])];   // 명세서 주소가 생기면 ['명세서', u]로 더하면 잠겨서 올라감
+  const jobs = [...pdfs.map((u) => ['감정평가서', u]), ...photos.map((u) => ['사진', u])];   // 명세서 주소가 생기면 ['명세서', u]로 더함(공개 문서라 그대로)
   if (!jobs.length) return { skip: '첨부 주소 없음' };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'onbid-'));
   const files = [], seen = new Set();

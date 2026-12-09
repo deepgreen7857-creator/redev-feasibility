@@ -1,6 +1,6 @@
 # 공매 원본 보관 — 범위 물건의 감정평가서 PDF·사진을 온비드에서 받아 GitHub 릴리스(onbid-src-YYYY-MM-n)에 물건마다 zip으로 올림(2026-12-09 사용자 결정)
 #  '공매 수집'이 끝나면 이어서 돎(한 번에 최대 40분, 남은 것은 다음 실행이 이어서) + Actions 탭 [Run workflow]
-#  목록(원본목록.json)은 data-onbid-files 가지. 개인정보 문서는 JBS_DATA_KEY로 잠가서(.enc) 올림 — tools/onbid-release.cjs
+#  목록(원본목록.json)은 data-onbid-files 가지. 직접 뗀 등기부·전입세대열람만 JBS_DATA_KEY로 잠가서(.enc) 올림 — tools/onbid-release.cjs
 #  tools/onbid-files-requests.json 에 관리번호를 적어 main에 올리면 그 물건만 먼저 받음
 name: 공매 첨부 받기
 
