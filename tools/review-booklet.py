@@ -340,7 +340,9 @@ FIT_JS = """() => {
   set(lo); reflow(); return [+lo.toFixed(2), 'ok', A ? A.children.length : 0];
 }"""
 html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}</body></html>'
-name = d.get('file', 'review')
+# 파일 이름: JSON 'file'이 없으면 관리번호 + 전체 주소(제목에서 괄호 앞) + 검토서 — 어느 지역 물건인지 이름만 보고 알게(2026-12-09 사용자)
+_addr = re.sub(r'\s*\(.*$', '', d.get('title', ''))
+name = d.get('file') or re.sub(r'\s+', ' ', re.sub(r'[^\w가-힣 .-]', ' ', str(d.get('id', '')) + ' ' + _addr + ' 검토서')).strip()
 hp = os.path.join(out, f'{name}.html'); open(hp, 'w', encoding='utf-8').write(html_doc)
 a4 = os.path.join(out, f'{name} A4 4쪽.pdf')
 with sync_playwright() as p:

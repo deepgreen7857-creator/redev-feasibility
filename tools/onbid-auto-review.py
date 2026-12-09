@@ -387,7 +387,8 @@ def build(no, rows):
     src.append('지도·사진·연속지적·공시가: 이 클라우드에서 못 받음(온비드·브이월드·공시가 사이트 접속 불가)')
 
     m_ri = re.search(re.escape(x.get('emd') or '@@') + r'\s+(\S+리)\b', addr or '')
-    fname = re.sub(r'[^\w가-힣 .-]', ' ', f'{no} {x.get("sgg") or ""} {x.get("emd") or ""} {m_ri.group(1) if m_ri else ""} {lot_of(x.get("pnu") or "") or ""}').strip()
+    # 파일 이름 = 관리번호 + 시·도부터 지번까지 전체 주소 + 검토서(2026-12-09 사용자 'A3 소책자 만들 때 지역을 다 써 줘, 어딘지 헷갈려')
+    fname = re.sub(r'[^\w가-힣 .-]', ' ', f'{no} {x.get("sido") or ""} {x.get("sgg") or ""} {x.get("emd") or ""} {m_ri.group(1) if m_ri else ""} {lot_of(x.get("pnu") or "") or ""} 검토서').strip()
     fname = re.sub(r'\s+', ' ', fname)
     dj = {
         'file': fname, 'title': title, 'kind': kind + ' · 자동 검토서', 'id': no, 'date': TODAY,
