@@ -12,6 +12,7 @@ ap.add_argument('--from', dest='frm', default=None); ap.add_argument('--to', def
 ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--json-only', action='store_true')
 ap.add_argument('--a4', action='store_true', help='A4 4쪽으로(기본은 A3 소책자)')
 ap.add_argument('--ids', default=None, help='관리번호를 쉼표로 — 이것만')
+ap.add_argument('--files', default=None, help='원본 묶음을 푼 폴더(<폴더>/<관리번호>/ — 릴리스 zip) — 있으면 감정서 위치도·현장 사진을 넣음')
 a = ap.parse_args()
 D = a.data.rstrip('/') + '/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -430,6 +431,61 @@ def build(no, rows):
     }
     return dj
 
+def attach_files(dj, no):
+    """원본 묶음(감정서 PDF·사진)에서 1쪽 위치도 2장(광역·상세)과 2쪽 현장 사진(최대 6장)을 뽑아 검토서에 넣음(2026-12-09 사용자 'A3 소책자')."""
+    src = os.path.join(a.files, no)
+    if not os.path.isdir(src): return
+    dst = os.path.join(a.out, 'img', no); os.makedirs(dst, exist_ok=True)
+    rel = lambda f: os.path.relpath(f, os.path.join(a.out, 'json'))
+    big = lambda fs: sorted(fs, key=os.path.getsize, reverse=True)
+    maps, ph_pages = [], []
+    for pdf in big(glob.glob(os.path.join(src, '*.pdf'))):
+        try: pages = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True, timeout=120).stdout.split('\f')
+        except Exception: continue
+        if not any('감정' in t for t in pages[:5]): continue   # 감정평가서만(검토서 PDF 등은 건너뜀)
+        want = [(i + 1, '광역위치도' if '광역' in t else '상세위치도') for i, t in enumerate(pages) if re.search(r'위\s*치\s*도', t)][:2]
+        ph_pages = [i + 1 for i, t in enumerate(pages) if re.search(r'사\s*진\s*용\s*지', t)][:3]
+        for pg, cap in want:
+            tmp = os.path.join(dst, f'p{pg}')
+            subprocess.run(['pdfimages', '-j', '-f', str(pg), '-l', str(pg), pdf, tmp], capture_output=True)
+            ims = big(glob.glob(tmp + '-*'))
+            if ims: maps.append({'img': rel(ims[0]), 'cap': f'{cap} (감정서 {pg}쪽)'})
+        photos_from_pdf = []
+        for pg in ph_pages:
+            tmp = os.path.join(dst, f's{pg}')
+            subprocess.run(['pdfimages', '-j', '-f', str(pg), '-l', str(pg), pdf, tmp], capture_output=True)
+            photos_from_pdf += [f for f in sorted(glob.glob(tmp + '-*')) if os.path.getsize(f) > 30000]
+        break
+    else:
+        photos_from_pdf = []
+    if not maps:   # 스캔 감정서(글자 없음): 색이 많은 쪽 = 지도·사진 → 앞의 두 쪽을 위치도로(광역 → 상세 순이 보통)
+        pdfs = big(glob.glob(os.path.join(src, '*.pdf')))
+        if pdfs:
+            try:
+                from PIL import Image
+                tmp = os.path.join(dst, 'thumb')
+                subprocess.run(['pdftoppm', '-r', '12', '-png', pdfs[0], tmp], capture_output=True, timeout=180)
+                col = []
+                for f in sorted(glob.glob(tmp + '-*.png')):
+                    im = Image.open(f).convert('RGB').resize((40, 56)); px = list(im.getdata())
+                    col.append((int(re.search(r'-(\d+)\.png$', f).group(1)), sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 40) / len(px)))
+                    os.remove(f)
+                picks = [pg for pg, c in col if pg > 1 and c > 0.15][:2]
+                for k, pg in enumerate(picks):
+                    out = os.path.join(dst, f'map{k + 1}')
+                    subprocess.run(['pdftoppm', '-r', '90', '-jpeg', '-f', str(pg), '-l', str(pg), '-singlefile', pdfs[0], out], capture_output=True, timeout=120)
+                    if os.path.exists(out + '.jpg'):
+                        maps.append({'img': rel(out + '.jpg'), 'cap': f"{'광역' if k == 0 else '상세'}위치도로 보이는 쪽(스캔 감정서 {pg}쪽 — 자동 선택, 확인 필요)"})
+            except Exception as e:
+                print('지도 쪽 고르기 실패', no, e)
+    jpgs = [f for f in sorted(glob.glob(os.path.join(src, '*.jpg')) + glob.glob(os.path.join(src, '*.png'))) if os.path.getsize(f) > 30000]
+    photos = (jpgs or photos_from_pdf)[:6]
+    if maps: dj['maps'] = maps
+    if photos:
+        dj['photos'] = [{'img': rel(f), 'cap': ('온비드 물건 사진' if f in jpgs else '감정서 사진용지')} for f in photos]
+        dj['photo_note'] = '온비드 첨부 원본(GitHub 릴리스 보관분)'
+    dj['sources'].append('원본 묶음(감정서 PDF·사진) — GitHub 릴리스 보관분')
+
 ids = set(a.ids.split(',')) if a.ids else None
 targets = {}
 for no, rows in by.items():
@@ -444,6 +500,7 @@ for no, rows in sorted(targets.items()):
         dj = build(no, rows)
     except Exception as e:
         print('실패', no, e); continue
+    if a.files: attach_files(dj, no)
     json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     out.append(dj)
 print('검토서 JSON', len(out), '건')
