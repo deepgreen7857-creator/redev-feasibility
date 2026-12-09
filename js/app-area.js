@@ -33,17 +33,25 @@ Object.assign(Tabs, {
       const area = Calc.siteArea(S);
       const stat = `<span class="zb-stat">구역 면적 <b>${fmt(area)}㎡</b> (${fmt(area / 3.305785)}평) · 필지 <b>${fmt(nL)}</b>개${holes ? ` · <span class="warn">빈칸 ${holes}곳</span>` : ''}${this.zonePieces() > 1 ? ` · <span class="warn">떨어진 덩어리 ${this.zonePieces()}개</span>` : ''}</span>`;
       let act;
-      if (MapView.picking) act = `<span class="note">지도에서 더하거나 뺄 필지를 누르세요</span><button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
+      const rep = !!this.parcelParts();
+      if (MapView.picking) act = `<span class="note">지도에서 필지를 누르거나 지번을 적어 넣으세요</span><input id="zbJibun" placeholder="지번 (예: 521-3, 522-1)" style="width:170px;padding:4px 6px;border:1px solid #b8c2cc;border-radius:6px"><button class="btn small" id="zbJibunAdd">넣기</button><button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
       else if (done) act = `<span class="good">✓ 구역 지정 완료</span><button class="btn small" id="zbReopen">필지 다시 고치기</button><button class="btn small primary" id="zbNext">다음: 빠른 사업성 →</button>`;
       // 2026-12-09: 구역을 그린 뒤 [필지에 맞추기]·[경계 도로 정리]가 '구역 만들기' 탭의 닫힌 '고급' 안에만 있어 찾기 어렵던 것 → 막대에도
       else act = (S.area.roughGeo ? '' : `<button class="btn small" id="zbSnap" title="그린 선에 50% 이상 들어간 필지로 구역계를 다시 그립니다">필지에 맞추기</button>`)
         + `<button class="btn small" id="zbRoad" title="경계에 걸친 도로·작은 필지를 하나씩 보며 중심선까지·도로 전체·빼기·선대로 중에 고릅니다">경계 도로 정리</button>`
+        + (rep ? `<button class="btn small" id="zbFromRep" title="대표 지번 필지 하나에서 시작해 지번·필지를 하나씩 넣어 구역을 키웁니다">대표 지번에서 다시</button>` : '')
         + `<button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
       bar.className = 'zone-bar' + (done ? ' done' : '');
+      const oi = $('#zbJibun'), ov = oi ? oi.value : '', of = oi && document.activeElement === oi;   // 다시 그릴 때 적던 지번이 지워지지 않게
       bar.innerHTML = stat + `<span class="zb-act">${act}</span>`;
+      { const ni = $('#zbJibun'); if (ni && ov) ni.value = ov; if (ni && of) ni.focus(); }
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
       on('zbPickEnd', () => { MapView.setPicking(false); this.refresh(); });
       on('zbAdd', () => { const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(true); this.refresh(); });
+      on('zbFromRep', () => ZoneGrow.startFromRep().then(() => this.refresh()));
+      const ja = () => { const i = $('#zbJibun'); if (i && i.value.trim()) { const v = i.value; i.value = ''; ZoneGrow.addJibuns(v).then(() => this.refresh()); } };
+      on('zbJibunAdd', ja);
+      { const i = $('#zbJibun'); if (i) i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ja(); } }; }
       on('zbReopen', () => { S.area.confirmedSig = ''; App.persist(); const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(true); this.refresh(); });
       on('zbNext', () => App.go('quick'));
       on('zbSnap', () => { const b = $('#btnSnapZone'); if (b) b.click(); });

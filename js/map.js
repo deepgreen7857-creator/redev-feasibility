@@ -626,8 +626,11 @@ const MapView = {
       if (zoneOn) {
         // 조서와 구역이 함께 바뀌므로, 원래 맞아 있었으면(또는 구역이 없었으면) 계속 맞는 것으로 봄
         const inSync = !S.area.geojson || S.area.importedKey === zoneKey(S.area.geojson);
+        const zone0 = act === 'in' && S.area.geojson ? JSON.parse(JSON.stringify(S.area.geojson)) : null;
         this.toggleZoneParcel(f, act === 'in');
         if (inSync) S.area.importedKey = zoneKey(S.area.geojson);
+        // 떨어진 필지를 넣었으면 사이 필지로 이을지 물음(js/zone-grow.js, 2026-12-10)
+        if (zone0 && window.ZoneGrow) { const t = await ZoneGrow.join(zone0, f); if (t) msg.textContent += t; }
       }
       this.drawParcels();
       App.update(true);
