@@ -263,7 +263,7 @@ def build(no, rows):
        '; '.join(p8) if p8 else ('감정서에 제시외 물건 언급 — 매각 포함 여부 확인' if (df and df['extra']) else '지분 아님 · 지상권·소멸 안 되는 권리 표시 없음(목록 요약)'))
     ck(9, '공고문 조건', 'na' if x.get('propertyTypeName') == '압류재산' else 'wait',
        '압류재산 — 국세징수법 공매(별도 공고 조건 없음)' if x.get('propertyTypeName') == '압류재산' else f'{kind}: 공고문(매수자 부담 — 말소비·관리비·부가세·명도·토지거래허가) 확인 필요 · 조건: {str(dt.get("conditions") or "없음")[:120]}')
-    ck(10, '등기부', 'wait', '입찰 직전 열람(말소사항 포함, 700원) — 명세서와 같은지, 앞선 가처분·가등기')
+    ck(10, '등기부', 'wait', '입찰 직전 열람(말소사항 포함, 1,100원) — 명세서와 같은지, 앞선 가처분·가등기')
     gap = re.search(r'공부상\s*지목[^\n]{0,40}', txt_all)
     ck(11, '용도·면적', 'wait' if gap else 'ok', (gap.group(0) if gap else f'지목 {jm or "미상"} · {area_txt}') + (' · 지분 ' + str(dt.get('shareText')) if dt.get('shareText') else ''))
     ck(12, '감정서', 'ok' if df else 'wait',
