@@ -240,6 +240,14 @@ def build(no, rows):
     if fl.get('superficies') or dt.get('superficies'): problems.append((8, f'지상권·법정지상권 관련: {str(dt.get("superficies") or "")[:80]}'))
     if re.search(r'대지권\s*(미등기|없)', txt_all): problems.append((8, '대지권 미등기·없음'))
     if re.search(r'토지\s*(만|제외)|건물\s*(만|제외)', txt_all) and x['track'] != 'P': problems.append((8, '토지·건물 일부만 매각'))
+    # 매각에서 빠지는 제시외 건물(남의 건물이 선 땅) — 2026-12-09 사용자 지적(산청 신천리 543-3을 '자동 1차 통과'로 낸 일)
+    soft_extra = None
+    m_ex = re.search(r'(매각|평가)에서\s*제외되는\s*제시외\s*건물[^.。]{0,25}|제시외\s*건물[^.。]{0,25}(매각|평가)\s*(에서\s*)?제외', txt_all)
+    if m_ex:
+        if re.search(r'비닐|하우스|컨테이너|천막|가설', m_ex.group(0) + txt_all[m_ex.end():m_ex.end() + 20]):
+            soft_extra = '매각에서 빠지는 가설물(비닐하우스·컨테이너 등)이 있음 — 주인과 철거·이전 협의 필요'
+        else:
+            problems.append((8, '매각에서 빠지는 남의 건물(제시외건물)이 서 있음 — 법정지상권·철거 협상 대상, 빈 땅 시세로 계산할 수 없음'))
     if risky: problems.append((7, f'대항력 가능 임차인 {len(risky)}명(전입이 최선순위 권리 {base_date or "미상"}보다 앞섬) — 배분요구·보증금 확인 전 인수로 봄'))
     if df and df['nocar']: problems.append((14, '감정서: 차량 진입 불가·곤란'))
     if re.search(r'맹지', txt_all) or (df and df['blind'] and not df['road']): problems.append((14, '맹지(원문 문구)'))
@@ -260,8 +268,8 @@ def build(no, rows):
     ck(7, '대항력·인수 금액', 'no' if risky else ('ok' if dt else 'wait'),
        (f'최선순위 권리 {base_date} · ' if base_date else '') + (f'대항력 가능 {len(risky)}명: ' + '; '.join(f'{l.get("tenant")} 전입 {l.get("moveIn")} 보증금 {man(l["deposit"]) if l.get("deposit") else "미상"}' for l in risky) if risky else ('인수 0원(명세서 요약 기준)' if dt else '원문 없음')))
     p8 = [p[1] for p in problems if p[0] == 8]
-    ck(8, '확약·무잉여·지분·제시외·지상권', 'no' if p8 else ('wait' if (df and df['extra']) else 'ok'),
-       '; '.join(p8) if p8 else ('감정서에 제시외 물건 언급 — 매각 포함 여부 확인' if (df and df['extra']) else '지분 아님 · 지상권·소멸 안 되는 권리 표시 없음(목록 요약)'))
+    ck(8, '확약·무잉여·지분·제시외·지상권', 'no' if p8 else ('wait' if (soft_extra or (df and df['extra'])) else 'ok'),
+       '; '.join(p8) if p8 else (soft_extra or ('감정서에 제시외 물건 언급 — 매각 포함 여부 확인' if (df and df['extra']) else '지분 아님 · 지상권·소멸 안 되는 권리 표시 없음(목록 요약)')))
     ck(9, '공고문 조건', 'na' if x.get('propertyTypeName') == '압류재산' else 'wait',
        '압류재산 — 국세징수법 공매(별도 공고 조건 없음)' if x.get('propertyTypeName') == '압류재산' else f'{kind}: 공고문(매수자 부담 — 말소비·관리비·부가세·명도·토지거래허가) 확인 필요 · 조건: {str(dt.get("conditions") or "없음")[:120]}')
     ck(10, '등기부', 'wait', '입찰 직전 열람(말소사항 포함, 1,100원) — 명세서와 같은지, 앞선 가처분·가등기')
@@ -298,7 +306,10 @@ def build(no, rows):
     ck(25, '비용·필요 현금', 'ok', f'{cur["round"]}회차 최저 {man(cur["minBid"])}+1만 → 필요 현금 약 {man(cash0)}(취득세 {tr * 100:.1f}%·부대 {man(cost)}) · 보증금 약 {man(cur["minBid"] * 0.1)}')
 
     # 수익표: 시세가 있으면 하단·중심·상단, 없으면 가정 매도가(공시지가·감정 70%·감정가)
-    if mk['ok']:
+    if problems:
+        sales = []
+        basis = '확인된 결함이 있어 수익을 계산하지 않음(제외 물건)'
+    elif mk['ok']:
         sales = [('시세 하단×0.93', mk['low'] * 0.93), ('시세 중심', mk['mid']), ('시세 상단', mk['high'])]
         basis = '매도가 = 실거래 기준'
     else:
@@ -470,7 +481,8 @@ def attach_files(dj, no):
                     im = Image.open(f).convert('RGB').resize((40, 56)); px = list(im.getdata())
                     col.append((int(re.search(r'-(\d+)\.png$', f).group(1)), sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 40) / len(px)))
                     os.remove(f)
-                picks = [pg for pg, c in col if pg > 1 and c > 0.15][:2]
+                npg = max([pg for pg, _ in col] or [1])
+                picks = [pg for pg, c in col if pg > max(1, npg * 0.5) and c > 0.2][:2]   # 위치도는 뒤쪽에, 색칠된 표(0.15 안팎)보다 색이 많음
                 for k, pg in enumerate(picks):
                     out = os.path.join(dst, f'map{k + 1}')
                     subprocess.run(['pdftoppm', '-r', '90', '-jpeg', '-f', str(pg), '-l', str(pg), '-singlefile', pdfs[0], out], capture_output=True, timeout=120)
