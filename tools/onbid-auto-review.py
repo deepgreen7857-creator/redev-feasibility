@@ -75,6 +75,14 @@ def doc_facts(no, lot=None):
     f = {'len': len(t), 'path': os.path.relpath(p, D)}
     m = ZONE_RE.findall(t1); f['zone'] = sorted(set(m), key=m.index)[:3] if m else []
     f['flags'] = [k for k in FLAGS if k in t1.replace(' ', '')]
+    # 도시계획시설(계획도로·공원 등) 저촉 — 매뉴얼 13-4 22-3(2026-12-10 사용자): 결정일·저촉 면적·집행 계획·수용 보상·잔여지 매수청구
+    pf = []
+    for m in re.finditer(r'저촉', t1):
+        seg = re.sub(r'\s+', ' ', t1[max(0, m.start() - 70):m.end() + 1])
+        if re.search(r'[소중대광]로|도시계획시설|공원|녹지|광장|주차장', seg) and not re.search(r'접근도로|규제정도', seg):
+            pf.append(seg.strip())
+    hs = [re.sub(r'^.*?((?:소로|중로|대로|광로)\s*\d?\s*류?|도시계획시설)', r'\1', x) for x in pf if '호선' in x]
+    f['planFac'] = list(dict.fromkeys(hs or [x[-45:] for x in pf]))[:2]
     m = SHAPE_RE.search(t1); f['shape'] = m.group(0).strip() if m else None
     roads = [s.group(0).strip(' :-.') for s in ROAD_RE.finditer(t1)]
     roads = [r for r in roads if not re.search(r'접면도로\s*상황\s*$|접면도로 상태|각지, 2면획지|5\.\s*토지이용', r)]
@@ -289,7 +297,7 @@ def build(no, rows):
     sp = [k for k, v in (('분묘', df and df['grave']), ('송전선', df and df['tower'])) if v]
     ck(17, '남의 권리(분묘·송전·경작·통행)', 'wait', ('감정서 언급: ' + '·'.join(sp) + ' — ' if sp else '') + '위성·현장 확인 전')
     zl = ', '.join(df['zone']) if df and df['zone'] else '미상'
-    ck(18, '토지이용계획', 'ok' if df and df['zone'] else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + ' — 토지이음으로 확인')
+    ck(18, '토지이용계획', 'ok' if df and df['zone'] and not df.get('planFac') else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉(감정서): {" / ".join(df["planFac"])} — 결정일·저촉 면적·남는 땅 모양·집행 계획 확인(수용 보상·잔여지 매수청구 가능성)' if df and df.get('planFac') else '') + ' — 토지이음으로 확인')
     farm = bool(re.match(r'(전|답|과)', jm or ''))
     ck(19, '농취증', 'wait' if farm else 'na', '농지 — 농취증(도시지역 주거·상업·공업지역이면 불필요), 매각결정 전 제출·심의 기간 확인' if farm else '농지 아님')
     ck(20, '건축·분할', 'wait' if x['track'] != 'A' else 'na', '접도 기준·조례 도로 지정 — 시군 건축과' if x['track'] != 'A' else '집합건물')
@@ -373,6 +381,8 @@ def build(no, rows):
     cond([8, 11, 12], '감정서 원문', '온비드 감정평가서 PDF(요항표·사진)', '제시외·공부 차이가 있으면 비용·위험 반영')
     cond([13, 14, 15, 17, 20, 21, 33], '현장·지도', '디스코·토지이음·로드뷰(지적 도로 맞닿음, 현황 길 소유, 분묘·송전선)', '지적상 맹지·차량 진입 불가면 제외')
     cond([18, 19], '토지이용계획·농취증', '토지이음 · 농지면 시군 농지 부서(매각결정 전 발급 가능 여부)', '진흥지역·면적 미달이면 농취증 불가 → 제외')
+    if df and df.get('planFac'):
+        cond([18, 20, 32], '도시계획시설 저촉(계획도로 등)', '토지이음 지도(저촉 위치·면적) · 시군 도시계획과(연차별 집행 계획, 이웃 보상 협의 시작 여부)', '절반 넘게 걸치고 집행 계획 없음 → 보류(20년 실효까지 묶임) / 몇 년 안 집행 → 걸친 부분 보상(제한 없는 상태로 평가) + 남는 땅이 못 쓸 모양이면 잔여지 매수청구까지 출구로')
     cond([10], '등기부', '인터넷등기소(입찰 직전)', '명세서에 없는 가처분·가등기면 제외')
     cond([27, 30, 32], '사람 검토', '독립 반박·출구·세금 심화', '견디면 조건부 → 입찰')
     if problems:
