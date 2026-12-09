@@ -81,12 +81,33 @@ def doc_facts(no, lot=None):
     f['blind'] = bool(re.search(r'맹지', t1))
     f['nocar'] = bool(re.search(r'차량\s*(?:의\s*)?(?:진출입|출입|접근|진입)\s*(?:이\s*)?(?:불가|곤란|어려)', t1))
     # 개별공시지가(원/㎡): '개별공시지가' 표 머리 뒤 30줄 안의 첫 금액(감정서 표 모양이 제각각 → 자동 추출, 확인 필요)
-    f['pub'] = None   # 공시지가는 감정서 표 모양이 제각각이라(평가사례 표의 공시지가를 잘못 뽑음) 자동 추출하지 않음 — 토지이음으로 확인
+    f['pub'] = None   # 본건 공시지가는 pub_of()로(면적이 같은 줄의 금액)
+    f['text'] = t
     m = re.search(r'기준시점[^\n]{0,40}?(\d{4})\s*[.년-]\s*(\d{1,2})\s*[.월-]\s*(\d{1,2})', t1)
     f['basedate'] = f'{m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}' if m else None
     f['grave'] = bool(re.search(r'분묘', t1)); f['tower'] = bool(re.search(r'송전|철탑|고압선', t1))
     f['extra'] = bool(re.search(r'제시\s*외', t1)) and not re.search(r'제시\s*외[^\n]{0,30}(없음|해당\s*없)', t1)
     return f
+
+CIRC = re.compile(r'[①-⑳㉠-㉭㈀-㈍]|사례|표준지')
+def pub_of(t, area, appr):
+    # 감정서에서 본건 개별공시지가(원/㎡) — 본건 면적이 적힌 줄(과 다음 줄)의 금액 중 감정 단가의 8~125%인 것.
+    #  사례·표준지 표 줄(①②·㉠㉡ 표시, '사례'·'표준지')은 뺌. 여러 곳에서 나오면 문서 앞쪽에서 처음 나온 값. (2026-12-09 사용자 '여기 있잖아')
+    if not t or not area or not appr: return None
+    unit = appr / area
+    forms = {f'{area:,.0f}', f'{area:.0f}'} if abs(area - round(area)) < 1e-9 else set()
+    forms |= {f'{area:,.1f}', f'{area:.1f}', f'{area:,.2f}', f'{area:.2f}', f'{area:g}', f'{area:,.4f}'.rstrip('0').rstrip('.'), f'{area:.4f}'.rstrip('0').rstrip('.')}
+    pat = re.compile(r'(?<![\d.,])(' + '|'.join(re.escape(x) for x in sorted(forms, key=len, reverse=True)) + r')(?![\d,]|\.\d)')
+    L = t.split('\n'); cnt = {}
+    for i, ln in enumerate(L):
+        if not pat.search(ln) or CIRC.search(ln): continue
+        for ln2 in [ln] + L[i + 1:i + 4] + L[max(0, i - 2):i]:   # 같은 줄 먼저, 표 칸이 줄을 나눠 쓰이면 아래 3줄·위 2줄
+            if CIRC.search(ln2): continue
+            for n in re.findall(r'(?<![\d.,(])(\d{1,3}(?:,\d{3})+|\d{3,6})(?![\d,]|\.\d|\s*[×xX㎡])', ln2):   # '(4,979× )' 같은 전체 면적은 뺌
+                v = int(n.replace(',', ''))
+                if v in (round(area), round(appr)) or abs(v - unit) / unit < 0.02: continue
+                if 0.08 <= v / unit <= 1.25 and v >= 300: cnt[v] = cnt.get(v, 0) + 1; break
+    return next(iter(cnt)) if cnt else None   # 문서 앞쪽(대상토지 개요 표)에서 처음 나온 값
 
 def lot_of(pnu):
     if not pnu or len(pnu) < 19: return None
@@ -171,6 +192,8 @@ def build(no, rows):
     title = f'{addr} (지목 {jm or "미상"}, 면적 {area_txt or "미상"})'
     kind = KIND.get(x.get('propertyTypeName'), x.get('propertyTypeName') or '공매')
     df = doc_facts(no, lot_of(x.get('pnu') or dt.get('pnu') or ''))
+    if df and x['track'] != 'A': df['pub'] = pub_of(df.get('text'), x.get('landArea'), x.get('appraisal'))
+    if df: df.pop('text', None)
     mk = market(x, (df['zone'][0] if df and len(df['zone']) == 1 else None))
     appr = x.get('appraisal'); mb = x.get('minBid')
     tr, trtxt = tax_rate(x, jm)
@@ -266,7 +289,7 @@ def build(no, rows):
        '압류재산 공매 — 토지거래허가 면제, 부가세 없음(일반)' + (' · 관리비 공용부분 3년 승계' if x['track'] == 'A' else '') if x.get('propertyTypeName') == '압류재산' else '신탁·파산·국공유 — 토지거래허가·부가세·관리비 전액 여부 공고문 확인')
     pubv = df['pub'] if df else None
     ck(23, '공시가·취득세·명의', 'wait' if x['track'] == 'A' or not pubv else 'ok',
-       (f'개별공시지가 ㎡당 {pubv:,}원(감정서 표 자동 추출 — 확인 필요) × {la:g}㎡ = {man(pubv * la)}' if pubv and la and x['track'] != 'A' else '공시가 미확인(이 클라우드는 공시가 조회 불가)') + f' · 취득세 {trtxt}')
+       (f'개별공시지가 ㎡당 {pubv:,}원(감정서 본건 줄에서 읽음) × {la:g}㎡ = {man(pubv * la)}' if pubv and la and x['track'] != 'A' else '공시가 미확인(이 클라우드는 공시가 조회 불가)') + f' · 취득세 {trtxt}')
     ck(24, '시세', 'ok' if mk['ok'] else 'wait', mk['txt'] if mk['ok'] else f'시세 미확정 — {mk["why"]}')
     cur = future[0] if future else x
     if not cur.get('minBid'): cur = dict(cur, minBid=0)
@@ -384,7 +407,7 @@ def build(no, rows):
             '형상·지세': (df['shape'] if df and df['shape'] else '미상'),
             '감정가': f'{man(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"})' if appr else '없음',
             '지금 최저가': f'{man(cur["minBid"])}' + (f' (감정 {ratio * 100:.0f}%)' if ratio else '') + f' · {cur["round"]}회차 {md(d10(cur["bidEnd"]))}',
-            '공시지가': (f'㎡당 {pubv:,}원 × {la:g}㎡ ≈ {man(pubv * la)} (자동 추출 — 확인)' if pubv and la and x['track'] != 'A' else '미확인'),
+            '공시지가': (f'㎡당 {pubv:,}원 × {la:g}㎡ ≈ {man(pubv * la)} (감정서)' if pubv and la and x['track'] != 'A' else '미확인'),
             '시세': mk['txt'] if mk['ok'] else f'미확정 — {mk["why"]}',
             '권리·임차': (rights_txt[:70] + ' / ' + lease_txt[:70]),
         },
