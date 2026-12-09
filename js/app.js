@@ -198,8 +198,8 @@ const Tabs = {
       on('zbNext', () => App.go('quick'));
       on('zbSnap', () => { const b = $('#btnSnapZone'); if (b) b.click(); });
       on('zbRoad', () => { const b = $('#btnRoadCut'); if (b) b.click(); });
-      on('zbDone', () => {
-        if (holes && !confirm(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?`)) return;
+      on('zbDone', async () => {
+        if (holes && !(await askYes(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?\n빈칸은 [필지 더 넣기·빼기]로 채울 수 있습니다.`, '그대로 마치기', '돌아가기'))) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); App.go('quick');
       });
     },
@@ -274,8 +274,8 @@ const Tabs = {
       box.innerHTML = `<div style="border:1px solid #c9d3dc;border-radius:8px;padding:8px 12px;margin-bottom:12px;background:#f7f9fb">${areaLine}${act}</div>`;
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
       on('btnAddrAdd', () => { const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(!MapView.picking); this.refresh(); });
-      on('btnZoneDone', () => {
-        if (holes && !confirm(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?`)) return;
+      on('btnZoneDone', async () => {
+        if (holes && !(await askYes(`구역 안에 빈칸이 ${holes}곳 있습니다. 그대로 구역 지정을 마칠까요?\n빈칸은 [필지 더 넣기·빼기]로 채울 수 있습니다.`, '그대로 마치기', '돌아가기'))) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); this.refresh();
       });
       on('btnZoneReopen', () => { S.area.confirmedSig = ''; App.persist(); MapView.setPicking(true); this.refresh(); });
@@ -437,7 +437,8 @@ const Tabs = {
       const key = zoneKey(S.area.geojson);
       if (this.declinedKey === key) return;
       const hasAuto = S.lands.some(l => l.pnu) || S.buildings.some(b => b.auto);
-      if (hasAuto && !confirm('구역이 바뀌었습니다. 조서를 지금 구역 기준으로 다시 불러올까요? (직접 입력한 행은 유지)')) {
+      const yes = !hasAuto || await (window.JbsProject && JbsProject.askYes ? JbsProject.askYes('구역이 바뀌었습니다', '조서를 지금 구역 기준으로 다시 불러올까요? 직접 입력한 행은 그대로 둡니다.', '다시 불러오기', '그대로 두기') : Promise.resolve(confirm('구역이 바뀌었습니다. 조서를 지금 구역 기준으로 다시 불러올까요? (직접 입력한 행은 유지)')));
+      if (!yes) {
         this.declinedKey = key;
         this.sync();
         return;
@@ -1471,10 +1472,10 @@ async function adoptProjectZone() {
   App.go('area');
   await new Promise(r => setTimeout(r, 300));   // 지도가 그려진 뒤
   MapView._placeReset = false;
-  if (!MapView.setZoneGeo({ type: 'Feature', properties: {}, geometry: mz.g }, '다른 화면 구역', '다른 화면 구역', true)) return;
+  if (!(await MapView.setZoneGeo({ type: 'Feature', properties: {}, geometry: mz.g }, '다른 화면 구역', '다른 화면 구역', true))) return;
   // 띠는 바로(필지·조서 다시 불러오기는 브이월드라 몇 초 걸림). 위치가 바뀌어 설정을 초기화했으면 그 띠(되돌리기 = 예전 사업 통째로)를 그대로 둠
   if (!MapView._placeReset) JbsProject.noteAdopted(`${JbsProject.fromName(mz.from)} 화면에서 ${mz.at}에 바꾼 구역계로 이 화면 구역을 맞췄습니다. 필지·조서를 다시 불러옵니다.`, prev ? async () => {
-    if (MapView.setZoneGeo(prev, '예전 구역', '예전 구역', true)) { await MapView.importArea({ silent: true }); App.update(true); }
+    if (await MapView.setZoneGeo(prev, '예전 구역', '예전 구역', true)) { await MapView.importArea({ silent: true }); App.update(true); }
   } : null);
   await MapView.importArea({ silent: true });
   App.update(true);

@@ -167,6 +167,19 @@
     setTimeout(() => { try { applyHere(clean(read().name)); } catch (e) { /* 무시 */ } }, 0);
   }
   // 이름 묻기 — 브라우저 기본 prompt()는 앱 안 브라우저 등에서 막혀 [새 사업]이 아무 반응 없던 문제(2026-12-09) → 화면 안 입력 창
+  // 확인 창(예/아니오) — 브라우저 기본 confirm()이 막힌 곳에서 '아니오'로 조용히 넘어가던 문제(2026-12-09, 구역을 다시 그려도 조서가 안 바뀜)
+  function askYes(title, note, yes, no) {
+    return new Promise(res => {
+      const w = document.createElement('div'); w.id = 'jbsAsk';
+      w.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:14px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif';
+      w.innerHTML = `<div style="background:#fff;color:#1d2a33;border-radius:12px;padding:18px 20px;width:min(460px,calc(100vw - 32px));box-shadow:0 10px 30px rgba(0,0,0,.25)"><b style="font-size:16px">${title}</b><div style="color:#5b6670;font-size:13px;margin:4px 0 12px">${note || ''}</div><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" data-y="0" style="padding:6px 14px;border:1px solid #b8c2cc;background:#fff;border-radius:8px;cursor:pointer">${no || '아니오'}</button><button type="button" data-y="1" style="padding:6px 14px;border:0;background:#c2410c;color:#fff;border-radius:8px;cursor:pointer">${yes || '예'}</button></div></div>`;
+      const done = v => { w.remove(); res(v); };
+      w.querySelectorAll('[data-y]').forEach(b => { b.onclick = () => done(b.dataset.y === '1'); });
+      w.addEventListener('keydown', e => { if (e.key === 'Escape') done(false); });
+      document.body.appendChild(w); w.querySelector('[data-y="1"]').focus();
+    });
+  }
+  JbsProject.askYes = askYes;
   function ask(title, note, def) {
     return new Promise(res => {
       const w = document.createElement('div'); w.id = 'jbsAsk';

@@ -265,3 +265,11 @@ function wheelOnClick(map) {
   if (!el.title) el.title = '지도를 한 번 누르면 마우스 휠로 확대·축소됩니다(Ctrl+휠은 바로)';
   return map;
 }
+
+// 예/아니오 확인 — 브라우저 기본 confirm()이 막힌 창(앱 안 브라우저 등)에서 '아니오'로 조용히 넘어가지 않게 화면 안 창을 씀(2026-12-09)
+//  첫 줄 = 제목, 나머지 줄 = 설명. JbsProject가 없으면 예전 confirm
+function askYes(msg, yes, no) {
+  const [t, ...rest] = String(msg).split('\n');
+  if (window.JbsProject && JbsProject.askYes) return JbsProject.askYes(t, rest.join('<br>'), yes, no);
+  return Promise.resolve(confirm(msg));
+}

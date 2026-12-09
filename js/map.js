@@ -416,11 +416,11 @@ const MapView = {
   },
 
   // 예시 데이터가 남아 있으면 지울지 한 번 물어봄 (필지 선택·구역 불러오기·지번 구역 만들기 시작 전)
-  askClearSample() {
+  async askClearSample() {
     const r = sampleRows();
     if (this.sampleAsked || (!r.lands.length && !r.buildings.length)) return;
     this.sampleAsked = true;
-    if (confirm(`예시 데이터(가상 필지 ${r.lands.length}개${r.buildings.length ? `·건축물 ${r.buildings.length}동` : ''})가 남아 있습니다. 지우고 시작할까요?`)) clearSampleRows();
+    if (await askYes(`예시 데이터(가상 필지 ${r.lands.length}개${r.buildings.length ? `·건축물 ${r.buildings.length}동` : ''})가 남아 있습니다. 지우고 시작할까요?`)) clearSampleRows();
   },
 
   // 구역계 안의 필지·건축물을 한꺼번에 토지조서·건축물조서로 불러오기
@@ -431,7 +431,7 @@ const MapView = {
     const msg = opts.msg || $('#pickMsg') || {};
     if (!S.area.geojson) { alert('먼저 지도에 구역계를 그려 주세요.'); return false; }
     if (this.importing) return false;
-    this.askClearSample();
+    await this.askClearSample();
     // 진행 문구는 2단계(#pickMsg)와 3단계 상단에 같이
     const outs = [...new Set([msg, $('#pickMsg'), $('#surveySyncMsg')].filter(Boolean))];
     const say = t => outs.forEach(o => { o.textContent = t; });
@@ -439,7 +439,7 @@ const MapView = {
     const prog = (step, label, done, total, after) => { const h = ZoneUI.progressHtml({ step, steps: 3, label, done, total, after }); outs.forEach(o => { o.innerHTML = h; }); };
     const autoLands = S.lands.filter(l => l.pnu).length;
     const autoBldgs = S.buildings.filter(b => b.auto).length;
-    if (!opts.silent && (autoLands || autoBldgs) && !confirm(`이미 지도에서 불러온 필지 ${autoLands}개, 건축물 ${autoBldgs}동이 있습니다. 구역계 기준으로 다시 불러올까요?\n(직접 입력한 행은 그대로 둡니다)`)) return false;
+    if (!opts.silent && (autoLands || autoBldgs) && !(await askYes(`이미 지도에서 불러온 필지 ${autoLands}개, 건축물 ${autoBldgs}동이 있습니다. 구역계 기준으로 다시 불러올까요?\n(직접 입력한 행은 그대로 둡니다)`, '다시 불러오기', '그대로 두기'))) return false;
     const zone = S.area.geojson;
     if (!opts.silent) this.remember('필지·건축물 다시 불러오기');
     this.importing = true;
@@ -514,7 +514,7 @@ const MapView = {
   // 필지 클릭: 토지조서에 없으면 추가, 있으면 제거
   async pick(latlng) {
     const msg = $('#pickMsg');
-    this.askClearSample();
+    await this.askClearSample();
     msg.textContent = '필지 정보를 불러오는 중…';
     try {
       const f = await VWorld.parcelAt(latlng.lat, latlng.lng);
@@ -629,15 +629,15 @@ const MapView = {
       catch (e) { msg.textContent = `${f.name}을(를) 읽지 못했습니다: ${e.message}`; return; }
       if (r.error) { msg.textContent = r.error; return; }
       msg.textContent = '';
-      if (this.setZoneGeo(r.fc, 'CAD 구역계', 'CAD 파일')) $('#jibunMsg').textContent = ZoneKit.dxfNote(r, f.name);
+      if (await this.setZoneGeo(r.fc, 'CAD 구역계', 'CAD 파일')) $('#jibunMsg').textContent = ZoneKit.dxfNote(r, f.name);
       return;
     }
     let gj;
     try { gj = JSON.parse(await f.text()); } catch (e) { alert('GeoJSON 파일을 읽을 수 없습니다.'); return; }
-    this.setZoneGeo(gj, '구역계 파일', '파일');
+    await this.setZoneGeo(gj, '구역계 파일', '파일');
   },
   // GeoJSON(면) → 구역계로 바꿈. what: 안내 문구용 이름, src: 확인 창 문구('파일'·'/arch 구역' 등)
-  setZoneGeo(gj, what, src, force) {
+  async setZoneGeo(gj, what, src, force) {
     const polys = [];
     const take = g => {
       if (!g) return;
@@ -647,7 +647,7 @@ const MapView = {
     };
     take(gj);
     if (!polys.length) { alert(`${src}에 면(Polygon) 도형이 없습니다.`); return false; }
-    if (S.area.geojson && !force && !confirm(`지금 구역계를 ${src}의 경계로 바꿀까요?`)) return false;
+    if (S.area.geojson && !force && !(await askYes(`지금 구역계를 ${src}의 경계로 바꿀까요?`, '바꾸기', '그대로 두기'))) return false;
     const merged = safeUnion(polys);
     this.remember(`${what} 불러오기`);
     S.area.roughGeo = null;
@@ -684,7 +684,7 @@ const MapView = {
   async zoneFromTool(key, force) {
     const it = this.toolZones().find(x => x.key === key);
     if (!it) { alert('고른 구역을 찾지 못했습니다.'); return false; }
-    if (!this.setZoneGeo(it.geo, `${it.from} 구역 '${it.name}'`, `${it.from} 구역`, force)) return false;
+    if (!(await this.setZoneGeo(it.geo, `${it.from} 구역 '${it.name}'`, `${it.from} 구역`, force))) return false;
     if (!S.meta.name || S.meta.name === '새 정비사업') { S.meta.name = it.name.replace(/^정비계획 검토 /, ''); const nm = document.querySelector('[data-bind="meta.name"]'); if (nm) nm.value = S.meta.name; }
     await this.importArea(force ? { silent: true } : {});
     return true;
@@ -731,8 +731,8 @@ const MapView = {
     const msg = $('#jibunMsg');
     if (!VWorld.enabled) { msg.textContent = '브이월드 인증키가 있어야 지번으로 필지를 찾을 수 있습니다.'; return; }
     if (!ZoneKit.items(items).length) { msg.textContent = '지번이 없습니다. 한 줄에 하나씩 넣어 주세요. 예: 387, 388-1, 산12'; return; }
-    if (S.area.geojson && !confirm('지금 그려진 구역계를 지번 목록의 필지로 바꿀까요?')) return;
-    this.askClearSample();
+    if (S.area.geojson && !(await askYes('지금 그려진 구역계를 지번 목록의 필지로 바꿀까요?', '바꾸기', '그대로 두기'))) return;
+    await this.askClearSample();
     this.remember('지번 목록으로 구역계');
     const { found, report, count } = await ZoneKit.findByJibuns(items, base, t => { msg.textContent = t; });
     await this.buildZone(found, report, opts, `지번 ${count}개 → `);
@@ -744,8 +744,8 @@ const MapView = {
     const msg = $('#jibunMsg');
     if (!VWorld.enabled) { msg.textContent = '브이월드 인증키가 있어야 합니다.'; return; }
     if (!ZoneKit.items(items).length) { msg.textContent = '토지조서 지번을 넣거나 "엑셀·CSV에서 지번 읽기"로 조서 파일을 고르세요.'; return; }
-    if (S.area.geojson && !confirm('지금 구역계를 제출 조서의 필지 경계로 바꿔 검토할까요?')) return;
-    this.askClearSample();
+    if (S.area.geojson && !(await askYes('지금 구역계를 제출 조서의 필지 경계로 바꿔 검토할까요?', '바꾸기', '그대로 두기'))) return;
+    await this.askClearSample();
     this.remember('제출 조서 폐합 검토');
     const { found, report } = await ZoneKit.findByJibuns(items, base, t => { msg.textContent = t; });
     let r = null;
@@ -763,7 +763,7 @@ const MapView = {
     const msg = $('#jibunMsg');
     if (!VWorld.enabled) { msg.textContent = '브이월드 인증키가 있어야 합니다.'; return; }
     if (!ZoneKit.items(items).length || !(target > 0)) { msg.textContent = '위치 지번(한 줄에 하나)과 목표 면적(㎡)을 넣어 주세요.'; return; }
-    this.askClearSample();
+    await this.askClearSample();
     this.remember('위치 지번+면적으로 구역 추정');
     this._noHist = true;
     const r = await ZoneKit.roughFromAnchors(items, base, target, opts.threshold || 0.5, t => { msg.textContent = t; });
@@ -783,7 +783,7 @@ const MapView = {
     const msg = $('#jibunMsg');
     if (!VWorld.enabled) { msg.textContent = '브이월드 인증키가 있어야 필지에 맞출 수 있습니다.'; return; }
     if (!S.area.geojson) { msg.textContent = '먼저 지도 왼쪽 다각형 도구로 구역을 대략 그려 주세요.'; return; }
-    this.askClearSample();
+    await this.askClearSample();
     if (!this._noHist) this.remember('그린 구역을 필지에 맞추기');
     const rough = JSON.parse(JSON.stringify(S.area.geojson));
     S.area.roughGeo = rough;   // 맞추기 전에 그린 선 — 경계 도로 정리에서 '처음 그린 선대로'로 씀(2026-12-09)
