@@ -147,7 +147,14 @@ const VW = {
     }
     return null;
   },
+  // 인천 옛 구 이름(서구·중구·동구)이면 새 구 이름으로도 찾음(2026. 7. 1. 개편 — js/zonekit.js VWorld.renamedQueries)
   async search(q) {
+    const r = await this.search1(q);
+    if (r || !(typeof VWorld !== 'undefined' && VWorld.renamedQueries)) return r;
+    for (const q2 of VWorld.renamedQueries(q)) { const r2 = await this.search1(q2); if (r2) return r2; }
+    return null;
+  },
+  async search1(q) {
     for (const category of ['parcel', 'road']) {
       const d = await jsonp('https://api.vworld.kr/req/search', { service: 'search', request: 'search', version: '2.0', crs: 'EPSG:4326', size: 5, page: 1, query: q, type: 'address', category, format: 'json', errorformat: 'json', key: this.key, domain: location.origin });
       const r = d && d.response;

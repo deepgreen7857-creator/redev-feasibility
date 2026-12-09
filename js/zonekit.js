@@ -24,7 +24,24 @@ const VWorld = {
   get domain() { return location.origin; },
 
   // 주소 검색. category: 'parcel'(지번) | 'road'(도로명), type: 'address' | 'place'
+  // 인천 행정구역 개편(2026. 7. 1.): 옛 서구 → 서해구·검단구, 중구 → 제물포구·영종구, 동구 → 제물포구.
+  //  고시문·조서는 대부분 옛 구 이름이라 브이월드가 0건을 돌려줌(2026-12-09 가정동 520-25 시험) → 0건이면 새 구 이름으로 다시 찾음
+  INCHEON_RENAME: { 서구: ['서해구', '검단구'], 중구: ['제물포구', '영종구'], 동구: ['제물포구'] },
   async search(query, type = 'address', category = 'parcel') {
+    const r = await this.search1(query, type, category);
+    if (r.length) return r;
+    for (const q of this.renamedQueries(query)) {
+      const r2 = await this.search1(q, type, category);
+      if (r2.length) return r2;
+    }
+    return r;
+  },
+  // 옛 구 이름이 든 주소 → 새 구 이름으로 바꾼 주소들(없으면 [])
+  renamedQueries(query) {
+    const m = String(query).match(/^(.*?인천(?:광역시)?\s+)(서구|중구|동구)(\s.*)$/);
+    return m ? this.INCHEON_RENAME[m[2]].map(to => m[1] + to + m[3]) : [];
+  },
+  async search1(query, type = 'address', category = 'parcel') {
     const p = {
       service: 'search', request: 'search', version: '2.0', crs: 'EPSG:4326',
       size: 8, page: 1, query, type, format: 'json', errorformat: 'json', key: this.key, domain: this.domain,
