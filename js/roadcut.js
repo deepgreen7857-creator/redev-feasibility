@@ -186,6 +186,12 @@ const LotCut = {
 // 대지는 필지 경계 그대로가 원칙이고, "지금 구역선대로"를 고를 때만 잘림(분할 측량 필요 표시).
 const RoadCut = {
   ROAD: ['도', '구', '천'],
+  // 고른 방식이 이 필지에 없을 때(예: '남은 도로도 처음 그린 선대로'인데 그 도로는 처음 선과 지금 선이 같아 'drawn'이 없음) 가까운 방식으로
+  //  2026-12-09 가정동 시험 — 없을 때 apply가 오류로 멈춰 '구역계를 다시 그리는 중…'에서 끝나지 않았음
+  fixChoice(it) {
+    if (it.opts[it.choice]) return;
+    it.choice = it.choice === 'drawn' && it.opts.line ? 'line' : it.opts.center ? 'center' : Object.keys(it.opts)[0];
+  },
   LABEL: { center: '중심선까지', whole: '도로 전체', include: '필지 전체 넣기', none: '빼기', line: '지금 구역선대로', drawn: '처음 그린 선대로' },
   items: [], i: 0, layer: null, panel: null,
 
@@ -369,6 +375,7 @@ const RoadCut = {
       it.opts = this.options(it);
       if (it.choice === 'center' && !it.opts.center.geom && it.opts.center.note) it.choice = 'line';
     }
+    this.fixChoice(it);
     this.zoom(it);
     this.draw(it);
     this.render(it);
@@ -443,6 +450,10 @@ const RoadCut = {
   },
 
   async apply() {
+    try { await this.apply1(); }
+    catch (e) { this.stop(); $('#jibunMsg').textContent = '경계 정리를 적용하지 못했습니다(구역계는 그대로): ' + e.message; }
+  },
+  async apply1() {
     const msg = $('#jibunMsg');
     const items = this.items;
     for (let k = 0; k < items.length; k++) {
@@ -451,6 +462,7 @@ const RoadCut = {
       await new Promise(r => setTimeout(r, 10));
       items[k].opts = this.options(items[k]);
     }
+    items.forEach(it => this.fixChoice(it));
     this.panel.innerHTML = '<div class="rc-head">구역계를 다시 그리는 중…</div>';
     await new Promise(r => setTimeout(r, 10));
 
