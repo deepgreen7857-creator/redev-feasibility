@@ -139,9 +139,11 @@ const LotCut = {
       const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(fill).filter(p => turf.area(turf.polygon(p)) >= 5);
       merged = polys.length === 1 ? turf.polygon(polys[0]) : turf.multiPolygon(polys);
     }
+    const inSync = !(Tabs.survey && Tabs.survey.stale());   // 자르기 전 조서가 구역과 맞았으면, 아래에서 조서를 직접 고치므로 자른 뒤에도 맞음
     MapView.items.clearLayers();
     if (merged) L.geoJSON(merged, { style: ZONE_STYLE }).eachLayer(l => MapView.items.addLayer(l));
     MapView.save();
+    if (inSync && S.area.geojson) S.area.importedKey = zoneKey(S.area.geojson);
 
     // 토지조서: 편입 조각 면적으로, 건축물은 편입 조각 위에 있는 것만
     const had = S.lands.findIndex(l => l.pnu === pnu);
@@ -480,9 +482,12 @@ const RoadCut = {
     let polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(fill).filter(p => turf.area(turf.polygon(p)) >= 5);
     merged = polys.length === 1 ? turf.polygon(polys[0]) : turf.multiPolygon(polys);
 
+    // 정리 전 조서가 구역과 맞았으면 정리 뒤에도 맞음(아래에서 조서를 직접 고침) — 바로 '조서를 다시 불러올까요?'를 묻던 문제(2026-12-09)
+    const inSync = !(Tabs.survey && Tabs.survey.stale());
     MapView.items.clearLayers();
     L.geoJSON(merged, { style: ZONE_STYLE }).eachLayer(l => MapView.items.addLayer(l));
     MapView.save();
+    if (inSync && S.area.geojson) S.area.importedKey = zoneKey(S.area.geojson);
 
     // 토지조서: 일부 편입은 편입 면적으로, 뺀 필지는 조서에서 빼고, 새로 넣은 작은 필지는 건축물도
     const r1 = x => Math.round(x * 10) / 10;
