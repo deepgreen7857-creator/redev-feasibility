@@ -48,7 +48,7 @@ Object.assign(Tabs, {
       const stat = `<span class="zb-stat">구역 면적 <b>${fmt(area)}㎡</b> (${fmt(area / 3.305785)}평) · 필지 <b>${fmt(nL)}</b>개${holes ? ` · <span class="warn">빈칸 ${holes}곳</span>` : ''}${this.zonePieces() > 1 ? ` · <span class="warn">떨어진 덩어리 ${this.zonePieces()}개</span>` : ''}</span>`;
       let act;
       const rep = !!this.parcelParts();
-      if (MapView.picking) act = `<span class="note">지도에서 필지를 누르거나 지번을 적어 넣으세요</span><input id="zbJibun" placeholder="지번 (예: 521-3, 522-1)" style="width:170px;padding:4px 6px;border:1px solid #b8c2cc;border-radius:6px"><button class="btn small" id="zbJibunAdd">넣기</button><button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
+      if (MapView.picking) act = `<span class="note">지도에서 필지를 누르거나 지번을 적어 넣으세요</span><input id="zbJibun" placeholder="지번 (예: 521-3, 522-1)" style="width:170px;padding:4px 6px;border:1px solid #b8c2cc;border-radius:6px"><button class="btn small" id="zbJibunAdd">넣기</button>${rep ? '<button class="btn small" id="zbEdge">끝 지번 찍기</button>' : ''}<button class="btn small on" id="zbPickEnd">필지 넣고 빼기 끝내기</button>`;
       else if (done) act = `<span class="good">✓ 구역 지정 완료</span><button class="btn small" id="zbReopen">필지 다시 고치기</button><button class="btn small primary" id="zbNext">다음: 빠른 사업성 →</button>`;
       // 2026-12-09: 구역을 그린 뒤 [필지에 맞추기]·[경계 도로 정리]가 '구역 만들기' 탭의 닫힌 '고급' 안에만 있어 찾기 어렵던 것 → 막대에도
       else act = (S.area.roughGeo ? '' : `<button class="btn small" id="zbSnap" title="그린 선에 50% 이상 들어간 필지로 구역계를 다시 그립니다">필지에 맞추기</button>`)

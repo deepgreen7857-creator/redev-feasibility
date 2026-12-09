@@ -109,8 +109,19 @@ const ZoneGrow = {
   async edgeStart() {
     const pp = Tabs.area.parcelParts(), pt = this.repPt();
     if (!pp || !pt) { App.go('overview'); return; }
+    // 이미 구역(예: 추정한 덩어리)이 있으면 비우고 대표 지번만 남긴 채 시작할지 물음(2026-12-10 사용자 '덩어리가 이미 들어있잖아')
+    if (S.area.geojson) {
+      const clear = await askYes(`지금 구역을 비우고 대표 지번부터 시작할까요?\n지금 구역(${fmt(turf.area(S.area.geojson))}㎡)이 지도에 남아 있으면 끝 지번으로 새로 잡는 구역과 헷갈립니다. 비워도 [취소](↶)로 되돌릴 수 있습니다.`, '비우고 시작', '지금 구역 그대로 두고 찍기');
+      if (clear) {
+        MapView.remember('끝 지번 찍기 — 지금 구역 비움');
+        MapView.items.clearLayers(); S.area.geojson = null; S.area.drawnArea = 0; S.area.importedKey = '';
+        S.area.roughGeo = null; S.area.confirmedSig = null; S.lands = S.lands.filter(l => !l.pnu); S.buildings = S.buildings.filter(b => !b.auto);
+        MapView.drawParcels(); App.update(true); App.persist();
+      }
+    }
     const { found } = await ZoneKit.findByJibuns([pp.jibun], pp.base, () => {});
     this.rep = [...new Map(found).values()].find(x => x && x.geometry) || null;
+    if (this.rep && MapView.map) MapView.map.fitBounds(L.geoJSON(this.rep).getBounds(), { maxZoom: 17 });
     this.edgeOn = true; this.edges = []; MapView.setPicking(false);
     this.draw(); Tabs.area.refresh();
     this.say(`대표 지번 ${pp.jibun}에서 시작합니다. 구역의 맨 끝 필지를 차례로 누르세요(지번을 적어도 됩니다). 3개부터 구역 모양이 나옵니다.`);

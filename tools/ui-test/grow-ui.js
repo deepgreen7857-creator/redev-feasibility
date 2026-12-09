@@ -54,7 +54,10 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
     ZoneKit.findByJibuns = async items => ({ found: new Map(items.map(j => { const f = G.find(g => g.properties.jibun.startsWith(j + ' ')); return [f.properties.pnu, f]; })), report: [], count: items.length });
     S.meta.parcel = '인천광역시 서해구 가정동 11'; S.meta.addrPt = [126.7 + 0.0003, 37.6 + 0.0003];
   });
-  await pg.evaluate(() => ZoneGrow.edgeStart()); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { ZoneGrow.edgeStart(); }); await pg.waitForSelector('#jbsAsk', { timeout: 4000 });
+  check('구역이 있으면 비우고 시작할지 물음', /비우고 시작/.test(await pg.evaluate(() => document.getElementById('jbsAsk').innerText)), true);
+  await pg.click('#jbsAsk [data-y="1"]'); await pg.waitForTimeout(600);
+  check('비우면 구역·조서 필지 없음', await pg.evaluate(() => [!!S.area.geojson, S.lands.length]), [false, 0]);
   check('끝 지번 찍기 시작 → 막대에 끝 지번 칸', await pg.evaluate(() => [ZoneGrow.edgeOn, !!document.getElementById('zbEdgeMake')]), [true, true]);
   await pg.evaluate(async () => { for (const [i, j] of [[0, 0], [2, 0], [2, 2]]) await ZoneGrow.edgeClick({ lat: 37.6 + (j + 0.5) * 0.0002, lng: 126.7 + (i + 0.5) * 0.0002 }); });
   await pg.fill('#zbJibun', '02'); await pg.click('#zbJibunAdd'); await pg.waitForTimeout(800);
