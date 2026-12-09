@@ -43,7 +43,31 @@ const Quick = {
     if (App.current === 'quick') Tabs.quick.refresh();
   },
   far() { return this.FAR || this.FALLBACK_FAR; },
-  zones() { return Object.keys(this.far().by_zone); },
+  // 구역에 용도지역이 섞여 있으면 '현황 가중' — 용도지역별 면적(S.meta.zoningShares, 용도지역도와 겹쳐 셈)으로 기준·허용·상한 용적률을 가중평균
+  //  국토계획법 제84조①: 가장 작은 부분이 330㎡ 이하면 가중평균, 넘으면 부분별 적용 — 부분별 적용도 구역 전체 연면적 합은 가중평균과 같음(2026-12-10)
+  MIX: '현황_가중',
+  zoneKeyStrict(z) { z = String(z || ''); if (/상업|녹지|관리|농림|보전/.test(z) || (/공업/.test(z) && !/준공업/.test(z))) return null; return /주거|준공업/.test(z) ? this.zoneKey(z) : null; },
+  mixZone() {
+    const sh = ((typeof S !== 'undefined' && S.meta && S.meta.zoningShares) || []).filter(x => x.a >= 1);
+    const F = this.far().by_zone, parts = [], other = [];
+    sh.forEach(x => { const k = this.zoneKeyStrict(x.z); if (k && F[k]) parts.push({ z: x.z, k, a: x.a }); else other.push(x); });
+    const t = parts.reduce((a, x) => a + x.a, 0);
+    if (new Set(parts.map(x => x.k)).size < 2 || !t) return null;
+    const w = f => Math.round(parts.reduce((a, x) => a + F[x.k][f] * x.a, 0) / t * 10) / 10;
+    parts.forEach(x => { x.pct = x.a / t * 100; });
+    // 제84조① 가장 작은 부분 ≤ 330㎡(영 제94조) → 전체에 가중평균, 아니면 부분별 적용(③ 녹지가 끼면 녹지가 작은 부분 ≤ 330㎡일 때만 ①)
+    const all = sh.slice().sort((a, b) => a.a - b.a), least = all[0];
+    const green = sh.some(x => /녹지/.test(x.z)), greenSmall = green && /녹지/.test(least.z) && least.a <= 330;
+    const mode = least.a <= 330 && (!green || greenSmall) ? 'avg' : 'parts';
+    const largest = sh.slice().sort((a, b) => b.a - a.a)[0];
+    return { base: w('base'), allowed: w('allowed'), max: w('max'), parts, other, mode, least, largest };
+  },
+  zoneLabel(z) {
+    if (z !== this.MIX) return String(z || '').replace(/_/g, ' ');
+    const m = this.mixZone(); if (!m) return '현황 용도지역';
+    return (m.mode === 'avg' ? '현황 가중평균(' : '현황 부분별 합산(') + m.parts.filter(x => x.pct >= 1).map(x => `${x.k.replace('일반주거지역', '').replace(/_/g, ' ')} ${Math.round(x.pct)}%`).join('·') + ')';
+  },
+  zones() { return (this.mixZone() ? [this.MIX] : []).concat(Object.keys(this.far().by_zone)); },
   zoneKey(z) {
     z = String(z || '');
     if (/준공업/.test(z)) return '준공업지역_공동주택';
@@ -62,19 +86,21 @@ const Quick = {
     const pk = (S.lands || []).map(l => String(l.pnu || '')).find(k => /^\d{19}$/.test(k)); if (pk) JbsFeas.setRegion(pk);
     const A = JbsFeas.get();
     // 용도지역은 개요(주소 검색·구역계로 자동 판정)를 따라감. 이 화면에서 직접 고른 뒤에는 그대로 둠(zoneManual)
-    const syncZone = () => { if (!q.zoneManual && S.meta.zoning && q.zoneSrc !== S.meta.zoning) { q.zone = this.zoneKey(S.meta.zoning); q.zoneSrc = S.meta.zoning; } };
+    // 용도지역이 섞였으면 '현황 가중'을 기본으로(2026-12-10). 출처 지문에 면적 비율까지 넣어 구역이 바뀌면 다시 맞춤
+    const src = () => (S.meta.zoning || '') + '|' + (S.meta.zoningShares || []).map(x => x.z + ':' + Math.round(x.a / 100)).join(',');
+    const syncZone = () => { if (!q.zoneManual && S.meta.zoning && q.zoneSrc !== src()) { q.zone = this.mixZone() ? this.MIX : this.zoneKey(S.meta.zoning); q.zoneSrc = src(); } if (q.zone === this.MIX && !this.mixZone()) q.zone = this.zoneKey(S.meta.zoning); };
     // 조합원 수도 처음 연 때 값에 고정되던 것 → 구역·조서(건축물 전유 호수·건물 없는 대지·소유자 수)로 다시 추정. 직접 고치면 유지(membersManual)
     const syncMembers = () => { if (q.membersManual) return; try { const m = Math.round(num(Assume.defaults().members)); if (m > 0 && m !== num(q.members)) q.members = m; } catch (e) { /* 조서 없음 */ } };
     if (q.init && !q.farStepV2) { q.farStepV2 = true; if (q.farStep === 'calc') q.farStep = 'base'; }   // 1회차는 기준용적률에서 출발(2026-11-07) — 예전 기본값(산식)을 한 번만 바꿈
     if (q.init) { if (!q.infraLevel) q.infraLevel = 'avg'; syncZone(); syncMembers(); this.FEAS_KEYS.forEach(k => { q[k] = A[k]; }); return q; }
     const a = Assume.defaults();
     Object.assign(q, {
-      init: true, farStepV2: true, zone: this.zoneKey(S.meta.zoning), farStep: 'base', farCustom: 250, infraLevel: 'avg', infraPct: 25,
+      init: true, farStepV2: true, zone: this.mixZone() ? this.MIX : this.zoneKey(S.meta.zoning), farStep: 'base', farCustom: 250, infraLevel: 'avg', infraPct: 25,
       mix59: 40, sizePct: 100, rentRatio: a.rentRatio, members: a.members, avgLand: 0,
       generalPrice: a.generalPrice, memberRatio: a.memberRatio, conPrice: a.conPrice, etcPct: a.etcPct,
       priorMul: a.priorMul, gfaFactor: a.gfaFactor, resRatio: a.resRatio, rentPrice: a.rentPrice, shopPrice: a.shopPrice, target: 100,
     });
-    q.zoneSrc = S.meta.zoning || '';
+    q.zoneSrc = src();
     this.FEAS_KEYS.forEach(k => { q[k] = A[k]; });
     return q;
   },
@@ -109,7 +135,7 @@ const Quick = {
 
   // 용적률: 기준·허용·산식(상한 이내)·직접
   farOf(q, s) {
-    const F = this.far(), z = F.by_zone[q.zone] || F.by_zone['제2종일반주거지역'];
+    const F = this.far(), z = (q.zone === this.MIX && this.mixZone()) || F.by_zone[q.zone] || F.by_zone['제2종일반주거지역'];
     const coef = num((F.max_incentive_formula || {}).public_facility_build) || 1.5;
     const site = Calc.siteArea(s), infra = site * num(q.infraPct) / 100, lot = site - infra, old = this.existingInfra(s);
     const pa = Math.max(0, infra - old);
@@ -479,7 +505,7 @@ tr.sum th, tr.sum td { background: #eef1f3; font-weight: 700; }
 ${(() => { const rd = this.refDiff(); return rd ? `<h2>1-1. 실제 사례(고시)와 차이</h2>${this.refHtml(rd, true)}` : ''; })()}
 <h2>2. 구역 개요</h2>
 <table><tr><th class="k">구역 면적</th><td>${fmt(site)}㎡ (${fmt(site / PY)}평)</td></tr>
-<tr><th class="k">용도지역</th><td>${esc(String(q.zone || '').replace(/_/g, ' '))}</td></tr>
+<tr><th class="k">용도지역</th><td>${esc(Quick.zoneLabel(q.zone))}</td></tr>
 <tr><th class="k">토지등소유자(조합원) 수</th><td>${fmt(q.members)}명</td></tr>
 <tr><th class="k">필지 수</th><td>${fmt(S.lands.length)}필지${S.lands.length ? '' : ' (토지조서 없음 — 종전자산은 평균 공시지가로 추정)'}</td></tr></table>
 
@@ -570,7 +596,7 @@ ${sens.map((row, i) => `<tr><th class="k">${sg(steps[i])}</th>${row.map((v, j) =
 
 <h2>2. 구역 개요</h2>
 <table><tr><th class="k">구역 면적</th><td>${fmt(site)}㎡ (${fmt(site / PY)}평)</td></tr>
-<tr><th class="k">용도지역</th><td>${esc(String(q.zone || '').replace(/_/g, ' '))}</td></tr>
+<tr><th class="k">용도지역</th><td>${esc(Quick.zoneLabel(q.zone))}</td></tr>
 <tr><th class="k">토지등소유자 수</th><td>${fmt(q.members)}명</td></tr></table>
 
 <h2>3. 토지이용·건축 계획(개략)</h2>
@@ -638,7 +664,7 @@ Tabs.quick = {
     Quick.ensure();
     this.fetchHousePrices();
     const zs = $('#qk_zone');
-    if (zs && !zs.options.length) zs.innerHTML = Quick.zones().map(z => `<option value="${esc(z)}">${esc(z.replace(/_/g, ' '))}</option>`).join('');
+    if (zs) { const zl = Quick.zones(), sig = zl.map(z => Quick.zoneLabel(z)).join('|'); if (zs._sig !== sig) { zs._sig = sig; zs.innerHTML = zl.map(z => `<option value="${esc(z)}">${esc(Quick.zoneLabel(z))}</option>`).join(''); zs.value = S.quick.zone; } }
     bindInputs($('#tab-quick'));
     // 공통 가정값 입력: 값 채우기·고치면 공통 저장소에 저장
     const A = JbsFeas.get();
@@ -763,7 +789,15 @@ Tabs.quick = {
       // 구역 면 기준 용도지역 면적(용도지역도와 겹쳐 셈)이 있으면 그것을 씀 — 도로 필지 등 조서 밖 면적까지 들어감
       if (S.meta.zoningShares && S.meta.zoningShares.length) zs = S.meta.zoningShares.filter(x => x.a >= 50).map(x => [x.z, x.a]);
       const zt = zs.reduce((a, b) => a + b[1], 0);
-      if (zs.length > 1 && zt > 0) warn.push(`구역 안 용도지역이 섞여 있습니다 — ${zs.map(([z, a]) => `${esc(z)} ${fmt(a)}㎡(${fmt(a / zt * 100)}%)`).join(' · ')}. 위 용도지역(${esc(String(q.zone).replace(/_/g, ' '))})이 정비계획에서 정할 용도지역과 맞는지 확인하세요.`); }
+      if (zs.length > 1 && zt > 0) {
+        const mz = Quick.mixZone(), list = zs.map(([z, a]) => `${esc(z)} ${fmt(a)}㎡(${fmt(a / zt * 100)}%)`).join(' · ');
+        const how = !mz ? '' : mz.mode === 'avg'
+          ? ` 가장 작은 부분(${esc(mz.least.z)} ${fmt(mz.least.a)}㎡)이 330㎡ 이하라 국토계획법 제84조①에 따라 <b>전체에 용도지역별 용적률을 면적으로 가중평균</b>했습니다(기준 ${mz.base}% · 허용 ${mz.allowed}% · 상한 ${mz.max}%). 그 밖의 건축 제한은 가장 넓은 ${esc(mz.largest.z)} 기준입니다.`
+          : ` 가장 작은 부분(${esc(mz.least.z)} ${fmt(mz.least.a)}㎡)이 330㎡를 넘어 국토계획법 제84조①의 가중평균 대상이 아니므로 <b>부분마다 그 용도지역의 용적률을 적용</b>해 연면적을 더했습니다(구역 전체로 환산하면 기준 ${mz.base}% · 허용 ${mz.allowed}% · 상한 ${mz.max}%).`;
+        const oth = mz && mz.other.length ? ` ${mz.other.map(x => `${esc(x.z)} ${fmt(x.a)}㎡`).join('·')}는 용적률 기준표에 없어 계산에서 뺐습니다.` : '';
+        warn.push(`구역 안 용도지역이 섞여 있습니다 — ${list}.${how}${oth} 정비계획에서 용도지역을 하나로 정하면 위 '용도지역'에서 고르세요.`
+          + `<br><span class="note">국토계획법 제84조① 하나의 대지가 둘 이상의 용도지역등에 걸치는 경우로서 각 용도지역등에 걸치는 부분 중 가장 작은 부분의 규모가 대통령령으로 정하는 규모 이하인 경우에는 전체 대지의 건폐율 및 용적률은 각 부분이 전체 대지 면적에서 차지하는 비율을 고려하여 다음 각 호의 구분에 따라 각 용도지역등별 건폐율 및 용적률을 가중평균한 값을 적용하고, 그 밖의 건축 제한 등에 관한 사항은 그 대지 중 가장 넓은 면적이 속하는 용도지역등에 관한 규정을 적용한다. / 영 제94조: 330제곱미터(도로변에 띠 모양으로 지정된 상업지역에 걸쳐 있는 토지는 660제곱미터) / ③ 녹지지역과 그 밖의 용도지역등에 걸치면 각각의 규정을 적용(녹지지역이 330㎡ 이하의 작은 부분이면 ①)</span>`);
+      } }
     if (/공업/.test(String(S.meta.zoning || ''))) warn.push(/준공업/.test(String(q.zone)) ? '준공업지역 300%는 인천 첫 준공업 재건축 구역이 인센티브·공공시설 제공으로 도달한 상한용적률(사례값)입니다. 준공업의 기준·허용용적률은 확인 중이라 지금은 세 단계 모두 300%로 들어가 있습니다.' : `현황 용도지역이 ${esc(String(S.meta.zoning))}입니다. 위 용적률은 정비계획 결정 때 ${esc(String(q.zone).replace(/_/g, ' '))}으로 바꾸는 것을 전제로 한 가정입니다. 준공업 그대로 계획하면 용도지역에서 '준공업지역 공동주택'을 고르세요.`);
     if (q.farStep === 'calc' && !S.lands.length) warn.push('토지조서가 없어 기존 공공시설(도로 등) 면적을 0으로 보고 산식 용적률을 냈습니다. 실제로는 기존 도로를 빼야 해서 용적률이 더 낮을 수 있습니다.');
     const tgt = num(q.target) || 100;
@@ -809,7 +843,7 @@ Tabs.quick = {
       })()}
       <div class="as-grid">
         <div><span>구역 면적</span><b>${fmt(site)}㎡</b><em>기반시설 ${fmt(q.infraPct)}%${(q0.infraLevel || 'avg') === 'min' && Quick.parkAdd(q0, site).on ? `(공원 ${fmt(Quick.parkAdd(q0, site).area)}㎡ 포함)` : ''} → 획지 ${fmt(f.lot)}㎡</em></div>
-        <div><span>적용 용적률</span><b>${fmt(f.v, 1)}%</b><em>${esc(q.zone.replace(/_/g, ' '))}</em></div>
+        <div><span>적용 용적률</span><b>${fmt(f.v, 1)}%</b><em>${esc(Quick.zoneLabel(q.zone))}</em></div>
         <div><span>총 세대수</span><b>${fmt(p.total)}세대</b><em>59㎡ ${fmt(p.u59)} · 84㎡ ${fmt(p.u84)}${p.u114 ? ` · 114㎡ ${fmt(p.u114)}` : ''} · 임대 ${fmt(p.rentU)}</em></div>
         <div><span>조합원 / 일반분양</span><b>${fmt(p.memTotal)} / ${fmt(p.total - p.rentU - p.memTotal)}세대</b></div>
         <div><span>총수입</span><b>${fmtEok(r.rev.total)}</b></div>
