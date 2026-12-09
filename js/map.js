@@ -261,6 +261,7 @@ const MapView = {
     this.map.on('click', e => {
       if (typeof RefOverlay !== 'undefined' && RefOverlay.step) { RefOverlay.onClick(e); return; }   // 도면 맞추기 중
       if (typeof LotCut !== 'undefined' && LotCut.waiting) { LotCut.onPick(e.latlng); return; }     // 자를 필지 고르기
+      if (typeof ZoneGrow !== 'undefined' && ZoneGrow.edgeOn && !this.drawing) { ZoneGrow.edgeClick(e.latlng); return; }   // 끝 지번 찍기(js/zone-grow.js)
       if (this.picking && !this.drawing) this.pick(e.latlng);
     });
     this.map.on('moveend', () => {
@@ -630,7 +631,7 @@ const MapView = {
         this.toggleZoneParcel(f, act === 'in');
         if (inSync) S.area.importedKey = zoneKey(S.area.geojson);
         // 떨어진 필지를 넣었으면 사이 필지로 이을지 물음(js/zone-grow.js, 2026-12-10)
-        if (zone0 && window.ZoneGrow) { const t = await ZoneGrow.join(zone0, f); if (t) msg.textContent += t; }
+        if (zone0 && (typeof ZoneGrow !== 'undefined')) { const t = await ZoneGrow.join(zone0, f); if (t) msg.textContent += t; }
       }
       this.drawParcels();
       App.update(true);

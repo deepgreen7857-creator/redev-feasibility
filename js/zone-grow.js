@@ -4,6 +4,9 @@
 //  · startFromRep(): 대표 지번 필지 하나로 구역 → 필지 넣고 빼기 켬
 //  · addJibuns('521-3, 522-1'): 지번으로 찾아 넣음(기준 동 = 대표 지번의 동)
 //  · join(f): 넣은 필지가 구역과 떨어져 있으면 가장 가까운 두 점을 잇는 3m 띠에 걸린 필지를 '사이 필지'로 보여 주고 같이 넣을지 물음
+//  · 끝 지번 찍기(edge*): 대표 지번을 정한 뒤 구역의 맨 끝 필지들을 차례로 누르면(또는 지번으로) 대표 지번을 가운데 두고
+//    끝 필지 바깥 꼭짓점을 각도 순으로 이은 선 안의 필지를 모두 넣은 구역을 미리 보여 줌 → [이대로 구역 만들기]로 조서까지
+//    (2026-12-10 사용자 '대표지번 하나 정해놓고 나서 맨 끝의 지번을 하나씩 누를 거 같거든')
 //  map.js·zonekit.js가 크기 기준(3만 자)을 넘어 새 기능은 이 파일에 둠
 'use strict';
 const ZoneGrow = {
@@ -98,5 +101,89 @@ const ZoneGrow = {
     await this.addOne(f);
     MapView.save(); MapView.drawParcels(); MapView.setPicking(true); App.update(true);
     const msg = $('#pickMsg'); if (msg) msg.textContent = `대표 지번 ${pp.jibun} 필지로 시작했습니다. 지도에서 필지를 누르거나 아래 칸에 지번을 적어 넣으세요.`;
+  },
+
+  // ---------- 끝 지번 찍기 ----------
+  edgeOn: false, edges: [], rep: null, preview: null, _seq: 0,
+  repPt() { const p = S.meta.addrPt; return p && p.length === 2 ? p : null; },
+  async edgeStart() {
+    const pp = Tabs.area.parcelParts(), pt = this.repPt();
+    if (!pp || !pt) { App.go('overview'); return; }
+    const { found } = await ZoneKit.findByJibuns([pp.jibun], pp.base, () => {});
+    this.rep = [...new Map(found).values()].find(x => x && x.geometry) || null;
+    this.edgeOn = true; this.edges = []; MapView.setPicking(false);
+    this.draw(); Tabs.area.refresh();
+    this.say(`대표 지번 ${pp.jibun}에서 시작합니다. 구역의 맨 끝 필지를 차례로 누르세요(지번을 적어도 됩니다). 3개부터 구역 모양이 나옵니다.`);
+  },
+  edgeStop() { this.edgeOn = false; this.edges = []; this.clearLayer(); Tabs.area.refresh(); },
+  say(t) { const m = $('#pickMsg') || $('#jibunMsg'); if (m) m.innerHTML = t; try { Tabs.area.zoneBar(); } catch (e) { /* 막대 없음 */ } },
+  // 필지 f의 꼭짓점 중 대표 지번에서 가장 먼 점 = 구역 바깥 끝
+  outer(f) {
+    const r = this.repPt(); let best = null, bd = -1;
+    turf.coordAll(f).forEach(c => { const d = (c[0] - r[0]) ** 2 + ((c[1] - r[1]) * 1.26) ** 2; if (d > bd) { bd = d; best = c; } });
+    return best;
+  },
+  async edgeAdd(f) {
+    const p = f.properties || {};
+    if (this.edges.some(e => e.f.properties.pnu === p.pnu)) { this.edges = this.edges.filter(e => e.f.properties.pnu !== p.pnu); }   // 다시 누르면 뺌
+    else this.edges.push({ f, pt: this.outer(f), no: splitJibun(p.jibun).no });
+    await this.recompute();
+  },
+  async edgeClick(ll) {
+    const f = await VWorld.parcelAt(ll.lat, ll.lng);
+    if (!f) { this.say('이 위치에서 필지를 찾지 못했습니다.'); return; }
+    await this.edgeAdd(f);
+  },
+  async edgeJibuns(text) {
+    const items = ZoneKit.items(String(text || '').split(/[\s,，]+/)), pp = Tabs.area.parcelParts();
+    if (!items.length || !pp) return;
+    const { found } = await ZoneKit.findByJibuns(items, pp.base, t => this.say(t));
+    for (const f of new Map(found).values()) if (f && f.geometry) await this.edgeAdd(f);
+  },
+  // 끝 점들을 대표 지번 둘레 각도 순으로 이은 다각형(끝 2개면 대표 지번 점 포함 세모)
+  ring() {
+    const r = this.repPt(), pts = this.edges.map(e => e.pt).sort((a, b) => Math.atan2(a[1] - r[1], a[0] - r[0]) - Math.atan2(b[1] - r[1], b[0] - r[0]));
+    if (pts.length < 2) return null;
+    const ring = pts.length === 2 ? [r, ...pts] : pts;
+    return turf.polygon([[...ring, ring[0]]]);
+  },
+  async recompute() {
+    const seq = ++this._seq, ring = this.ring();
+    this.found = null;
+    if (!ring) { this.draw(); this.say(`끝 필지 ${this.edges.length}개 — ${this.edges.map(e => e.no).join(', ') || '없음'}. 하나 더 누르면 구역 모양이 나옵니다.`); return; }
+    this.say('끝 필지로 둘러싼 범위의 필지를 찾는 중…');
+    let r;
+    try { r = await ZoneKit.snapPick(ring, 0.5, () => {}); } catch (e) { this.say('필지를 불러오지 못했습니다: ' + esc(e.message)); return; }
+    if (seq !== this._seq) return;
+    [this.rep, ...this.edges.map(e => e.f)].filter(Boolean).forEach(f => r.found.set(f.properties.pnu, f));   // 대표·끝 필지는 꼭 넣음
+    this.found = r; this.ringGeo = ring;
+    let merged = null;
+    try { merged = safeUnion([...r.found.values()]); } catch (e) { /* 미리보기만 못 그림 */ }
+    this.preview = merged; this.draw();
+    const a = merged ? turf.area(merged) : 0;
+    this.say(`끝 필지 ${this.edges.length}개(${this.edges.map(e => esc(e.no)).join(', ')}) → 필지 ${r.found.size}개 · 약 ${fmt(a)}㎡. 더 누르거나 [이대로 구역 만들기]. 잘못 누른 끝 필지는 다시 누르면 빠집니다.`);
+  },
+  clearLayer() { if (this.layer) { this.layer.remove(); this.layer = null; } },
+  draw() {
+    this.clearLayer(); const m = MapView.map; if (!m) return;
+    const g = L.layerGroup().addTo(m); this.layer = g;
+    if (this.rep) L.geoJSON(this.rep, { style: { color: '#c8322b', weight: 3, fillOpacity: 0.25 }, interactive: false }).addTo(g);
+    if (this.preview) L.geoJSON(this.preview, { style: { color: '#2563eb', weight: 2, dashArray: '6 4', fillOpacity: 0.08 }, interactive: false }).addTo(g);
+    if (this.ringGeo && this.preview) L.geoJSON(this.ringGeo, { style: { color: '#555', weight: 1, dashArray: '2 4', fill: false }, interactive: false }).addTo(g);
+    this.edges.forEach((e, i) => {
+      L.geoJSON(e.f, { style: { color: '#2563eb', weight: 3, fillOpacity: 0.2 }, interactive: false }).addTo(g);
+      L.marker([e.pt[1], e.pt[0]], { interactive: false, icon: L.divIcon({ className: '', html: `<div style="background:#2563eb;color:#fff;border-radius:10px;padding:0 6px;font:12px sans-serif;white-space:nowrap">${i + 1} ${esc(e.no)}</div>` }) }).addTo(g);
+    });
+  },
+  // 미리 본 구역으로 구역계·조서 만들기(도로 잇기·갇힌 필지 등 고급 설정 그대로)
+  async edgeMake() {
+    if (!this.found || !this.found.found.size) { this.say('끝 필지를 2개 이상 누르세요.'); return; }
+    if (S.area.geojson && !(await askYes('지금 구역계를 끝 지번으로 둘러싼 구역으로 바꿀까요?\n[취소](↶)로 되돌릴 수 있습니다.', '바꾸기', '그대로 두기'))) return;
+    MapView.remember('끝 지번으로 구역 만들기');
+    const r = this.found, ring = this.ringGeo;
+    this.edgeOn = false; this.clearLayer();
+    await MapView.buildZone(r.found, r.report, { fillHoles: $('#optFillHoles') ? $('#optFillHoles').checked : true, bridge: $('#optBridge') ? $('#optBridge').checked : true, edgeRoad: ($('#optEdgeRoad') || {}).value || 'none', boundary: r.boundary }, `끝 지번 ${this.edges.length}개로 둘러싼 필지 ${r.found.size}개 → `);
+    S.area.roughGeo = ring; App.persist();
+    this.edges = []; this.preview = null; this.ringGeo = null; Tabs.area.refresh();
   },
 };

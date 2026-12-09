@@ -44,6 +44,23 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.click('#jbsAsk [data-y="1"]'); await pg.waitForTimeout(1200);
   check('사이 필지까지 넣어 한 덩어리·조서 3필지', await pg.evaluate(() => { const g = S.area.geojson.geometry || S.area.geojson; return [S.lands.map(l => l.pnu).sort().join(','), g.type === 'Polygon' ? 1 : g.coordinates.length]; }), ['P1,P2,P3', 1]);
   check('[취소]로 되돌리면 대표 필지만', await pg.evaluate(() => { MapView.undo(); return S.lands.length; }), 1);
+  // 끝 지번 찍기: 3×3 격자(가운데 = 대표) — 네 모서리 필지만 찍으면 9필지 모두 들어감
+  await pg.evaluate(() => {
+    const d = 0.0002, box = (i, j) => ({ type: 'Feature', properties: { pnu: `G${i}${j}`, jibun: `${i}${j} 대` }, geometry: { type: 'Polygon', coordinates: [[[126.7 + i * d, 37.6 + j * d], [126.7 + (i + 1) * d, 37.6 + j * d], [126.7 + (i + 1) * d, 37.6 + (j + 1) * d], [126.7 + i * d, 37.6 + (j + 1) * d], [126.7 + i * d, 37.6 + j * d]]] } });
+    const G = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) G.push(box(i, j));
+    window.__G = G;
+    VWorld.dataAll = async () => G; VWorld.dataPage = async () => ({ features: G });
+    VWorld.parcelAt = async (lat, lon) => G.find(f => turf.booleanPointInPolygon(turf.point([lon, lat]), f)) || null;
+    ZoneKit.findByJibuns = async items => ({ found: new Map(items.map(j => { const f = G.find(g => g.properties.jibun.startsWith(j + ' ')); return [f.properties.pnu, f]; })), report: [], count: items.length });
+    S.meta.parcel = '인천광역시 서해구 가정동 11'; S.meta.addrPt = [126.7 + 0.0003, 37.6 + 0.0003];
+  });
+  await pg.evaluate(() => ZoneGrow.edgeStart()); await pg.waitForTimeout(400);
+  check('끝 지번 찍기 시작 → 막대에 끝 지번 칸', await pg.evaluate(() => [ZoneGrow.edgeOn, !!document.getElementById('zbEdgeMake')]), [true, true]);
+  await pg.evaluate(async () => { for (const [i, j] of [[0, 0], [2, 0], [2, 2]]) await ZoneGrow.edgeClick({ lat: 37.6 + (j + 0.5) * 0.0002, lng: 126.7 + (i + 0.5) * 0.0002 }); });
+  await pg.fill('#zbJibun', '02'); await pg.click('#zbJibunAdd'); await pg.waitForTimeout(800);
+  check('네 모서리 끝 필지 → 9필지 미리보기', await pg.evaluate(() => [ZoneGrow.edges.length, ZoneGrow.found && ZoneGrow.found.found.size]), [4, 9]);
+  await pg.evaluate(() => ZoneGrow.edgeClick({ lat: 37.6 + 0.5 * 0.0002, lng: 126.7 + 0.5 * 0.0002 })); await pg.waitForTimeout(300);
+  check('같은 끝 필지를 다시 누르면 빠짐', await pg.evaluate(() => ZoneGrow.edges.length), 3);
   check('화면 오류 0', errs, []);
   console.log(`통과 ${ok.length} / 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);
