@@ -12,6 +12,7 @@ ap.add_argument('--from', dest='frm', default=None); ap.add_argument('--to', def
 ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--json-only', action='store_true')
 ap.add_argument('--a4', action='store_true', help='A4 4쪽으로(기본은 A3 소책자)')
 ap.add_argument('--ids', default=None, help='관리번호를 쉼표로 — 이것만')
+ap.add_argument('--gongbu', default=None, help='공부 받기 결과 폴더(data-gongbu 가지의 결과/) — 있으면 상송리 검토서처럼 지적도·인근 토지 현황을 넣음')
 ap.add_argument('--files', default=None, help='원본 묶음을 푼 폴더(<폴더>/<관리번호>/ — 릴리스 zip) — 있으면 감정서 위치도·현장 사진을 넣음')
 a = ap.parse_args()
 D = a.data.rstrip('/') + '/'
@@ -53,7 +54,9 @@ def trades(code, kind):
 def man(n):
     if n is None: return '—'
     n = float(n)
-    if abs(n) >= 1e8: return f'{n / 1e8:,.2f}억'.replace('.00억', '억')
+    if abs(n) >= 1e8:  # 억 단위도 반올림하지 않음(2026-12-10 사용자 — 회차표 첫 줄에서 감정가가 그대로 보여야)
+        eok, rest = divmod(int(round(n)), 100000000)
+        return f'{eok}억' + (f'{rest / 1e4:,.1f}만'.replace('.0만', '만') if rest >= 1000 else '')
     return f'{n / 1e4:,.1f}만'.replace('.0만', '만')
 
 def won(n): return f'{n:,.0f}원' if n is not None else '—'
@@ -226,6 +229,15 @@ def build(no, rows):
             st = '입찰 진행' if r.get('bidStart', '') <= now.strftime('%Y-%m-%d %H:%M') <= r.get('bidEnd', '') else ('예정' if r.get('bidEnd', '') >= now.strftime('%Y-%m-%d %H:%M') else '결과 미수집')
             rd[k] = [r['round'], md(d10(r['bidEnd'])) + ' ' + (r['bidEnd'] or '')[11:16], man(r['minBid']), f'{r["minBid"] / appr * 100:.0f}%' if appr and r.get('minBid') else '—', st]
     rounds = [v for k, v in sorted(rd.items(), key=lambda kv: kv[0][1])]
+    # 빈 회차(번호가 건너뜀)는 상송리 검토서처럼 한 줄로 — '037~042 · 회차 없음(중지·취소·재공고)'(2026-12-10 사용자)
+    _rr = []
+    for i, v in enumerate(rounds):
+        if i and str(rounds[i - 1][0]).isdigit() and str(v[0]).isdigit():
+            a_, b_ = int(rounds[i - 1][0]), int(v[0])
+            if b_ - a_ > 1:
+                _rr.append([f'{a_ + 1:03d}~{b_ - 1:03d}' if b_ - a_ > 2 else f'{a_ + 1:03d}', '—', '—', '—', '회차 없음(중지·취소)'])
+        _rr.append(v)
+    rounds = _rr
     future = [r for r in rows if (r.get('bidEnd') or '') >= FRM and r.get('minBid')]
     sold_before = [v for v in rounds if v[4].startswith('낙찰')]
 
@@ -392,7 +404,15 @@ def build(no, rows):
 
     ent_r = best[0] if best else cur
     bid = (best[1] if best else cur['minBid'] + 10000)
-    entry = {'회차·마감': f'{ent_r["round"]}회차 · {md(d10(ent_r["bidEnd"]))} {ent_r["bidEnd"][11:16]}', '입찰가': f'{man(bid)} (최저+1만, 자동)',
+    def nth_txt(r):  # 상송리 검토서 표기(사용자 '최초 → 1회 유찰 → 2회 유찰'): 마지막 100% 회차부터 센 순번
+        real = [v for v in rounds if v[1] != '—']
+        st = max([i for i, v in enumerate(real) if str(v[3]).strip() == '100%'] or [0])
+        idx = next((i for i, v in enumerate(real) if str(v[0]) == str(r['round'])), None)
+        n = (idx - st + 1) if idx is not None and idx >= st else None
+        dd = d10(r['bidEnd']); wd = '월화수목금토일'[datetime.date.fromisoformat(dd).weekday()] if dd else ''
+        when = f'{md(dd)}({wd}) {int(r["bidEnd"][11:13])}시' if dd and r['bidEnd'][11:13].isdigit() else md(dd)
+        return (f'{n}번째 입찰({n - 1}회 유찰) · ' if n and n > 1 else ('최초 입찰 · ' if n == 1 else '')) + when
+    entry = {'회차·마감': nth_txt(ent_r), '입찰가': f'{man(bid)} (최저+1만, 자동)',
              '명의': '법인 가정' + (' — 농지면 법인 취득 제한 확인' if farm else ''), '입찰보증금': f'{man(ent_r["minBid"] * 0.1)} (최저가 10% 가정)',
              '필요 현금': f'약 {man(profit(bid, 0, tr, cost)[0])}', '대금 납부': '압류재산 매각결정 뒤 7일(3천만 미만)·30일 / 그 밖 공고문'}
     sp_rows = []
@@ -424,15 +444,15 @@ def build(no, rows):
             '위치': str(dt.get('location') or x.get('address'))[:110],
             '지목': f'{jm or "미상"}' + (f' ({gap.group(0)[:40]})' if gap else ''),
             '면적': area_txt or '미상',
-            '용도지역·지구': zl + (f' · {", ".join(df["flags"][:5])}' if df and df['flags'] else '') + ' (감정서 자동 추출)',
-            '접면 도로': (' / '.join(df['road'])[:110] if df and df['road'] else '감정서에서 못 찾음'),
+            '용도지역·지구': zl + (f' · {", ".join(df["flags"][:5])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉: {" / ".join(df["planFac"])}' if df and df.get('planFac') else '') + ' (감정서 자동 추출)',
+            '건폐율·용적률': f'미확인 — {zl} 기준 시군 계획 조례 확인(data-law)',
             '이용 현황': str(dt.get('usageStatus') or '미상')[:110],
             '형상·지세': (df['shape'] if df and df['shape'] else '미상'),
-            '감정가': f'{won(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"})' if appr else '없음',
-            '지금 최저가': f'{man(cur["minBid"])}' + (f' (감정 {ratio * 100:.0f}%)' if ratio else '') + f' · {cur["round"]}회차 {md(d10(cur["bidEnd"]))}',
-            '공시지가': (f'㎡당 {pubv:,}원 × {la:g}㎡ ≈ {man(pubv * la)} (감정서)' if pubv and la and x['track'] != 'A' else '미확인'),
-            '시세': mk['txt'] if mk['ok'] else f'미확정 — {mk["why"]}',
-            '권리·임차': (rights_txt[:70] + ' / ' + lease_txt[:70]),
+            '접면 도로': (' / '.join(df['road'])[:110] if df and df['road'] else '감정서에서 못 찾음'),
+            '교통': (next((t.strip(' -') for t in re.split(r'[\n.]', str(dt.get('location') or '')) if re.search(r'교통|버스|차량', t)), '감정서 문구 없음') + ' · 석남동·장심리 거리 미확인'),
+            '감정가·공시지가': (f'감정가 {won(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"}' + (f', ㎡당 {man(appr / la)}' if la else '') + ')' if appr else '감정가 없음')
+                         + (f' · 공시지가 ㎡당 {pubv:,}원 (합계 {man(pubv * la)})' if pubv and la and x['track'] != 'A' else ' · 공시지가 미확인'),
+            '과거 매매 연혁': (' → '.join(f'{v[1]} {v[0]}회차 {v[4]}' for v in sold_before) or '이 클라우드 자료에 매매 기록 없음 — 디스코·등기부로 확인'),
         },
         'card_pairs': [['종류', '위치'], ['이용 현황', '형상·지세']],
         'rounds': rounds,
@@ -450,6 +470,11 @@ def build(no, rows):
         '_meta': {'track': x['track'], 'bidEnd': cur['bidEnd'], 'minBid': cur['minBid'], 'appraisal': appr, 'market': mk['ok'], 'problems': len(problems), 'reviewed': reviewed,
                   'addr': addr, 'jimok': jm, 'area': la or ba, 'verdict': verdict},
     }
+    nb = neighbors_of(x)
+    if nb:
+        dj['neighbors'] = nb
+        dj['target_jibun'] = re.sub(r'^.*\s(\S+)$', r'\1', re.sub(r'\s*\(.*$', '', str(x.get('title') or '').replace(' 매각', '')))
+        dj['sources'].append('공부 받기(data-gongbu) 연속지적·토지특성·소유구분')
     return dj
 
 def attach_files(dj, no):
@@ -507,6 +532,45 @@ def attach_files(dj, no):
         dj['photos'] = [{'img': rel(f), 'cap': ('온비드 물건 사진' if f in jpgs else '감정서 사진용지')} for f in photos]
         dj['photo_note'] = '온비드 첨부 원본(GitHub 릴리스 보관분)'
     dj['sources'].append('원본 묶음(감정서 PDF·사진) — GitHub 릴리스 보관분')
+
+# 지적도·인근 토지 현황(상송리 검토서 틀, 2026-12-10 사용자 '상송리 소책자처럼 자동검토') — data-gongbu 결과가 있으면
+GB = a.gongbu or next((q for q in [os.path.join(ROOT, '..', 'gongbu-data', '결과')] if os.path.isdir(q)), None)
+GBJ = {}
+if GB:
+    for f in glob.glob(os.path.join(GB, '*.json')):
+        try:
+            g = json.load(open(f, encoding='utf-8'))
+            for t in g.get('targets') or []:
+                if t.get('pnu'): GBJ.setdefault(t['pnu'][:10] + t['pnu'][11:], (f, g))  # 11번째 자리(대장 구분)는 온비드가 0, 브이월드가 1
+        except Exception: pass
+
+def neighbors_of(x):
+    pn = str(x.get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    if not hit: return None
+    f, g = hit
+    svgp = f[:-5] + '.svg'
+    pos = {}
+    if os.path.exists(svgp):
+        for xx, yy, t in re.findall(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)</text>', open(svgp, encoding='utf-8').read()):
+            pos.setdefault(re.sub(r'\s*\S*$', '', t.strip()) or t.strip(), (float(xx), float(yy)))
+    tj = re.sub(r'\s.*$', '', g['targets'][0].get('jibun', ''))
+    tp = next((v for k, v in pos.items() if k.startswith(tj)), None)
+    def bearing(j):
+        q = next((v for k, v in pos.items() if k == j or k.startswith(j)), None)
+        if not (q and tp): return '맞닿음'
+        dx, dy = q[0] - tp[0], tp[1] - q[1]
+        import math
+        a8 = ['동', '북동', '북', '북서', '서', '남서', '남', '남동'][int(((math.degrees(math.atan2(dy, dx)) + 22.5) % 360) // 45)]
+        return a8
+    rows = []
+    for p_ in sorted(g.get('touching') or [], key=lambda z: -(z.get('touch_m') or 0)):
+        tk = (p_.get('토지특성') or [{}])[-1]; ow = (p_.get('소유구분') or [{}])[-1]
+        j = re.sub(r'\s*[가-힣]+$', '', p_.get('jibun', '')).strip()
+        plans = [u['prposAreaDstrcCodeNm'] + '(' + u['cnflcAtNm'] + ')' for u in (p_.get('토지이용계획') or []) if re.search(r'[소중대광]로\d?류', u['prposAreaDstrcCodeNm'])]
+        rows.append([bearing(j), j, p_.get('jimok') or '', ' · '.join(z for z in [f"{p_.get('touch_m')}m" if p_.get('touch_m') else '', ow.get('posesnSeCodeNm') or '', tk.get('ladUseSittnNm') or '', tk.get('roadSideCodeNm') or '', ', '.join(dict.fromkeys(plans))] if z)])
+    return {'head': ['방향', '지번', '지목', '맞닿은 길이·소유·현황'], 'rows': rows[:10],
+            'note': f"브이월드 연속지적·토지특성·소유구분({(g.get('at') or '')[:10]} 공부 받기, data-gongbu). 맞닿은 필지 {len(g.get('touching') or [])}개.",
+            'map': os.path.abspath(svgp) if os.path.exists(svgp) else None}
 
 ids = set(a.ids.split(',')) if a.ids else None
 targets = {}
