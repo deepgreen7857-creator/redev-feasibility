@@ -70,6 +70,26 @@ FLAGS = ['개발제한구역', '농업진흥구역', '농업보호구역', '토�
 SHAPE_RE = re.compile(r'(부정형|정방형|장방형|가로장방형|세로장방형|사다리형|세장형|삼각형|역삼각형|자루형|원형)[^\n]{0,25}?(평지|완경사지?|급경사지?|저지|고지|평탄)')
 ROAD_RE = re.compile(r'[^\n]{0,60}(노폭[^\n]{0,40}|도로[^\n]{0,15}접[^\n]{0,30}|맹지[^\n]{0,30}|진입로[^\n]{0,40}|접면[^\n]{0,30}도로[^\n]{0,30})')
 
+def clean_loc(t):
+    # 감정서 위치 문장 다듬기(2026-12-10 사용자): '본건은' 빼고, '~에 위치하는 부동산(토지)으로서' 빼고, '제반 입지여건 무난한 편임' → '입지여건: 무난'
+    if not t: return t
+    s = re.sub(r'\s+', ' ', str(t)).strip()
+    s = re.sub(r'(^|[.。]\s*|\s)-\s*', r'\1', s)
+    s = re.sub(r'(^|[.,]\s*)본\s*[건거]\s*[은는]?\s+', r'\1', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)(?:하는|한)\s*(?:부동산|토지|물건)?\s*(?:\([^)]*\))?\s*(?:으로서|로서)\s*,?\s*', ', ', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)하(?:며|고)\s*,?\s*', ', ', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)함\.?', '.', s)
+    s = re.sub(r'\s*에\s*위치\s*\.', '.', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)하는\s*토지임\.?', '.', s)
+    KEY = r'(입지여건|입지조건|주위환경|교통상황|교통사정|교통여건|대중교통상황|대중교통사정)'
+    def rep(m):
+        v = re.sub(r'\s+', ' ', m.group(2)).strip()
+        v = re.sub(r'(한|하는|된)$', '', v); v = re.sub(r'시$', '', v)
+        return f'{m.group(1)}: {v}'
+    s = re.sub(r'(?:제반\s*)?(?:주위환경\s*및\s*)?' + KEY + r'\s*[은는이가]?\s*((?:다소\s*|대체로\s*|비교적\s*)?[가-힣]+?)\s*(?:한\s*편|인\s*편|편)?\s*(?:임|함|됨|시\s*됨|하다)\s*\.?', rep, s)
+    s = re.sub(r',\s*,', ',', s); s = re.sub(r'\s+([.,])', r'\1', s); s = re.sub(r'([.,])(?=\S)', r'\1 ', s)
+    return s.strip(' ,')
+
 def doc_facts(no, lot=None):
     p = docs.get(no)
     if not p: return None
@@ -441,7 +461,7 @@ def build(no, rows):
         'prediction': f'{cur["round"]}회차({md(d10(cur["bidEnd"]))}): {pred} — 자동 어림(유찰 {nfail}회, 최저가 감정 대비 {ratio * 100:.0f}%)' if ratio else f'{pred}',
         'card': {
             '종류': f'{kind} · {court}' + (f' · 위임 {req}' if req else ''),
-            '위치': str(dt.get('location') or x.get('address'))[:110],
+            '위치': clean_loc(str(dt.get('location') or x.get('address')))[:110],
             '지목': f'{jm or "미상"}' + (f' ({gap.group(0)[:40]})' if gap else ''),
             '면적': area_txt or '미상',
             '용도지역·지구': zl + (f' · {", ".join(df["flags"][:5])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉: {" / ".join(df["planFac"])}' if df and df.get('planFac') else '') + ' (감정서 자동 추출)',
