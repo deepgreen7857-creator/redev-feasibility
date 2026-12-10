@@ -50,7 +50,9 @@ jobs:
           VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
           INGEST_URL: ${{ secrets.INGEST_URL }}
           VWORLD_PROXY_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
+          if [ -n "$SM_DATA_GO_KR_KEY" ]; then export DATA_GO_KR_KEY="$SM_DATA_GO_KR_KEY"; fi
           # 미국 IP는 브이월드에 막혀 서울 리전 수집 함수(ingestCourt, action 'vworld')를 거침
           if [ -n "$SM_COURT_INGEST_TOKEN" ]; then export VWORLD_PROXY_TOKEN="$SM_COURT_INGEST_TOKEN"; fi
           if [ -n "$INGEST_URL" ] && [ -n "$VWORLD_PROXY_TOKEN" ]; then export VWORLD_PROXY="$INGEST_URL"; fi
