@@ -11,3 +11,4 @@ rtms-collector/*.log
 rtms-data/
 safety/test/package-lock.json
 review/물건/img/
+_원본/

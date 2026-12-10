@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- 공매 소책자 목록 화면 — 서버가 자동으로 만든 7일 안 마감 공매 물건 A3 검토 소책자(PDF)를 마감일별로 보여 줌(tools/onbid-booklets.py · '공매 소책자' 작업, 2026-12-11) -->
+<script src="/shared/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>공매 소책자</title>
+<style>
+:root{--bg:#f5f6f3;--panel:#fff;--fg:#1d2420;--muted:#66706a;--line:#dde2dc;--go:#1f6b4f;--go-bg:#e0f0e8;--wait:#9a6a12;--wait-bg:#fbf1dc;--no:#a33a2c;--no-bg:#f8e3df;--hu:#2b4fa3;--hu-bg:#e3eafa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:21px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 12px}.sub a{color:var(--go)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.bar button{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.bar button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.bar input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:16px;padding:5px 12px;font:inherit;font-size:13.5px}
+h2{font-size:16px;margin:20px 0 6px}h2 small{color:var(--muted);font-weight:500}
+.it{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin:0 0 6px;text-decoration:none;color:inherit}
+.it:hover{border-color:var(--go)}
+.tag{flex:none;font-size:12px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.t-go{background:var(--go-bg);color:var(--go)}.t-wait{background:var(--wait-bg);color:var(--wait)}.t-no{background:var(--no-bg);color:var(--no)}.t-hu{background:var(--hu-bg);color:var(--hu)}
+.m{flex:1;min-width:0}.a{font-weight:600}.d{color:var(--muted);font-size:13px}
+.n{flex:none;text-align:right;font-size:13px;white-space:nowrap}.n b{font-size:14.5px}
+.empty{color:var(--muted);padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>공매 소책자 <small style="font-size:14px;color:var(--muted)">(자동 발행)</small></h1>
+<p class="sub" id="sub">불러오는 중…</p>
+<div class="bar" id="bar"></div>
+<div id="list"></div>
+</div>
+<script>
+const SRC='https://raw.githubusercontent.com/deepgreen7857-creator/redev-feasibility/data-onbid-files/'+encodeURIComponent('소책자목록.json');
+const man=w=>w==null?'':(w>=1e8?(Math.floor(w/1e8)+'억'+(Math.round(w%1e8/1e4)?(Math.round(w%1e8/1e4)).toLocaleString()+'만':'')):Math.round(w/1e4).toLocaleString()+'만');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND=[['all','전체'],['go','조건부'],['hu','사람 검토'],['odd','이상 신호'],['wait','보류'],['no','제외']];
+let F='go',Q='',D=null;
+function kind(v){if(v.human)return'hu';const t=v.verdict||'';return t.startsWith('조건부')?'go':t.startsWith('제외')||t.startsWith('탈락')?'no':'wait'}
+function tagOf(v){const k=kind(v);return `<span class="tag t-${k}">${v.human?'사람 검토':esc((v.verdict||'').split(' — ')[0])}</span>`}
+function draw(){
+  const it=Object.entries(D.items).map(([id,v])=>({id,...v}));
+  const cnt=k=>it.filter(v=>k=='all'||(k=='odd'?(v.verdict||'').includes('이상 신호'):k=='hu'?v.human:kind(v)==k)).length;
+  document.getElementById('bar').innerHTML=KIND.map(([k,t])=>`<button data-k="${k}" class="${F==k?'on':''}">${t} ${cnt(k)}</button>`).join('')+`<input id="q" placeholder="주소·관리번호 찾기" value="${esc(Q)}">`;
+  document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>{F=b.dataset.k;draw()});
+  const q=document.getElementById('q');q.oninput=()=>{Q=q.value;drawList(it)};
+  drawList(it);
+}
+function drawList(it){
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const sel=it.filter(v=>(F=='all'||(F=='odd'?(v.verdict||'').includes('이상 신호'):F=='hu'?v.human:kind(v)==F))&&(!Q||(v.addr+v.id).includes(Q.trim())));
+  const by={};sel.forEach(v=>(by[v.bidEnd.slice(0,10)]??=[]).push(v));
+  const days=Object.keys(by).sort((a,b)=>(a<today)-(b<today)||(a<today?b.localeCompare(a):a.localeCompare(b)));
+  document.getElementById('list').innerHTML=days.length?days.map(d=>`<h2>${d.slice(5).replace('-','.')} 마감 <small>${by[d].length}건${d<today?' · 지난 회차':''}</small></h2>`+by[d].map(v=>{
+    const pct=v.appraisal?Math.round(v.minBid/v.appraisal*100)+'%':'';
+    return `<a class="it" href="${esc(v.url)}" target="_blank" rel="noopener">${tagOf(v)}<div class="m"><div class="a">${esc(v.addr)} <span class="d">${esc(v.jimok)} ${v.area?esc(v.area)+'㎡':''}</span></div><div class="d">${esc(v.id)} · ${esc(v.entry||'')}${v.human?'':' · '+esc((v.verdict||'').split(' — ').slice(1).join(' — '))}</div></div><div class="n"><b>${man(v.minBid)}</b><br><span class="d">감정가의 ${pct}</span></div></a>`}).join('')).join(''):'<p class="empty">해당하는 물건이 없습니다.</p>';
+}
+fetch(SRC+'?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{D=d;
+  document.getElementById('sub').innerHTML=`서버가 공매 수집 뒤 자동으로 만든 A3 소책자(양면·짧은 쪽 넘김) · 발행 ${esc(d.at)} · 범위 ${esc(d.window[0])} ~ ${esc(d.window[1].slice(0,10))} 마감 · <a href="./">판단기록장</a>`;
+  draw();}).catch(e=>{document.getElementById('sub').textContent='목록을 아직 못 불러왔습니다('+e+') — 첫 자동 발행 전이면 비어 있습니다.'});
+</script>
+</body>
+</html>

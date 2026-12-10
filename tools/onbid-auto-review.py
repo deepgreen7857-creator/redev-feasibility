@@ -290,6 +290,23 @@ def profit(bid, sale, tr, cost):
 
 def fmt_profit(v): return (f'{man(v)}' if v >= 0 else f'손실 {man(-v)}')
 
+def nth_of(rows, rounds, r, appr):
+    # 몇 번째 입찰인지(2026-12-11 상주 611-10에서 자동판이 '3번째(2회 유찰)'로 틀림 — 수집이 043부터라 앞 회차가 빠짐)
+    #  ① 압류재산은 매 회차 감정가의 10%씩 내림 → 최저가 ÷ 감정가가 10% 단위면 (1 − 비율)×10 + 1  ② 목록의 유찰 수(failCount) + 1  ③ 수집된 회차표에서 100% 회차부터 센 순번
+    if appr and r.get('minBid'):
+        k = (1 - r['minBid'] / appr) * 10
+        if abs(k - round(k)) < 0.02 and 0 <= round(k) <= 9: return round(k) + 1
+    fc = [x.get('failCount') for x in rows if str(x.get('round')) == str(r.get('round')) and isinstance(x.get('failCount'), int)]
+    if fc: return max(fc) + 1
+    real = [v for v in rounds if v[1] != '—']
+    st = max([i for i, v in enumerate(real) if str(v[3]).strip() == '100%'] or [0])
+    idx = next((i for i, v in enumerate(real) if str(v[0]) == str(r['round'])), None)
+    return (idx - st + 1) if idx is not None and idx >= st else None
+
+def nfail_of(rows, rounds, cur, appr):
+    n = nth_of(rows, rounds, cur, appr)
+    return (n - 1) if n else len([v for v in rounds if v[4].startswith('유찰')])
+
 def build(no, rows):
     rows = sorted(rows, key=lambda r: r.get('bidEnd') or '')
     x = next((r for r in rows if r.get('bidEnd', '') >= FRM), rows[-1])
@@ -372,7 +389,8 @@ def build(no, rows):
 
     # ── 34칸
     C = []
-    def ck(n, item, st, txt): C.append([n, item, st, txt])
+    def ck(n, item, st, txt):
+        C[:] = [r for r in C if r[0] != n]; C.append([n, item, st, txt])
     court = x.get('court') or ''; req = dt.get('requestOrg') or ''
     ck(1, '물건 종류·처분청', 'ok', f'{kind} — {court}{(" · 위임 " + req) if req else ""}')
     ck(2, '전 회차표', 'ok' if w or res_by.get(no) else 'wait',
@@ -453,8 +471,8 @@ def build(no, rows):
         be = (bid * (1 + tr) + cost) / (1 - 0.0055)
     ck(26, '세후 수익표', 'ok' if mk['ok'] else 'wait', (f'{basis} · 손익분기 매도가(첫 회차) 약 {man(be)}' if be else basis))
     ck(27, '세금 심화', 'wait', '법인 세후 = 세전×0.67(법인세·지방세·비사업용 토지·주택 추가세 포함 어림) — 결손금·같은 해 양도·주택 수 따로')
-    nfail = len([v for v in rounds if v[4].startswith('유찰')])
     ratio = (cur['minBid'] / appr) if appr else None
+    nfail = nfail_of(rows, rounds, cur, appr)
     pred = ('유찰 가능성 큼' if ratio and ratio > 0.7 else '낙찰 가능' if ratio and ratio <= 0.4 else '모름') if ratio else '감정가 없음 — 모름'
     ck(28, '예상 낙찰가·경쟁', 'wait', f'유찰 {nfail}회(수집 이력) · 지금 최저가 감정 대비 {ratio * 100:.0f}% → {pred}(자동 어림)' if ratio else f'유찰 {nfail}회 · {pred}')
     ck(29, '회차 전략', 'wait' if not best else 'ok', (f'세후 하단 500만 넘는 첫 회차 {best[0]["round"]}({md(d10(best[0]["bidEnd"]))}) — 사람 검토 전' if best else '진입 회차 못 정함(시세 미확정이거나 수익 미달)'))
@@ -464,6 +482,14 @@ def build(no, rows):
     ck(33, '위치·거리', 'wait', f'{dt.get("location") or x.get("address")}'[:150] + ' — 석남동·장심리 거리는 지도로')
     ck(34, '원문 목록', 'ok', '온비드 목록·원문 요약(data-onbid) · ' + (f'감정서 글자 {df["path"]}' if df else '감정서 글자 없음') + (' · 실거래 trades' if mk.get('rows') or mk['ok'] else ''))
 
+    # ── 이상 신호(사용자 2026-10-25: '유찰 횟수가 많거나 수익률이 500% 이상이면 문제가 있다고 보는 시각') — 2026-12-11 상주 611-10(9회 유찰·감정가 10%, 실제는 이웃 통로)을 자동판이 세후 8,200만으로 냄
+    odd = []
+    if nfail >= 5: odd.append(f'유찰 {nfail}회')
+    if best and best[2] and best[3][0] >= best[2] * 5: odd.append(f'세후가 필요 현금의 {best[3][0] / best[2]:.0f}배')
+    if odd and not problems and mk['ok'] and best:
+        ck(24, '시세', 'wait', f'이상 신호({" · ".join(odd)}) — 실거래 시세를 그대로 믿지 않음. 숨은 결함(통로·도로 저촉·분묘·지분·건물 등) 확인 전 시세 미확정 · 참고: {mk["txt"]}'[:300])
+        best_odd, best = best, None
+    else: best_odd = None
     # ── 판정
     if problems:
         verdict = '제외 — ' + problems[0][1][:40]
@@ -471,6 +497,9 @@ def build(no, rows):
     elif mk['ok'] and best:
         verdict = f'조건부 — 자동 1차 통과, {best[0]["round"]}회차 {md(d10(best[0]["bidEnd"]))}'
         why = f'시세가 확정되고 {best[0]["round"]}회차 입찰가 {man(best[1])}에 세후 하단 {man(best[3][0])} — 사람 검토(권리·진입로·출구)와 독립 반박 전'
+    elif best_odd:
+        verdict = f'보류 — 이상 신호({" · ".join(odd)})'
+        why = f'실거래로 계산하면 {best_odd[0]["round"]}회차 {man(best_odd[1])}에 세후 하단 {man(best_odd[3][0])}이지만, 이렇게 싸게 남아 있는 데는 이유가 있다고 봄 — 원문(감정서 사진·요항표·공법상 제한)·현장으로 결함을 찾은 뒤에 시세를 정함. 사람 검토 우선 대상.'
     elif mk['ok']:
         verdict = '보류 — 시세 대비 수익 미달(지금 회차)'
         why = f'{mk["txt"]} 기준 남은 회차 중 세후 하단 500만·현금 5,000만 조건을 넘는 회차 없음'
@@ -502,11 +531,8 @@ def build(no, rows):
 
     ent_r = best[0] if best else cur
     bid = (best[1] if best else cur['minBid'] + 10000)
-    def nth_txt(r):  # 상송리 검토서 표기(사용자 '최초 → 1회 유찰 → 2회 유찰'): 마지막 100% 회차부터 센 순번
-        real = [v for v in rounds if v[1] != '—']
-        st = max([i for i, v in enumerate(real) if str(v[3]).strip() == '100%'] or [0])
-        idx = next((i for i, v in enumerate(real) if str(v[0]) == str(r['round'])), None)
-        n = (idx - st + 1) if idx is not None and idx >= st else None
+    def nth_txt(r):  # 상송리 검토서 표기(사용자 '최초 → 1회 유찰 → 2회 유찰') — nth_of
+        n = nth_of(rows, rounds, r, appr)
         dd = d10(r['bidEnd']); wd = '월화수목금토일'[datetime.date.fromisoformat(dd).weekday()] if dd else ''
         when = f'{md(dd)}({wd}) {int(r["bidEnd"][11:13])}시' if dd and r['bidEnd'][11:13].isdigit() else md(dd)
         return (f'{n}번째 입찰({n - 1}회 유찰) · ' if n and n > 1 else ('최초 입찰 · ' if n == 1 else '')) + when
