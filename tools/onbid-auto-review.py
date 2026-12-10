@@ -70,25 +70,86 @@ FLAGS = ['개발제한구역', '농업진흥구역', '농업보호구역', '토�
 SHAPE_RE = re.compile(r'(부정형|정방형|장방형|가로장방형|세로장방형|사다리형|세장형|삼각형|역삼각형|자루형|원형)[^\n]{0,25}?(평지|완경사지?|급경사지?|저지|고지|평탄)')
 ROAD_RE = re.compile(r'[^\n]{0,60}(노폭[^\n]{0,40}|도로[^\n]{0,15}접[^\n]{0,30}|맹지[^\n]{0,30}|진입로[^\n]{0,40}|접면[^\n]{0,30}도로[^\n]{0,30})')
 
-def clean_loc(t):
-    # 감정서 위치 문장 다듬기(2026-12-10 사용자): '본건은' 빼고, '~에 위치하는 부동산(토지)으로서' 빼고, '제반 입지여건 무난한 편임' → '입지여건: 무난'
+_KEY = r'(입지여건|입지조건|주위환경|주변환경|교통상황|교통사정|교통여건|교통의\s*사정|대중교통\s*(?:여건|상황|사정|이용|접근성)|접근성|교통\s*접근성)'
+_END = r'(?:\s*(?:한|인)\s*편)?\s*(?:임|함|됨|시\s*됨|음|입니다|합니다|됩니다|습니다|이다|하다|된다)?\s*$'
+def _clause(p):
+    p = p.strip(' ,.')
+    # 'A은/는 B…' 또는 '…교통상황(은) 보통…' → 'A: B'
+    m = re.search(r'(?:등\s*으로\s*볼\s*때\s*|고려할\s*때\s*|볼\s*때\s*)?' + _KEY + r'\s*(?:은|는|이|가)?\s*((?:다소|대체로|비교적|매우)?\s*[가-힣]+?)' + _END, p)
+    if m:
+        k = re.sub(r'\s+', ' ', m.group(1)); v = re.sub(r'(?:하|한|인|시|된|되)$', '', m.group(2).strip())
+        head = p[:m.start()].strip(' ,')
+        head = re.sub(r'\s*(?:등을?\s*)?(?:고려할|감안할|볼)\s*때.*$', '', head).strip(' ,')
+        head = re.sub(r'\s*(?:하고\s*있는|있는|하는)?\s*점?\s*등\s*(?:을|으로)?\s*$', '', head).strip(' ,')
+        head = re.sub(r'(소재|위치)(?:하고)?$', r'\1', head)
+        return (_clause(head) if head else []) + [f'{k}: {v}']
+    m = re.match(r'^([가-힣A-Za-z0-9\s·\'"()]{1,14}?)\s*(?:은|는)\s+(.{1,30}?)' + _END, p)
+    if m and not re.search(r'(?:으로|에서|부터)$', m.group(1)):
+        return [f'{m.group(1).strip()}: {_tail(m.group(2))}']
+    return [_tail(p)]
+def _tail(p):
+    p = p.strip(' ,.')
+    p = re.sub(r'\s*(?:이|가)\s*(?:있는|있음|있습니다)$', ' 있음', p)
+    p = re.sub(r'\s*(?:되어|하여|해)\s*있(?:음|습니다|다|는\s*(?:상황|상태))?$', '', p)
+    p = re.sub(r'\s*(?:하고|하며)\s*있(?:음|습니다|다)$', '', p)
+    p = re.sub(r'\s*(?:하는|한|된)\s*(상황|상태)(?:임|입니다)?$', '', p)
+    p = re.sub(r'(가능|불가능|불가|곤란|양호|보통|불편|무난|혼재|형성|소재|접함|인접|용이)(?:하|해|합|됨|됩|임|입)?(?:니다|함|며|고|다)?$', r'\1', p)
+    p = re.sub(r'(소재|위치|인접)하여$', r'\1', p)
+    p = re.sub(r'(\S+)할\s*수\s*있(?:음|습니다|다)?$', r'\1 가능', p)
+    p = re.sub(r'(지대|지역|토지)\s*(?:으로서|로서|으로)$', r'\1', p)
+    p = re.sub(r'\s*등이$', ' 등', p)
+    p = re.sub(r'\s*(?:이|가)\s*있는\s*', ' 있는 ', p)
+    p = re.sub(r'(?<!접)(?<!인접)(?:임|함|됨|음|입니다|합니다|됩니다|습니다)$', '', p)
+    p = re.sub(r'\s*등이\s*소재(?:하는|하고)?$', ' 등 소재', p)
+    p = re.sub(r'\s+(?:이|가)\s*$', '', p)
+    return p.strip(' ,')
+LIM = 110
+def gaejo(t):
+    # 감정서 문장 → 개조식(2026-12-10 사용자 '대중교통 이용: 보통처럼 최대한 개조식 — 줄이 많아 그림이 작게 나옴')
     if not t: return t
     s = re.sub(r'\s+', ' ', str(t)).strip()
-    s = re.sub(r'(^|[.。]\s*|\s)-\s*', r'\1', s)
-    s = re.sub(r'(^|[.,]\s*)본\s*[건거]\s*[은는]?\s+', r'\1', s)
-    s = re.sub(r'\s*에\s*(?:위치|소재)(?:하는|한)\s*(?:부동산|토지|물건)?\s*(?:\([^)]*\))?\s*(?:으로서|로서)\s*,?\s*', ', ', s)
-    s = re.sub(r'\s*에\s*(?:위치|소재)하(?:며|고)\s*,?\s*', ', ', s)
-    s = re.sub(r'\s*에\s*(?:위치|소재)함\.?', '.', s)
-    s = re.sub(r'\s*에\s*위치\s*\.', '.', s)
-    s = re.sub(r'\s*에\s*(?:위치|소재)하는\s*토지임\.?', '.', s)
-    KEY = r'(입지여건|입지조건|주위환경|교통상황|교통사정|교통여건|대중교통상황|대중교통사정)'
-    def rep(m):
-        v = re.sub(r'\s+', ' ', m.group(2)).strip()
-        v = re.sub(r'(한|하는|된)$', '', v); v = re.sub(r'시$', '', v)
-        return f'{m.group(1)}: {v}'
-    s = re.sub(r'(?:제반\s*)?(?:주위환경\s*및\s*)?' + KEY + r'\s*[은는이가]?\s*((?:다소\s*|대체로\s*|비교적\s*)?[가-힣]+?)\s*(?:한\s*편|인\s*편|편)?\s*(?:임|함|됨|시\s*됨|하다)\s*\.?', rep, s)
-    s = re.sub(r',\s*,', ',', s); s = re.sub(r'\s+([.,])', r'\1', s); s = re.sub(r'([.,])(?=\S)', r'\1 ', s)
-    return s.strip(' ,')
+    s = re.sub(r'(^|[.。]\s*)[-*•]\s*', r'\1', s)
+    s = re.sub(r'\.(?=[가-힣])', '. ', s)
+    s = re.sub(r'([동서남북]측)\s*으로\s', r'\1 ', s); s = re.sub(r'\s*내외의\s*', ' ', s); s = re.sub(r'에\s*접(함|하며|하고|해\s*있음)', ' 접함', s)
+    s = re.sub(r'^(?:인접\s*)?도로\s*상태\s*(?:대상물건|본건)?\s*', '', s)
+    s = re.sub(r'^\s*(?:위치|소재지|위치\s*및\s*주위환경)\s*[:：]\s*', '', s)
+    s = re.sub(r'(^|[.,]\s*)본\s*[건거]\s*(?:의\s*)?(?:지목)?\s*[은는]?\s+', r'\1', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)(?:하고|해)\s*있(?:음|습니다)\s*\.?', '.', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)(?:하는|한)\s*(?:부동산|토지|물건)?\s*(?:\([^)]*\))?\s*(?:으로서|로서)\s*,?\s*', '. ', s)
+    s = re.sub(r'\s*에\s*(?:위치|소재)(?:하며|하고|하여|해\s*있으며)\s*,?\s*', '. ', s)
+    s = re.sub(r'\s*에?\s*(?:위치|소재)(?:하고\s*있음|함|합니다|해\s*있음)?\s*(?=[.,]|$)', '', s)
+    s = re.sub(r'(?:제반|일반적인|일반적|전반적인|전반적)\s*', '', s)
+    s = re.sub(r'(?:하는|인)\s*바\s*,?\s*', '하는 바, ', s); s = re.sub(r'(?:^|[.,]\s*)(?:또한|그리고|아울러)\s*,?\s*(?=$|[.])', '', s); s = re.sub(r'(?:또한|그리고|아울러)\s*,?\s*$', '', s)
+    # 자르는 곳: 마침표, '~하며,' '~이며,' '~고,'(쉼표 붙은 연결만), '바,'
+    s = re.sub(r'(?:의\s*)?(?:토지|임야|대지|부동산)?\s*(?:으로서|로서)\s*,\s*', '. ', s)
+    parts = re.split(r'(?<=[가-힣0-9)\'"])\s*[.。]\s+|(?<=[가-힣)\'"])\.$|(?<=가능|용이)하고\s+|(?:하며|이며|으며|되며|하고|이고|이나|으나|는\s*바)\s*,\s*|,\s*(?=(?:본건|인근|주위|주변|부근|대중|버스|차량)\S*)', s)
+    out = []
+    for p in parts:
+        if p and p.strip(' ,.'): out += _clause(p)
+    out = [re.sub(r'\s{2,}', ' ', x).strip(' ·') for x in out if x]
+    r, n = [], 0
+    for x in out:   # 칸이 넘치지 않게 항목 단위로 자름(가운데서 끊지 않음)
+        if r and n + len(x) + 3 > LIM: break
+        r.append(x); n += len(x) + 3
+    return ' · '.join(r)
+
+clean_loc = gaejo
+
+def fac_short(df):
+    # 도시계획시설 저촉을 '소로3-205호선 저촉(2022-12-29 결정)'처럼 짧게(개조식, 2026-12-10)
+    if not df or not df.get('planFac'): return []
+    out = []
+    for t in df['planFac']:
+        for m in re.finditer(r'(?:\((\d{4}-\d{2}-\d{2})\)\s*)?\(?([소중대광]로\s*\d\s*-\s*\d+\s*호선)\)\s*\((저촉|접합|접함|포함)\)', t):
+            out.append(f"{re.sub(r'\\s+', '', m.group(2))} {m.group(3)}" + (f'({m.group(1)} 결정)' if m.group(1) else ''))
+    return list(dict.fromkeys(out)) or ['도시계획시설 저촉(감정서)']
+def org_short(o):
+    o = re.sub(r'\(주\)|주식회사|㈜', '', str(o or '기관 미상'))
+    o = re.sub(r'(감정평가법인|감정평가사사무소|감정평가)', '', o).strip()
+    return o.split()[0] if o.split() else '기관 미상'
+def date_dot(d):
+    d = re.sub(r'\D', '', str(d or ''))
+    return f'{d[:4]}.{d[4:6]}.{d[6:8]}' if len(d) == 8 else (d or '날짜 미상')
 
 def doc_facts(no, lot=None):
     p = docs.get(no)
@@ -460,19 +521,19 @@ def build(no, rows):
         'conditions': conds,
         'prediction': f'{cur["round"]}회차({md(d10(cur["bidEnd"]))}): {pred} — 자동 어림(유찰 {nfail}회, 최저가 감정 대비 {ratio * 100:.0f}%)' if ratio else f'{pred}',
         'card': {
-            '종류': f'{kind} · {court}' + (f' · 위임 {req}' if req else ''),
-            '위치': clean_loc(str(dt.get('location') or x.get('address')))[:110],
+            '종류': re.sub(r'한국자산관리공사', '캠코', f'{kind} · {court}' + (f' · 위임 {req}' if req else '')),
+            '위치': gaejo(str(dt.get('location') or x.get('address')))[:110],
             '지목': f'{jm or "미상"}' + (f' ({gap.group(0)[:40]})' if gap else ''),
             '면적': area_txt or '미상',
-            '용도지역·지구': zl + (f' · {", ".join(df["flags"][:5])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉: {" / ".join(df["planFac"])}' if df and df.get('planFac') else '') + ' (감정서 자동 추출)',
-            '건폐율·용적률': f'미확인 — {zl} 기준 시군 계획 조례 확인(data-law)',
-            '이용 현황': str(dt.get('usageStatus') or '미상')[:110],
-            '형상·지세': (df['shape'] if df and df['shape'] else '미상'),
-            '접면 도로': (' / '.join(df['road'])[:110] if df and df['road'] else '감정서에서 못 찾음'),
-            '교통': (next((t.strip(' -') for t in re.split(r'[\n.]', str(dt.get('location') or '')) if re.search(r'교통|버스|차량', t)), '감정서 문구 없음') + ' · 석남동·장심리 거리 미확인'),
-            '감정가·공시지가': (f'감정가 {won(appr)} ({dt.get("appraisalOrg") or "기관 미상"}, {dt.get("appraisalDate") or "날짜 미상"}' + (f', ㎡당 {man(appr / la)}' if la else '') + ')' if appr else '감정가 없음')
-                         + (f' · 공시지가 ㎡당 {pubv:,}원 (합계 {man(pubv * la)})' if pubv and la and x['track'] != 'A' else ' · 공시지가 미확인'),
-            '과거 매매 연혁': (' → '.join(f'{v[1]} {v[0]}회차 {v[4]}' for v in sold_before) or '이 클라우드 자료에 매매 기록 없음 — 디스코·등기부로 확인'),
+            '용도지역·지구': ' · '.join([zl] + (df['flags'][:5] if df and df['flags'] else []) + fac_short(df)),
+            '건폐율·용적률': '미확인(시군 계획 조례)',
+            '이용 현황': gaejo(str(dt.get('usageStatus') or '미상'))[:110],
+            '형상·지세': (gaejo(df['shape']) if df and df['shape'] else '미상'),
+            '접면 도로': (' · '.join(dict.fromkeys(gaejo(r) for r in df['road'] if not re.search(r'\d{1,3},\d{3}|비교표준지|격차|접근도로의\s*상태|가로조건', r)))[:110] or '감정서에 없음') if df and df['road'] else '감정서에 없음',
+            '교통': (next((gaejo(t.strip(' -')) for t in re.split(r'[\n.]', str(dt.get('location') or '')) if re.search(r'교통|버스|차량', t)), '감정서에 없음') + ' · 거리 미확인'),
+            '감정가·공시지가': (f'감정 {won(appr)}' + (f'({org_short(dt.get("appraisalOrg"))}, {date_dot(dt.get("appraisalDate"))}' + (f', ㎡당 {man(appr / la)}' if la else '') + ')') if appr else '감정가 없음')
+                         + (f' · 공시지가 ㎡당 {pubv:,}원(합 {man(pubv * la)})' if pubv and la and x['track'] != 'A' else ' · 공시지가 미확인'),
+            '과거 매매 연혁': (' → '.join(f'{v[1]} {v[0]}회차 {v[4]}' for v in sold_before) or '기록 없음(디스코·등기부 확인)'),
         },
         'card_pairs': [['종류', '위치'], ['이용 현황', '형상·지세']],
         'rounds': rounds,
