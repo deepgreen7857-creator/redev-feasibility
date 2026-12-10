@@ -1,0 +1,81 @@
+// 마우스로 감싸 구역 잡기(js/zone-drag.js) — 사각·원으로 끌어 넣기·빼기, 한 번 눌러 필지 하나, [이대로 구역 만들기](2026-12-11)
+//   node tools/ui-test/drag-ui.js  (브이월드 대신 가짜 5×5 격자 필지)
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const ROOT = path.resolve(__dirname, '../..'), NM = __dirname + '/node_modules', PORT = 8784;
+const MIME = { '.txt': 'text/plain', '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css' };
+const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }).listen(PORT);
+const U = p => `http://localhost:${PORT}${p}`;
+const LIB = [[/leaflet\.draw\.css/, 'leaflet-draw/dist/leaflet.draw.css'], [/leaflet\.draw\.js/, 'leaflet-draw/dist/leaflet.draw.js'], [/leaflet(\.min)?\.css/, 'leaflet/dist/leaflet.css'], [/leaflet(\.min)?\.js/, 'leaflet/dist/leaflet.js'], [/[Tt]urf/, '@turf/turf/turf.min.js']];
+const ok = [], bad = [];
+const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) { ok.push(what); console.log('  ✔', what); } else { bad.push(what); console.log('  ✘', what, '기대', want, '실제', got); } };
+(async () => {
+  const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await br.newContext({ viewport: { width: 1400, height: 900 } });
+  await ctx.route('**/*', r => { const u = r.request().url();
+    if (/\/shared\/gate\.js/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: '' });
+    if (u.startsWith(U('/'))) return r.continue();
+    for (const [re, to] of LIB) if (re.test(u) && fs.existsSync(NM + '/' + to)) return r.fulfill({ contentType: to.endsWith('.css') ? 'text/css' : 'application/javascript', body: fs.readFileSync(NM + '/' + to) });
+    return r.fulfill({ status: 204, body: '' }); });
+  const errs = []; const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto(U('/robots.txt'));
+  await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs.project.v1', JSON.stringify({ name: '감싸기 시험' })); });
+  await pg.goto(U('/')); await pg.waitForTimeout(2500);
+  // 5×5 격자(한 칸 약 18×22m), 가운데 G22 = 대표 지번
+  await pg.evaluate(() => {
+    const d = 0.0002, box = (i, j) => ({ type: 'Feature', properties: { pnu: `G${i}${j}`, jibun: `${i}${j} 대` }, geometry: { type: 'Polygon', coordinates: [[[126.7 + i * d, 37.6 + j * d], [126.7 + (i + 1) * d, 37.6 + j * d], [126.7 + (i + 1) * d, 37.6 + (j + 1) * d], [126.7 + i * d, 37.6 + (j + 1) * d], [126.7 + i * d, 37.6 + j * d]]] } });
+    const G = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) G.push(box(i, j));
+    window.__G = G;
+    S.meta.parcel = '인천광역시 서해구 가정동 22'; S.meta.addrPt = [126.7 + 0.0005, 37.6 + 0.0005]; S.meta.location = S.meta.parcel;
+    VWorld.enabled = true;
+    VWorld.dataAll = async (l, q) => { const m = /BOX\(([^)]*)\)/.exec(q); if (!m) return G; const [x0, y0, x1, y1] = m[1].split(',').map(Number); return G.filter(f => { const b = turf.bbox(f); return b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0; }); };
+    VWorld.dataPage = async () => ({ features: G, pages: 1 });
+    VWorld.parcelAt = async (lat, lon) => G.find(f => turf.booleanPointInPolygon(turf.point([lon, lat]), f)) || null;
+    ZoneKit.findByJibuns = async items => ({ found: new Map(items.map(j => { const f = G.find(g => g.properties.jibun.startsWith(j + ' ')); return [f.properties.pnu, f]; })), report: [], count: items.length });
+    MapView.fillLedger = async () => {};
+    MapView.importArea = async () => { S.lands = [...(ZoneDrag.found || new Map()).values()].map(f => landFromFeature(f)); S.area.importedKey = ''; };
+    App.go('area');
+  });
+  await pg.waitForTimeout(1200);
+  check('구역이 없으면 고르기 칸 ① 토지조서 ② 마우스로 감싸기', await pg.evaluate(() => [!!document.getElementById('zkFile'), !!document.getElementById('zkDrag')]), [true, true]);
+  check('대표 지번 필지 근처로 지도가 들어감', await pg.evaluate(() => { const c = MapView.map.getCenter(); return Math.abs(c.lat - 37.6005) < 0.0003 && Math.abs(c.lng - 126.7005) < 0.0003 && MapView.map.getZoom() >= 16; }), true);
+  await pg.evaluate(() => MapView.map.setView([37.6005, 126.7005], 19));
+  await pg.click('#zkDrag'); await pg.waitForTimeout(800);
+  check('감싸기 시작 → 대표 필지 하나·막대에 사각·원·넣기·빼기', await pg.evaluate(() => [ZoneDrag.on, ZoneDrag.found.size, ['zdRect', 'zdCircle', 'zdAdd', 'zdRemove', 'zdMake'].every(i => document.getElementById(i))]), [true, 1, true]);
+  const px = (lat, lng) => pg.evaluate(([a, b]) => { const p = MapView.map.latLngToContainerPoint([a, b]), r = MapView.map.getContainer().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }, [lat, lng]);
+  const drag = async (a, b) => { const p = await px(...a), q = await px(...b); await pg.mouse.move(p[0], p[1]); await pg.mouse.down(); await pg.mouse.move((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, { steps: 4 }); await pg.mouse.move(q[0], q[1], { steps: 4 }); await pg.mouse.up(); await pg.waitForTimeout(500); };
+  const d = 0.0002, at = (i, j) => [37.6 + j * d, 126.7 + i * d];
+  // 사각형: 1~3열·1~3행 (가장자리 칸 절반 이상 → 9칸)
+  await drag(at(1.1, 1.1), at(3.9, 3.9));
+  check('사각형으로 끌면 그 안 9필지', await pg.evaluate(() => [...ZoneDrag.found.keys()].sort().join(',')), 'G11,G12,G13,G21,G22,G23,G31,G32,G33');
+  check('지도는 끌어도 움직이지 않음(감싸기)', await pg.evaluate(() => { const c = MapView.map.getCenter(); return Math.abs(c.lat - 37.6005) < 0.00001; }), true);
+  await drag(at(0.4, 0.4), at(0.6, 0.6));
+  check('절반이 안 들어간 필지는 안 들어감', await pg.evaluate(() => ZoneDrag.found.size), 9);
+  // 원: G42 가운데에서 반지름 약 칸 반쯤
+  await pg.click('#zdCircle');
+  await drag(at(4.5, 2.5), at(4.5, 2.95));
+  check('원으로 끌면 원 안 필지(G42) 더함', await pg.evaluate(() => ZoneDrag.found.has('G42') && ZoneDrag.found.size), 10);
+  await pg.click('#zdRemove'); await pg.click('#zdRect');
+  await drag(at(2.95, 0.95), at(4.05, 1.95));
+  check('빼기로 끌면 G31 뺌(G41은 원래 없음)', await pg.evaluate(() => [ZoneDrag.found.has('G31'), ZoneDrag.found.size]), [false, 9]);
+  await pg.click('#zdAdd');
+  { const p = await px(...at(1.5, 0.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  check('한 번 누르면 그 필지 하나 넣기(G10)', await pg.evaluate(() => ZoneDrag.found.has('G10')), true);
+  { const p = await px(...at(1.5, 0.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  check('다시 누르면 뺌', await pg.evaluate(() => ZoneDrag.found.has('G10')), false);
+  await pg.click('#zdPan'); 
+  check('[지도 옮기기]면 지도 끌기 켜짐', await pg.evaluate(() => MapView.map.dragging.enabled()), true);
+  await pg.click('#zdPan');
+  await pg.click('#zdMake'); await pg.waitForTimeout(1500);
+  for (let k = 0; k < 3; k++) { const n = await pg.evaluate(() => document.querySelectorAll('#jbsAsk').length); if (!n) break; await pg.evaluate(() => { const d = [...document.querySelectorAll('#jbsAsk')].pop(); d.querySelector('[data-y="0"]').click(); }); await pg.waitForTimeout(1200); }
+  check('[이대로 구역 만들기] → 구역 9필지 면적·감싸기 끝·지도 끌기 되돌림', await pg.evaluate(() => [Math.round(turf.area(S.area.geojson) / turf.area(__G[0])), ZoneDrag.on, MapView.map.dragging.enabled()]), [9, false, true]);
+  check('막대에 [마우스로 감싸기]·[경계 도로 정리]', await pg.evaluate(() => [!!document.getElementById('zbDrag'), !!document.getElementById('zbRoad')]), [true, true]);
+  await pg.click('#zbDrag'); await pg.waitForSelector('#jbsAsk', { timeout: 4000 });
+  await pg.click('#jbsAsk [data-y="1"]'); await pg.waitForTimeout(800);
+  check('구역이 있을 때 [이어서 감싸기] → 지금 구역 필지에서 시작', await pg.evaluate(() => ZoneDrag.found.size), 9);
+  await pg.click('#zdStop'); await pg.waitForTimeout(300);
+  check('[그만] → 감싸기 끝·구역 그대로', await pg.evaluate(() => [ZoneDrag.on, Math.round(turf.area(S.area.geojson) / turf.area(__G[0]))]), [false, 9]);
+  check('화면 오류 없음', errs, []);
+  console.log(`\n통과 ${ok.length} · 실패 ${bad.length}`);
+  await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);
+})();

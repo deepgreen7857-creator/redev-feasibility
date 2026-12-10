@@ -16,20 +16,24 @@ Object.assign(Tabs, {
       const opt = (id, t, d, dis) => `<button type="button" class="zk-opt" id="${id}"${dis ? ' disabled style="opacity:.55"' : ''}><b>${t}</b><small>${d}</small></button>`;
       box.innerHTML = `<div class="zk-choose"><h3>어떻게 구역을 정할까요?</h3>
         ${pp ? `<p class="note" style="margin:0 0 2px">대표 지번: <b>${label}</b> <span class="note">(지도에 빨간 선)</span></p>` : `<p class="note warn" style="margin:0 0 2px">대표 지번이 없습니다 — ①~③은 <a href="#" id="zkGoOv">1단계에서 대표 지번</a>을 먼저 정하세요.</p>`}
-        ${opt('zkOne', '① 한 단지·한 필지', '재건축 아파트처럼 대표 지번 필지 하나가 구역', !pp)}
-        ${opt('zkEdge', '② 끝 지번 찍기', '대표 지번을 가운데 두고 구역 맨 끝 필지들을 차례로 누르면 그 안 필지가 모두 들어감', !pp)}
-        ${opt('zkPick', '③ 지도에서 필지를 눌러 넣고 빼기', '대표 지번에서 시작해 누를 때마다 넣기·빼기', !pp)}
-        ${opt('zkList', '④ 지번 목록(엑셀·파일)이 있음', '토지조서·고시문 지번을 붙여넣거나 파일로')}
+        ${opt('zkFile', '① 토지조서·지번 목록 넣기', '토지조서 엑셀·CSV 파일을 넣거나 지번을 붙여넣으면 그 필지로 바로 구역계·조서')}
+        ${opt('zkDrag', '② 마우스로 감싸기 (사각·원)', '대표 지번 근처에서 지도를 끌어 구역을 대략 감싼 뒤, 지번 찍기·경계 도로 정리로 다듬기', !pp)}
+        ${opt('zkOne', '③ 한 단지·한 필지', '재건축 아파트처럼 대표 지번 필지 하나가 구역', !pp)}
+        <p class="note" style="margin:6px 0 0">그 밖에: <a href="#" id="zkEdge">끝 지번 찍기</a> · <a href="#" id="zkPick">필지를 하나씩 눌러 넣기</a> · <a href="#" id="zkList">지번 붙여넣기</a></p>
         <p class="note" style="margin:8px 0 0">대략 그리기·면적으로 추정 등은 아래 '고급'에 있습니다.</p></div>`;
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = e => { e.preventDefault(); fn(); }; };
       on('zkGoOv', () => App.go('overview'));
       if (make) { on('zkOne', () => make(false)); on('zkPick', () => make(true)); }
       on('zkEdge', () => ZoneGrow.edgeStart());
+      on('zkDrag', () => ZoneDrag.start());
+      on('zkFile', () => { const b = $('#btnJibunFile'); if (b) b.click(); });
+      if (pp && !this._repFit && typeof ZoneDrag !== 'undefined') { this._repFit = true; ZoneDrag.goRep(); }   // 구역이 없으면 대표 지번 근처로 들어감
       on('zkList', () => { const d = $('#zkJibun'); if (d) { d.open = true; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } const t = $('#jibunList'); if (t) setTimeout(() => t.focus(), 300); });
     },
     // 지도 아래 막대: 구역 면적·필지 수·[구역 지정 완료 → 빠른 사업성] — 오른쪽 상자 안을 스크롤하지 않아도 보이게
     zoneBar() {
       const bar = $('#zoneBar'); if (!bar) return;
+      if ((typeof ZoneDrag !== 'undefined') && ZoneDrag.on) { ZoneDrag.bar(bar); return; }   // 마우스로 감싸기 중(js/zone-drag.js)
       // 끝 지번 찍기 중(js/zone-grow.js) — 구역이 없어도 이 막대로
       if ((typeof ZoneGrow !== 'undefined') && ZoneGrow.edgeOn) {
         const oi = $('#zbJibun'), ov = oi ? oi.value : '', of = oi && document.activeElement === oi;
@@ -54,7 +58,7 @@ Object.assign(Tabs, {
       else act = (S.area.roughGeo ? '' : `<button class="btn small" id="zbSnap" title="그린 선에 50% 이상 들어간 필지로 구역계를 다시 그립니다">필지에 맞추기</button>`)
         + `<button class="btn small" id="zbRoad" title="경계에 걸친 도로·작은 필지를 하나씩 보며 중심선까지·도로 전체·빼기·선대로 중에 고릅니다">경계 도로 정리</button>`
         + (rep ? `<button class="btn small" id="zbEdge" title="대표 지번을 가운데 두고 구역 맨 끝 필지들을 차례로 누르면 그 안 필지로 구역을 만듭니다">끝 지번 찍기</button><button class="btn small" id="zbFromRep" title="대표 지번 필지 하나에서 시작해 지번·필지를 하나씩 넣어 구역을 키웁니다">대표 지번에서 다시</button>` : '')
-        + `<button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
+        + `<button class="btn small" id="zbDrag" title="지도를 사각·원으로 끌어 필지를 한꺼번에 넣거나 뺍니다">마우스로 감싸기</button><button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
       bar.className = 'zone-bar' + (done ? ' done' : '');
       const oi = $('#zbJibun'), ov = oi ? oi.value : '', of = oi && document.activeElement === oi;   // 다시 그릴 때 적던 지번이 지워지지 않게
       this.setBar(bar, stat + `<span class="zb-act">${act}</span>`);
@@ -64,6 +68,7 @@ Object.assign(Tabs, {
       on('zbAdd', () => { const pz = $('#pickZone'); if (pz) pz.checked = true; MapView.setPicking(true); this.refresh(); });
       on('zbFromRep', () => ZoneGrow.startFromRep().then(() => this.refresh()));
       on('zbEdge', () => ZoneGrow.edgeStart());
+      on('zbDrag', () => ZoneDrag.start());
       const ja = () => { const i = $('#zbJibun'); if (i && i.value.trim()) { const v = i.value; i.value = ''; ZoneGrow.addJibuns(v).then(() => this.refresh()); } };
       on('zbJibunAdd', ja);
       { const i = $('#zbJibun'); if (i) i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ja(); } }; }
