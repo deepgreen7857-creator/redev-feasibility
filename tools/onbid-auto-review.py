@@ -312,7 +312,7 @@ def build(no, rows):
 
     # ── 회차표: 같은 관리번호 목록 행 + 결과 + 입찰정보 이력
     rd = {}
-    w = (watched.get(no) or {}).get('info', {}).get('history') or []
+    w = ((watched.get(no) or {}).get('info') or {}).get('history') or []
     for h in w:
         rd[(h['round'], d10(h['openAt']))] = [h['round'], md(d10(h['openAt'])), man(h['minBid']), f'{h["minBid"] / appr * 100:.0f}%' if appr and h.get('minBid') else '—',
                                               h['status'] + (f' {man(h["soldPrice"])}' if h.get('soldPrice') else '')]
