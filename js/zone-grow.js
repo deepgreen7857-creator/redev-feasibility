@@ -122,11 +122,11 @@ const ZoneGrow = {
     const { found } = await ZoneKit.findByJibuns([pp.jibun], pp.base, () => {});
     this.rep = [...new Map(found).values()].find(x => x && x.geometry) || null;
     if (this.rep && MapView.map) MapView.map.fitBounds(L.geoJSON(this.rep).getBounds(), { maxZoom: 17 });
-    this.edgeOn = true; this.edges = []; MapView.setPicking(false);
+    this.edgeOn = true; this.edges = []; this.lines = []; this._boxKey = null; this.found = null; this.preview = null; this.ringGeo = null; MapView.setPicking(false);
     this.draw(); Tabs.area.refresh();
     this.say(`대표 지번 ${pp.jibun}에서 시작합니다. 구역의 맨 끝 필지를 차례로 누르세요(지번을 적어도 됩니다). 3개부터 구역 모양이 나옵니다.`);
   },
-  edgeStop() { this.edgeOn = false; this.edges = []; this.clearLayer(); Tabs.area.refresh(); },
+  edgeStop() { this.edgeOn = false; this.edges = []; this.lines = []; this._boxKey = null; this.found = null; this.preview = null; this.ringGeo = null; this.clearLayer(); Tabs.area.refresh(); },
   say(t) { const m = $('#pickMsg') || $('#jibunMsg'); if (m) m.innerHTML = t; try { Tabs.area.zoneBar(); } catch (e) { /* 막대 없음 */ } },
   // 필지 f의 꼭짓점 중 대표 지번에서 가장 먼 점 = 구역 바깥 끝
   outer(f) {
@@ -158,21 +158,42 @@ const ZoneGrow = {
     const ring = pts.length === 2 ? [r, ...pts] : pts;
     return turf.polygon([[...ring, ring[0]]]);
   },
+  // 끝 지번을 찍을 때마다: 대표 지번 → 그 끝 필지까지 직선에 걸치는 필지를 모두 넣고(누적),
+  //  끝 필지가 2개 이상이면 끝 점들로 둘러싼 범위 안(절반 이상) 필지도 넣음(2026-12-10 사용자 '끝 지번을 찍을 때마다 그 부분에 걸치는 필지들을 계속 포함')
   async recompute() {
-    const seq = ++this._seq, ring = this.ring();
+    const seq = ++this._seq, ring = this.ring(), r0 = this.repPt();
     this.found = null;
-    if (!ring) { this.draw(); this.say(`끝 필지 ${this.edges.length}개 — ${this.edges.map(e => e.no).join(', ') || '없음'}. 하나 더 누르면 구역 모양이 나옵니다.`); return; }
-    this.say('끝 필지로 둘러싼 범위의 필지를 찾는 중…');
-    let r;
-    try { r = await ZoneKit.snapPick(ring, 0.5, () => {}); } catch (e) { this.say('필지를 불러오지 못했습니다: ' + esc(e.message)); return; }
+    if (!this.edges.length) { this.preview = null; this.ringGeo = null; this.draw(); this.say('끝 필지를 누르세요. 대표 지번에서 그 필지까지 걸치는 필지가 바로 들어갑니다.'); return; }
+    // 선은 대표 필지 안쪽 점 → 끝 필지 안쪽 점(바깥 꼭짓점으로 그으면 이웃 필지 모서리에 닿아 엉뚱한 필지가 끼어듦)
+    const inner = f => { try { return turf.pointOnFeature(f).geometry.coordinates; } catch (e) { return null; } };
+    const a0 = (this.rep && inner(this.rep)) || r0;
+    const lines = this.edges.map(e => turf.lineString([a0, inner(e.f) || e.pt]));
+    this.say('대표 지번에서 끝 필지까지 걸치는 필지를 찾는 중…');
+    let fs;
+    try {
+      const box = turf.bbox(turf.featureCollection([...lines, ...(ring ? [ring] : [])]));
+      const k = box.map(v => v.toFixed(5)).join(',');
+      if (this._boxKey !== k) { this._fs = await VWorld.dataAll('LP_PA_CBND_BUBUN', `BOX(${box.join(',')})`, 20); this._boxKey = k; }
+      fs = this._fs || [];
+    } catch (e) { this.say('필지를 불러오지 못했습니다: ' + esc(e.message)); return; }
     if (seq !== this._seq) return;
-    [this.rep, ...this.edges.map(e => e.f)].filter(Boolean).forEach(f => r.found.set(f.properties.pnu, f));   // 대표·끝 필지는 꼭 넣음
-    this.found = r; this.ringGeo = ring;
+    const found = new Map(), report = [];
+    const put = (f, note) => { const p = f.properties || {}; if (!p.pnu || found.has(p.pnu)) return; found.set(p.pnu, f); const sp = splitJibun(p.jibun); report.push({ input: '', result: '포함', jibun: sp.no, jimok: sp.jimok, area: ZoneKit.area1 ? ZoneKit.area1(f) : turf.area(f), note }); };
+    [this.rep, ...this.edges.map(e => e.f)].filter(Boolean).forEach(f => put(f, f === this.rep ? '대표 지번' : '끝 지번'));
+    for (const f of fs) {
+      if (!f.geometry) continue;
+      try {
+        const li = lines.findIndex(l => turf.booleanIntersects(f, l));
+        if (li >= 0) { put(f, `대표 지번 ↔ 끝 지번 ${this.edges[li].no} 사이`); continue; }
+        if (ring) { const x = turf.intersect(f, ring); if (x && turf.area(x) / turf.area(f) >= 0.5) put(f, '끝 지번으로 둘러싼 범위 안'); }
+      } catch (e) { /* 이 필지는 넘김 */ }
+    }
+    this.found = { found, report, boundary: new Map() }; this.ringGeo = ring; this.lines = lines;
     let merged = null;
-    try { merged = safeUnion([...r.found.values()]); } catch (e) { /* 미리보기만 못 그림 */ }
+    try { merged = safeUnion([...found.values()]); } catch (e) { /* 미리보기만 못 그림 */ }
     this.preview = merged; this.draw();
     const a = merged ? turf.area(merged) : 0;
-    this.say(`끝 필지 ${this.edges.length}개(${this.edges.map(e => esc(e.no)).join(', ')}) → 필지 ${r.found.size}개 · 약 ${fmt(a)}㎡. 더 누르거나 [이대로 구역 만들기]. 잘못 누른 끝 필지는 다시 누르면 빠집니다.`);
+    this.say(`끝 필지 ${this.edges.length}개(${this.edges.map(e => esc(e.no)).join(', ')}) → 필지 ${found.size}개 · 약 ${fmt(a)}㎡. 더 누르거나 [이대로 구역 만들기]. 잘못 누른 끝 필지는 다시 누르면 빠집니다.`);
   },
   clearLayer() { if (this.layer) { this.layer.remove(); this.layer = null; } },
   draw() {
@@ -181,6 +202,7 @@ const ZoneGrow = {
     if (this.rep) L.geoJSON(this.rep, { style: { color: '#c8322b', weight: 3, fillOpacity: 0.25 }, interactive: false }).addTo(g);
     if (this.preview) L.geoJSON(this.preview, { style: { color: '#2563eb', weight: 2, dashArray: '6 4', fillOpacity: 0.08 }, interactive: false }).addTo(g);
     if (this.ringGeo && this.preview) L.geoJSON(this.ringGeo, { style: { color: '#555', weight: 1, dashArray: '2 4', fill: false }, interactive: false }).addTo(g);
+    (this.lines || []).forEach(l => L.geoJSON(l, { style: { color: '#c8322b', weight: 1.5, dashArray: '3 4' }, interactive: false }).addTo(g));
     this.edges.forEach((e, i) => {
       L.geoJSON(e.f, { style: { color: '#2563eb', weight: 3, fillOpacity: 0.2 }, interactive: false }).addTo(g);
       L.marker([e.pt[1], e.pt[0]], { interactive: false, icon: L.divIcon({ className: '', html: `<div style="background:#2563eb;color:#fff;border-radius:10px;padding:0 6px;font:12px sans-serif;white-space:nowrap">${i + 1} ${esc(e.no)}</div>` }) }).addTo(g);
@@ -188,13 +210,13 @@ const ZoneGrow = {
   },
   // 미리 본 구역으로 구역계·조서 만들기(도로 잇기·갇힌 필지 등 고급 설정 그대로)
   async edgeMake() {
-    if (!this.found || !this.found.found.size) { this.say('끝 필지를 2개 이상 누르세요.'); return; }
+    if (!this.found || !this.found.found.size) { this.say('끝 필지를 하나 이상 누르세요.'); return; }
     if (S.area.geojson && !(await askYes('지금 구역계를 끝 지번으로 둘러싼 구역으로 바꿀까요?\n[취소](↶)로 되돌릴 수 있습니다.', '바꾸기', '그대로 두기'))) return;
     MapView.remember('끝 지번으로 구역 만들기');
     const r = this.found, ring = this.ringGeo;
     this.edgeOn = false; this.clearLayer();
     await MapView.buildZone(r.found, r.report, { fillHoles: $('#optFillHoles') ? $('#optFillHoles').checked : true, bridge: $('#optBridge') ? $('#optBridge').checked : true, edgeRoad: ($('#optEdgeRoad') || {}).value || 'none', boundary: r.boundary }, `끝 지번 ${this.edges.length}개로 둘러싼 필지 ${r.found.size}개 → `);
     S.area.roughGeo = ring; App.persist();
-    this.edges = []; this.preview = null; this.ringGeo = null; Tabs.area.refresh();
+    this.edges = []; this.lines = []; this._boxKey = null; this.preview = null; this.ringGeo = null; Tabs.area.refresh();
   },
 };

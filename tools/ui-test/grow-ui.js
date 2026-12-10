@@ -59,11 +59,18 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.click('#jbsAsk [data-y="1"]'); await pg.waitForTimeout(600);
   check('비우면 구역·조서 필지 없음', await pg.evaluate(() => [!!S.area.geojson, S.lands.length]), [false, 0]);
   check('끝 지번 찍기 시작 → 막대에 끝 지번 칸', await pg.evaluate(() => [ZoneGrow.edgeOn, !!document.getElementById('zbEdgeMake')]), [true, true]);
+  await pg.evaluate(() => ZoneGrow.edgeClick({ lat: 37.6 + 1.5 * 0.0002, lng: 126.7 + 2.5 * 0.0002 })); await pg.waitForTimeout(300);
+  check('끝 필지 하나만 찍어도 대표 ↔ 끝 사이 필지가 바로 들어감(11·21)', await pg.evaluate(() => [...ZoneGrow.found.found.keys()].sort().join(',')), 'G11,G21');
+  await pg.evaluate(() => ZoneGrow.edgeClick({ lat: 37.6 + 1.5 * 0.0002, lng: 126.7 + 2.5 * 0.0002 })); await pg.waitForTimeout(200);
   await pg.evaluate(async () => { for (const [i, j] of [[0, 0], [2, 0], [2, 2]]) await ZoneGrow.edgeClick({ lat: 37.6 + (j + 0.5) * 0.0002, lng: 126.7 + (i + 0.5) * 0.0002 }); });
   await pg.fill('#zbJibun', '02'); await pg.click('#zbJibunAdd'); await pg.waitForTimeout(800);
   check('네 모서리 끝 필지 → 9필지 미리보기', await pg.evaluate(() => [ZoneGrow.edges.length, ZoneGrow.found && ZoneGrow.found.found.size]), [4, 9]);
   await pg.evaluate(() => ZoneGrow.edgeClick({ lat: 37.6 + 0.5 * 0.0002, lng: 126.7 + 0.5 * 0.0002 })); await pg.waitForTimeout(300);
   check('같은 끝 필지를 다시 누르면 빠짐', await pg.evaluate(() => ZoneGrow.edges.length), 3);
+  await pg.evaluate(() => ZoneGrow.edgeClick({ lat: 37.6 + 0.5 * 0.0002, lng: 126.7 + 0.5 * 0.0002 })); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { MapView.importArea = async () => { S.lands = [...ZoneGrow.found.found.values()].map(f => landFromFeature(f)); }; });
+  await pg.click('#zbEdgeMake'); await pg.waitForTimeout(1500);
+  check('[이대로 구역 만들기] → 구역 9필지·조서 9필지·끝 지번 찍기 끝남', await pg.evaluate(() => [Math.round(turf.area(S.area.geojson) / turf.area(__G[0])), S.lands.length, ZoneGrow.edgeOn]), [9, 9, false]);
   check('화면 오류 0', errs, []);
   console.log(`통과 ${ok.length} / 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);
