@@ -523,3 +523,9 @@ tr.qk-cur td:first-child { outline: 2px solid var(--ink); outline-offset: -2px; 
 .zone-bar .zb-act { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .zone-bar.done { border-color: #8ccf9d; background: #f3fbf5; }
 .zone-bar .warn { color: #c92a2a; }
+/* 구역 막대 접기(2026-12-10) — 접으면 오른쪽 아래 작은 단추만, 구역 면적 한 줄은 남김 */
+.zone-bar .zb-fold { flex: 0 0 auto; }
+.zone-bar.folded { display: inline-flex; float: right; flex-wrap: nowrap; gap: 8px; padding: 4px 8px; font-size: 13px; opacity: .95; }
+.zone-bar.folded .zb-act, .zone-bar.folded .zb-stat .warn, .zone-bar.folded .zb-stat .note { display: none; }
+.zone-bar.folded .zb-stat b { font-size: 13px; }
+.zone-bar.folded .zb-stat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }

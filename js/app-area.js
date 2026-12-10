@@ -34,7 +34,7 @@ Object.assign(Tabs, {
       if ((typeof ZoneGrow !== 'undefined') && ZoneGrow.edgeOn) {
         const oi = $('#zbJibun'), ov = oi ? oi.value : '', of = oi && document.activeElement === oi;
         bar.className = 'zone-bar';
-        bar.innerHTML = `<span class="zb-stat">끝 지번 찍기 · 끝 필지 <b>${ZoneGrow.edges.length}</b>개${ZoneGrow.found ? ` → 필지 <b>${fmt(ZoneGrow.found.found.size)}</b>개` : ''}</span><span class="zb-act"><span class="note">구역 맨 끝 필지를 차례로 누르세요</span><input id="zbJibun" placeholder="끝 지번 (예: 512-3)" style="width:150px;padding:4px 6px;border:1px solid #b8c2cc;border-radius:6px"><button class="btn small" id="zbJibunAdd">찍기</button><button class="btn small primary" id="zbEdgeMake"${ZoneGrow.found ? '' : ' disabled'}>이대로 구역 만들기</button><button class="btn small" id="zbEdgeStop">그만</button></span>`;
+        this.setBar(bar, `<span class="zb-stat">끝 지번 찍기 · 끝 필지 <b>${ZoneGrow.edges.length}</b>개${ZoneGrow.found ? ` → 필지 <b>${fmt(ZoneGrow.found.found.size)}</b>개` : ''}</span><span class="zb-act"><span class="note">구역 맨 끝 필지를 차례로 누르세요</span><input id="zbJibun" placeholder="끝 지번 (예: 512-3)" style="width:150px;padding:4px 6px;border:1px solid #b8c2cc;border-radius:6px"><button class="btn small" id="zbJibunAdd">찍기</button><button class="btn small primary" id="zbEdgeMake"${ZoneGrow.found ? '' : ' disabled'}>이대로 구역 만들기</button><button class="btn small" id="zbEdgeStop">그만</button></span>`);
         { const ni = $('#zbJibun'); if (ni && ov) ni.value = ov; if (ni && of) ni.focus(); }
         const go = () => { const i = $('#zbJibun'); if (i && i.value.trim()) { const v = i.value; i.value = ''; ZoneGrow.edgeJibuns(v).then(() => this.zoneBar()); } };
         $('#zbJibunAdd').onclick = go; $('#zbJibun').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
@@ -42,7 +42,7 @@ Object.assign(Tabs, {
         $('#zbEdgeStop').onclick = () => ZoneGrow.edgeStop();
         return;
       }
-      if (!S.area.geojson) { bar.className = 'zone-bar'; bar.innerHTML = '<span>구역이 아직 없습니다 — 오른쪽 <b>어떻게 구역을 정할까요?</b>에서 방법을 고르세요.</span>'; return; }
+      if (!S.area.geojson) { bar.className = 'zone-bar'; this.setBar(bar, '<span class="zb-stat">구역이 아직 없습니다 — 오른쪽 <b>어떻게 구역을 정할까요?</b>에서 방법을 고르세요.</span>'); return; }
       const nL = S.lands.length, sig = this.zoneSig(), done = S.area.confirmedSig && S.area.confirmedSig === sig, holes = this.zoneHoles();
       const area = Calc.siteArea(S);
       const stat = `<span class="zb-stat">구역 면적 <b>${fmt(area)}㎡</b> (${fmt(area / 3.305785)}평) · 필지 <b>${fmt(nL)}</b>개${holes ? ` · <span class="warn">빈칸 ${holes}곳</span>` : ''}${this.zonePieces() > 1 ? ` · <span class="warn">떨어진 덩어리 ${this.zonePieces()}개</span>` : ''}</span>`;
@@ -57,7 +57,7 @@ Object.assign(Tabs, {
         + `<button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
       bar.className = 'zone-bar' + (done ? ' done' : '');
       const oi = $('#zbJibun'), ov = oi ? oi.value : '', of = oi && document.activeElement === oi;   // 다시 그릴 때 적던 지번이 지워지지 않게
-      bar.innerHTML = stat + `<span class="zb-act">${act}</span>`;
+      this.setBar(bar, stat + `<span class="zb-act">${act}</span>`);
       { const ni = $('#zbJibun'); if (ni && ov) ni.value = ov; if (ni && of) ni.focus(); }
       const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
       on('zbPickEnd', () => { MapView.setPicking(false); this.refresh(); });
@@ -181,6 +181,13 @@ Object.assign(Tabs, {
       return `${Math.round(num(S.area.drawnArea))}:${n}:${S.lands.length}`;
     },
     // 구역 다각형 안의 구멍(빠진 빈칸) 수
+    // 구역 막대 그리기 + [접기·펴기](2026-12-10 사용자 '막대를 접어' — 좁은 창에서 지도를 가림). 접힘 여부는 이 브라우저에만(localStorage 'jbsui:zbFold' — 작업 파일에 안 들어감)
+    setBar(bar, html) {
+      let fold = false; try { fold = localStorage.getItem('jbsui:zbFold') === '1'; } catch (e) { /* 저장 못 하면 펼침 */ }
+      bar.innerHTML = html + `<button class="btn small zb-fold" id="zbFold" title="${fold ? '구역 막대 펴기' : '구역 막대 접기 — 지도를 넓게 봅니다'}">${fold ? '▴ 펴기' : '▾ 접기'}</button>`;
+      bar.classList.toggle('folded', fold);
+      $('#zbFold').onclick = () => { try { localStorage.setItem('jbsui:zbFold', fold ? '0' : '1'); } catch (e) { /* 무시 */ } this.zoneBar(); };
+    },
     // 떨어진 덩어리 수(1이면 한 덩어리). 2026-12-09 가정동 시험 — 2,668㎡ 조각이 떨어져 있는데도 아무 알림 없이 구역 지정 완료가 됨
     zonePieces() {
       const g = S.area.geojson; if (!g) return 0;

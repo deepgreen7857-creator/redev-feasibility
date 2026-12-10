@@ -71,6 +71,13 @@ const box = (x, y, d) => ({ type: 'Feature', properties: {}, geometry: { type: '
   await pg.evaluate(() => { MapView.importArea = async () => { S.lands = [...ZoneGrow.found.found.values()].map(f => landFromFeature(f)); }; });
   await pg.click('#zbEdgeMake'); await pg.waitForTimeout(1500);
   check('[이대로 구역 만들기] → 구역 9필지·조서 9필지·끝 지번 찍기 끝남', await pg.evaluate(() => [Math.round(turf.area(S.area.geojson) / turf.area(__G[0])), S.lands.length, ZoneGrow.edgeOn]), [9, 9, false]);
+  // 구역 막대 접기·펴기(2026-12-10)
+  // 시험 격자는 앞 시험과 다른 곳이라 '새 사업인지' 물음 → 구역만 바꾸기
+  for (let k = 0; k < 4; k++) { const n = await pg.evaluate(() => [...document.querySelectorAll('#jbsAsk')].map(d => d.innerText.split('\n')[0])); if (!n.length) break; console.log('  창:', n.join(' | ')); await pg.evaluate(() => { const d = [...document.querySelectorAll('#jbsAsk')].pop(); d.querySelector('[data-y="0"]').click(); }); await pg.waitForTimeout(1500); }
+  await pg.click('#zbFold'); await pg.waitForTimeout(200);
+  check('접으면 버튼들 숨김·펴기 단추', await pg.evaluate(() => { const b = document.getElementById('zoneBar'); return [b.classList.contains('folded'), getComputedStyle(b.querySelector('.zb-act') || document.body).display === 'none' || !b.querySelector('.zb-act'), document.getElementById('zbFold').textContent.trim()]; }), [true, true, '▴ 펴기']);
+  await pg.click('#zbFold'); await pg.waitForTimeout(200);
+  check('펴면 다시 보임', await pg.evaluate(() => document.getElementById('zoneBar').classList.contains('folded')), false);
   check('화면 오류 0', errs, []);
   console.log(`통과 ${ok.length} / 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);

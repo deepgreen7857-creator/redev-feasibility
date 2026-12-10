@@ -24,7 +24,11 @@ Object.assign(Tabs, {
       const key = zoneKey(S.area.geojson);
       if (this.declinedKey === key) return;
       const hasAuto = S.lands.some(l => l.pnu) || S.buildings.some(b => b.auto);
-      const yes = !hasAuto || await (window.JbsProject && JbsProject.askYes ? JbsProject.askYes('구역이 바뀌었습니다', '조서를 지금 구역 기준으로 다시 불러올까요? 직접 입력한 행은 그대로 둡니다.', '다시 불러오기', '그대로 두기') : Promise.resolve(confirm('구역이 바뀌었습니다. 조서를 지금 구역 기준으로 다시 불러올까요? (직접 입력한 행은 유지)')));
+      if (this._asking === key) return;   // 같은 물음이 이미 떠 있음(저장·새 사업 답 뒤에 두 번 불려 창이 겹치던 문제, 2026-12-10)
+      this._asking = key;
+      let yes;
+      try { yes = !hasAuto || await (window.JbsProject && JbsProject.askYes ? JbsProject.askYes('구역이 바뀌었습니다', '조서를 지금 구역 기준으로 다시 불러올까요? 직접 입력한 행은 그대로 둡니다.', '다시 불러오기', '그대로 두기') : Promise.resolve(confirm('구역이 바뀌었습니다. 조서를 지금 구역 기준으로 다시 불러올까요? (직접 입력한 행은 유지)')));
+      } finally { this._asking = null; }
       if (!yes) {
         this.declinedKey = key;
         this.sync();
