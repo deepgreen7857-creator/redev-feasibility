@@ -226,8 +226,8 @@ def build(no, rows):
     for r in rows:
         k = (r['round'], d10(r['bidEnd']))
         if not any(kk[0] == r['round'] and abs((datetime.date.fromisoformat(kk[1]) - datetime.date.fromisoformat(k[1])).days) <= 3 for kk in rd if kk[1] and k[1]):
-            st = '입찰 진행' if r.get('bidStart', '') <= now.strftime('%Y-%m-%d %H:%M') <= r.get('bidEnd', '') else ('예정' if r.get('bidEnd', '') >= now.strftime('%Y-%m-%d %H:%M') else '결과 미수집')
-            rd[k] = [r['round'], md(d10(r['bidEnd'])) + ' ' + (r['bidEnd'] or '')[11:16], man(r['minBid']), f'{r["minBid"] / appr * 100:.0f}%' if appr and r.get('minBid') else '—', st]
+            st = '입찰 진행' if r.get('bidStart', '') <= now.strftime('%Y-%m-%d %H:%M') <= r.get('bidEnd', '') else ('예정' if r.get('bidEnd', '') >= now.strftime('%Y-%m-%d %H:%M') else '미수집')
+            rd[k] = [r['round'], md(d10(r['bidEnd'])), man(r['minBid']), f'{r["minBid"] / appr * 100:.0f}%' if appr and r.get('minBid') else '—', st]
     rounds = [v for k, v in sorted(rd.items(), key=lambda kv: kv[0][1])]
     # 빈 회차(번호가 건너뜀)는 상송리 검토서처럼 한 줄로 — '037~042 · 회차 없음(중지·취소·재공고)'(2026-12-10 사용자)
     _rr = []
@@ -235,7 +235,7 @@ def build(no, rows):
         if i and str(rounds[i - 1][0]).isdigit() and str(v[0]).isdigit():
             a_, b_ = int(rounds[i - 1][0]), int(v[0])
             if b_ - a_ > 1:
-                _rr.append([f'{a_ + 1:03d}~{b_ - 1:03d}' if b_ - a_ > 2 else f'{a_ + 1:03d}', '—', '—', '—', '회차 없음(중지·취소)'])
+                _rr.append([f'{a_ + 1:03d}~{b_ - 1:03d}' if b_ - a_ > 2 else f'{a_ + 1:03d}', '—', '—', '—', '없음(중지)'])
         _rr.append(v)
     rounds = _rr
     future = [r for r in rows if (r.get('bidEnd') or '') >= FRM and r.get('minBid')]

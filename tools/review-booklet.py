@@ -153,7 +153,7 @@ strip = '<div class="strip">' + ''.join(
 nb_html = nb_section(nb) if nb else ''
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
 p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
-      f'<div class="grow" style="--imgmin:62mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
+      f'<div class="grow" style="--imgmin:50mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
 photos = d.get('photos', [])
@@ -215,53 +215,53 @@ p4 = (f'<section>{header(4)}{sec("⑤", "결론")}'
       + sec('', '결과 기록 (채점)') + score
       + (''.join(f'<p class="warn">⚠ {E(w_)}</p>' for w_ in warns)) + '<p class="foot">결론은 예측입니다. 입찰 직전 등기부(말소사항 포함) 확인, 잔금 뒤 이전·말소 확인.</p></section>')
 
-css = """@page{size:A4;margin:8mm 9mm}
+css = """@page{size:A4;margin:6mm 7mm}  /* 2026-12-10 사용자 '눈이 안 좋아 글씨를 키우고 자간·공간을 줄여 틀 안에' */
 :root{--fs:9.4pt;--ink:#1f2328;--sub:#59636e;--line:#d8dee4;--soft:#f6f8fa;--acc:#1f4e79}
-body{font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:var(--ink);margin:0;font-size:var(--fs);line-height:1.45}
-section{page-break-after:always;height:281mm;overflow:hidden;display:flex;flex-direction:column}
+body{font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;font-weight:500;color:var(--ink);margin:0;font-size:var(--fs);line-height:1.3;letter-spacing:-.035em;word-spacing:-.04em;font-feature-settings:"palt" 1}  /* Medium(획이 굵어 잘 보임) + 문장부호 반각(palt) + 자간 줄임 */
+section{page-break-after:always;height:285mm;overflow:hidden;display:flex;flex-direction:column}
 section>*{flex:none}
 section:last-child{page-break-after:auto}
-.hd{display:flex;gap:3mm;align-items:center;font-size:.76em;color:var(--sub);border-bottom:.6mm solid var(--acc);padding-bottom:1.3mm;margin-bottom:2.5mm}
+.hd{display:flex;gap:3mm;align-items:center;font-size:.8em;color:var(--sub);border-bottom:.6mm solid var(--acc);padding-bottom:1mm;margin-bottom:1.8mm}
 .hd .hk{background:var(--acc);color:#fff;border-radius:1mm;padding:.15em .6em;font-weight:600;white-space:nowrap}
 .hd .ht{flex:1;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .pn{font-weight:700;color:var(--acc);white-space:nowrap}
-h1{font-size:1.6em;margin:0 0 2.5mm;letter-spacing:-.01em}
+h1{font-size:1.45em;margin:0 0 1.6mm;letter-spacing:-.01em}
 h1 .mng{color:var(--acc);margin-right:.25em}
-h2{font-size:1.08em;margin:1em 0 .4em;color:var(--acc);display:flex;align-items:baseline;gap:.5em}
+h2{font-size:1.08em;margin:.6em 0 .25em;color:var(--acc);display:flex;align-items:baseline;gap:.5em}
 h2 i{font-style:normal}
-h2 small{font-size:.72em;color:var(--sub);font-weight:400}
+h2 small{font-size:.8em;color:var(--sub);font-weight:400}
 h2::after{content:"";flex:1;border-bottom:1px solid var(--line);transform:translateY(-.3em)}
 .strip{display:flex;gap:2mm}
 .tile:nth-child(1){flex:1.1}
 .tile:nth-child(2){flex:2.1}
 .tile:nth-child(n+3){flex:.85}
 .tile .tv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile{flex:1;border:1px solid var(--line);border-radius:1.5mm;padding:1.6mm 2.2mm;background:var(--soft);min-width:0}
-.tile .tl{font-size:.72em;color:var(--sub)}
+.tile{flex:1;border:1px solid var(--line);border-radius:1.5mm;padding:1mm 1.8mm;background:var(--soft);min-width:0}
+.tile .tl{font-size:.8em;color:var(--sub)}
 .tile .tv{font-weight:700;line-height:1.3}
 .tile.vt{background:var(--vc);border-color:var(--vc);color:#fff}.tile.vt .tl{color:rgba(255,255,255,.8)}
 table{border-collapse:collapse;width:100%;margin:.15em 0}
-th,td{border-bottom:1px solid var(--line);padding:.32em .55em;vertical-align:top;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:.18em .4em;vertical-align:top;text-align:left}
 thead th{border-bottom:1.4px solid var(--ink);font-weight:700;white-space:nowrap}
 tbody tr:nth-child(even) td{background:#fbfcfd}
 table.kv2 col.c1{width:25.5mm}
 table.kv2{table-layout:fixed}
-table.kv2 th,table.kv2 td{padding:.16em .5em;line-height:1.3}  /* 1쪽 기본 현황 줄 간격을 좁혀 위치도·지적도 칸을 키움(2026-12-08 사용자) */
+table.kv2 th,table.kv2 td{padding:.1em .4em;line-height:1.25}  /* 1쪽 기본 현황 줄 간격을 좁혀 위치도·지적도 칸을 키움(2026-12-08 사용자) */
 table.kv th{text-align:justify;text-align-last:justify;text-justify:inter-character;padding-right:1.2em}  /* 항목 이름 양쪽 맞춤(2026-12-08 사용자) */
 table.kv th{width:25mm;font-weight:600;color:var(--sub);background:var(--soft);white-space:nowrap}
 table.n4 td:first-child{width:5mm;color:var(--sub);text-align:right}
 table.n4 td:nth-child(2){width:30mm;font-weight:600}
 table.n4 td:nth-child(3){width:12mm;white-space:nowrap}
 table.n4 th:first-child{text-align:right}
-table.n4 td{padding:.18em .45em;line-height:1.32}
+table.n4 td{padding:.1em .35em;line-height:1.25}
 table.checks:not(.n4) td:first-child{width:17mm;font-weight:600;white-space:nowrap}
 table.checks:not(.n4) td:nth-child(2){width:14mm;white-space:nowrap}
 .st{display:inline-block;border-radius:.8mm;padding:0 .45em;font-size:.82em;font-weight:700}
 .st.ok{background:#e3f2e8;color:#1b7f3b}.st.na{background:#eef0f2;color:#6a737d}.st.wait{background:#fff1d6;color:#9a5b00}.st.no{background:#fde4e2;color:#b3261e}
 tr.cur td{background:#e8f0f8!important;font-weight:700}
 tr.past td{color:#8a939c}
-.note{font-size:.84em;color:var(--sub);margin:.25em 0}
-.box{border-left:1mm solid var(--line);background:var(--soft);padding:1.4mm 2.5mm;margin:.2em 0}
+.note{font-size:.9em;color:var(--sub);margin:.25em 0}
+.box{border-left:1mm solid var(--line);background:var(--soft);padding:1mm 2mm;margin:.15em 0}
 .box.em{border-color:var(--acc)}
 .box b{color:var(--acc);margin-right:.5em}
 ul,ol{margin:.2em 0;padding-left:4.5mm}li{margin:.18em 0}
@@ -269,15 +269,15 @@ ul.src{font-size:.88em;color:var(--sub)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
 .cols.c46{grid-template-columns:1.15fr 1fr}
 .cols h2{margin-top:.8em}
-.vcard{border:1px solid var(--vc);border-left:2.2mm solid var(--vc);border-radius:1.5mm;padding:2mm 3.5mm}
-.vcard .vbig{font-size:1.7em;font-weight:800;color:var(--vc)}
+.vcard{border:1px solid var(--vc);border-left:2.2mm solid var(--vc);border-radius:1.5mm;padding:1.2mm 2.5mm}
+.vcard .vbig{font-size:1.45em;font-weight:800;color:var(--vc)}
 .vcard p{margin:.3em 0 0;font-size:1.02em}
-ol.cond li{margin:.4em 0}
+ol.cond li{margin:.2em 0}
 ol.cond b{display:inline}
 ol.cond .ck{font-size:.8em;color:#9a5b00;background:#fff1d6;border-radius:.8mm;padding:0 .4em;margin-left:.3em}
 ol.cond .ask{display:block;color:var(--sub)}
 ol.cond .if{display:block;color:var(--acc);font-weight:600}
-.grow{flex:1 1 0;min-height:var(--imgmin,38mm);margin:2mm 0 1mm;display:flex}
+.grow{flex:1 1 0;min-height:var(--imgmin,34mm);margin:1.2mm 0 .8mm;display:flex}
 .grow>*{flex:1;min-height:0}
 .grid{display:grid;gap:2mm;width:100%;height:100%}
 .g1{grid-template-columns:1fr}
@@ -296,18 +296,18 @@ figcaption{font-size:.78em;color:var(--sub);padding:.3em .5em;text-align:center;
 table.nb td:nth-child(-n+3){white-space:nowrap}
 .noimg{color:#a0a8b0;font-size:.8em}
 .memo{flex:1 1 0;min-height:8mm;margin:2mm 0 0;border:1px dashed #b8c0c8;border-radius:1.5mm;padding:1.5mm 2.5mm;color:var(--sub);font-size:.8em;background:repeating-linear-gradient(transparent 0 6.5mm,#eef1f4 6.5mm 6.65mm)}
-.memo.score{display:grid;grid-template-rows:1fr 1fr;min-height:22mm;background:none;padding:0}
+.memo.score{display:grid;grid-template-rows:1fr 1fr;min-height:16mm;background:none;padding:0}
 .memo.score>div{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px dashed #b8c0c8}
 .memo.score>div:last-child{border:0}
 .memo.score span{padding:1.5mm 2.5mm}
 .memo.score span+span{border-left:1px dashed #b8c0c8}
 .nbwrap{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;align-items:stretch}
-.nbmap{border:1px solid var(--line);border-radius:1mm;height:66mm;background:#fff;overflow:hidden}
+.nbmap{border:1px solid var(--line);border-radius:1mm;height:58mm;background:#fff;overflow:hidden}
 .nbleg{display:flex;flex-wrap:wrap;gap:.2em .9em;font-size:.8em;color:var(--sub);margin-top:1mm}
 .nbleg i{display:inline-block;width:.95em;height:.95em;border:1px solid #888;vertical-align:-.12em;margin-right:.3em}
 .nbleg .src{margin-left:auto}
-ol.nblist{list-style:none;margin:0;padding:0;font-size:.9em}
-ol.nblist li{margin:0 0 .35em;padding-left:1.6em;position:relative;line-height:1.35}
+ol.nblist{list-style:none;margin:0;padding:0;font-size:.92em}
+ol.nblist li{margin:0 0 .12em;padding-left:1.4em;position:relative;line-height:1.22}
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
 ol.nblist span{color:var(--sub);font-size:.9em}
 .p2top{display:grid;grid-template-columns:1.25fr .75fr;gap:4mm;align-items:stretch}
@@ -315,13 +315,13 @@ ol.nblist span{color:var(--sub);font-size:.9em}
 .p2rd{display:flex;flex-direction:column}
 .p2rd table.rd2{flex:1;height:100%}  /* 회차표를 사진 칸 높이에 맞춰 세로로 늘림(2026-12-08 사용자) */
 .p2rd table.rd2 td{vertical-align:middle}
-.grid.ph{flex:1;min-height:105mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
-table.rd2 td,table.rd2 th{padding:.2em .35em;line-height:1.3;font-size:.86em}
-table.rd2 td:nth-child(2),table.rd2 td:nth-child(3),table.rd2 td:nth-child(4){white-space:nowrap}
+.grid.ph{flex:1;min-height:88mm;grid-template-rows:repeat(3,1fr)}  /* 현장 사진이 알아볼 만한 크기(2026-12-08 사용자) */
+table.rd2 td,table.rd2 th{padding:.12em .3em;line-height:1.25;font-size:.92em}
+table.rd2 td{white-space:nowrap}
 .warn{color:#b3261e;font-weight:700;margin:.2em 0}
 .foot{margin-top:1.5mm;font-size:.76em;color:var(--sub)}"""
 
-# 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~10.5pt). 남는 높이는 그림·메모 칸이 채움
+# 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~13pt, 2026-12-10 위 10.5 → 13). 남는 높이는 그림·메모 칸이 채움
 FIT_JS = """() => {
   const secs = [...document.querySelectorAll('section')];
   const set = fs => document.documentElement.style.setProperty('--fs', fs + 'pt');
@@ -333,7 +333,7 @@ FIT_JS = """() => {
     Bw.style.display = B.children.length ? '' : 'none'; };
   const fits = fs => { set(fs); reflow();
     return secs.every(s => { const H = s.clientHeight; s.style.height = 'auto'; const need = s.getBoundingClientRect().height; s.style.height = ''; return need <= H - 4; }); };
-  let lo = 8, hi = 10.5;
+  let lo = 8, hi = 13;
   if (!fits(lo)) { set(lo); return [lo, 'over']; }
   if (fits(hi)) return [hi, 'ok', A ? A.children.length : 0];
   for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; (fits(m) ? lo = m : hi = m); }
