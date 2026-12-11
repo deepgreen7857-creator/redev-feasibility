@@ -59,10 +59,11 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   await drag(at(2.95, 0.95), at(4.05, 1.95));
   check('빼기로 끌면 G31 뺌(G41은 원래 없음)', await pg.evaluate(() => [ZoneDrag.found.has('G31'), ZoneDrag.found.size]), [false, 9]);
   await pg.click('#zdAdd');
-  { const p = await px(...at(1.5, 4.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
-  check('한 번 누르면 그 필지 하나 넣기(G14)', await pg.evaluate(() => ZoneDrag.found.has('G14')), true);
-  { const p = await px(...at(1.5, 4.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
-  check('다시 누르면 뺌', await pg.evaluate(() => ZoneDrag.found.has('G14')), false);
+  { const p = await px(...at(4.5, 3.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  await pg.waitForFunction(() => ZoneDrag.found.has('G43'), null, { timeout: 4000 }).catch(() => {});
+  check('한 번 누르면 그 필지 하나 넣기(G43)', await pg.evaluate(() => ZoneDrag.found.has('G43')), true);
+  { const p = await px(...at(4.5, 3.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  check('다시 누르면 뺌', await pg.evaluate(() => ZoneDrag.found.has('G43')), false);
   await pg.click('#zdPan'); 
   check('[지도 옮기기]면 지도 끌기 켜짐', await pg.evaluate(() => MapView.map.dragging.enabled()), true);
   await pg.click('#zdPan');
@@ -77,14 +78,17 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   check('[그만] → 감싸기 끝·구역 그대로', await pg.evaluate(() => [ZoneDrag.on, Math.round(turf.area(S.area.geojson) / turf.area(__G[0]))]), [false, 9]);
   check('위치 = 대표 지번 일원(구역 가운데 필지 아님)', await pg.evaluate(async () => { S.meta.location = '인천광역시 서해구 가정동 99 일대'; S.meta.locationManual = false; await Auto.locationFromParcel(37.6001, 126.7001, true); return S.meta.location; }), '인천광역시 서해구 가정동 22 일원');
   // 끝점 찍어 자르기(js/lotcut.js) — 막대 버튼 → 필지 고르기 → 끝점 동그라미·찍은 점이 끝점에 붙음 → 선으로 두 조각
+  await pg.evaluate(() => document.querySelectorAll('#jbsAsk').forEach(d => { const b = d.querySelector('[data-y="0"]'); if (b) b.click(); }));
+  await pg.waitForTimeout(500);
   await pg.evaluate(() => document.getElementById('zbCut').click()); await pg.waitForTimeout(300);
   check('[끝점 찍어 자르기] → 자를 필지 고르기', await pg.evaluate(() => LotCut.waiting), true);
   await pg.evaluate(() => LotCut.onPick({ lat: 37.6 + 2.5 * 0.0002, lng: 126.7 + 2.5 * 0.0002 })); await pg.waitForTimeout(1500);
-  check('끝점(이 필지·이웃 꼭짓점) 표시', await pg.evaluate(() => [LotCut.ends.length >= 4, !!LotCut.endLayer, typeof LotCut.lineHandler.addVertex]), [true, true, 'function']);
+  check('끝점(이 필지·이웃 꼭짓점) 표시·선 긋기 켬', await pg.evaluate(() => [LotCut.ends.length >= 4, !!LotCut.endLayer, !!LotCut.lineHandler, !!document.querySelector('.rc-line')]), [true, true, true, true]);
   check('끝점 가까이 찍으면 끝점에 붙음', await pg.evaluate(() => { const c = [126.7 + 2 * 0.0002, 37.6 + 3 * 0.0002], m = MapView.map, p = m.latLngToContainerPoint([c[1], c[0]]); const ll = m.containerPointToLatLng(p.add([6, -5])); const s = LotCut.snap(ll); return [Math.abs(s.lat - c[1]) < 1e-9, Math.abs(s.lng - c[0]) < 1e-9]; }), [true, true]);
   check('끝점에서 먼 곳은 그대로', await pg.evaluate(() => { const ll = L.latLng(37.6 + 2.5 * 0.0002, 126.7 + 2.5 * 0.0002); const s = LotCut.snap(ll); return s.lat === ll.lat && s.lng === ll.lng; }), true);
-  await pg.evaluate(() => { const d = 0.0002; LotCut.onLine(L.polyline([[37.6 + 2.5 * d, 126.7 + 2 * d], [37.6 + 2.5 * d, 126.7 + 3 * d]])); });
-  check('선으로 가르면 두 조각', await pg.evaluate(() => LotCut.pieces.length), 2);
+  // 실제 마우스로 끝점 두 개(가장자리 바깥쪽)를 누르고 마지막 점을 한 번 더 → 두 조각
+  { const d = 0.0002; for (const [la, ln] of [[37.6 + 2.5 * d, 126.7 + 1.9 * d], [37.6 + 2.5 * d, 126.7 + 3.1 * d], [37.6 + 2.5 * d, 126.7 + 3.1 * d]]) { const q = await px(la, ln); await pg.mouse.click(q[0], q[1]); await pg.waitForTimeout(350); } }
+  check('마우스로 점을 찍고 마지막 점을 다시 누르면 선이 끝나 두 조각', await pg.evaluate(() => LotCut.pieces.length), 2);
   await pg.evaluate(() => LotCut.stop());
   // 긴 경계 도로(구역 남북 밖까지 이어짐): 도로 가운데에 끝점→끝점 선만 그어도 선과 구역 사이만 들어감
   const road = await pg.evaluate(async () => {

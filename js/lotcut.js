@@ -68,16 +68,54 @@ const LotCut = {
       <p class="rc-note">구역에 넣을 경계를 따라 <b>끝점에서 끝점까지</b> 선을 그으세요(도로는 넣을 쪽 끝점을, 대지는 필지를 가로지르게). 빨간 동그라미(필지 끝점) 가까이 누르면 그 점에 딱 붙습니다. 점을 차례로 누르고 마지막 점을 한 번 더 누르면 끝납니다. 선과 지금 구역 사이에 갇힌 부분이 구역에 들어갑니다.</p>
       <div class="rc-nav"><button type="button" data-a="other">다른 필지</button><button type="button" data-a="cancel">취소</button></div>`;
     this.bindNav();
-    if (this.lineHandler) this.lineHandler.disable();
+    this.endLine(true);
     this.newLine();
     this.loadEnds();
   },
   // 선 긋기 — 찍은 점이 가까운 끝점(이 필지·이웃 필지 꼭짓점, 화면 14px 안)에 붙음(2026-12-11 사용자 '끝점 찾아서 찍어서 자르기')
+  // 선 긋기를 직접 처리(Leaflet.draw는 터치 화면 컴퓨터에서 점이 안 찍히는 일이 있어 2026-12-11 바꿈) — 누를 때마다 점(끝점에 붙음),
+  //  마지막 점을 한 번 더 누르거나 [선 끝내기]로 끝, [점 하나 지우기]
   newLine() {
-    const h = new L.Draw.Polyline(MapView.map, { shapeOptions: { color: '#dc2626', weight: 3 }, showLength: true, metric: true });
-    const add = h.addVertex.bind(h);
-    h.addVertex = ll => add(this.snap(ll));
-    this.lineHandler = h; h.enable();
+    const m = MapView.map;
+    this.pts = []; this.lineHandler = { disable: () => this.endLine(true) };
+    m.doubleClickZoom.disable(); m.getContainer().classList.add('picking');
+    if (!this._lc) { this._lc = e => this.addPt(e.latlng); this._lm = e => this.movePt(e.latlng); }
+    m.on('click', this._lc); m.on('mousemove', this._lm);
+    this.drawPts();
+  },
+  endLine(cancel) {
+    const m = MapView.map; if (!m) return;
+    m.off('click', this._lc); m.off('mousemove', this._lm); m.doubleClickZoom.enable();
+    if (this.tmp) { this.tmp.remove(); this.tmp = null; }
+    if (this.lineHandler && cancel) this.lineHandler = null;
+  },
+  addPt(ll) {
+    const p = this.snap(ll), last = this.pts[this.pts.length - 1], m = MapView.map;
+    if (last && m.latLngToContainerPoint(last).distanceTo(m.latLngToContainerPoint(p)) < 6) { this.finishLine(); return; }   // 마지막 점 다시 누름 = 끝
+    this.pts.push(p); this.drawPts();
+  },
+  movePt(ll) { this._hover = this.snap(ll); this.drawPts(true); },
+  finishLine() {
+    if (this.pts.length < 2) { const n = this.panel && this.panel.querySelector('.rc-note'); if (n) n.innerHTML = '<b class="warn">점을 두 개 이상 찍으세요.</b>'; return; }
+    const pts = this.pts.slice(); this.endLine(true);
+    this.onLine(L.polyline(pts));
+  },
+  undoPt() { this.pts.pop(); this.drawPts(); },
+  drawPts(hoverOnly) {
+    const m = MapView.map; if (!m) return;
+    if (this.tmp) this.tmp.remove();
+    const g = L.layerGroup().addTo(m); this.tmp = g;
+    const all = this._hover && this.pts.length ? [...this.pts, this._hover] : this.pts;
+    if (all.length > 1) L.polyline(all, { color: '#dc2626', weight: 3, dashArray: this._hover ? '6 4' : null, interactive: false }).addTo(g);
+    this.pts.forEach((p, i) => L.circleMarker(p, { radius: 5, color: '#dc2626', weight: 2, fillColor: i ? '#dc2626' : '#fff', fillOpacity: 1, interactive: false }).addTo(g));
+    if (this._hover) L.circleMarker(this._hover, { radius: 7, color: '#2563eb', weight: 2, fill: false, interactive: false }).addTo(g);
+    if (!hoverOnly && this.panel) {
+      let nav = this.panel.querySelector('.rc-line');
+      if (!nav) { nav = document.createElement('div'); nav.className = 'rc-nav rc-line'; const n = this.panel.querySelector('.rc-note'); if (n) n.after(nav); else this.panel.append(nav); }
+      nav.innerHTML = `<span class="muted">찍은 점 ${this.pts.length}개</span><button type="button" data-l="undo"${this.pts.length ? '' : ' disabled'}>점 하나 지우기</button><button type="button" data-l="end" class="primary"${this.pts.length > 1 ? '' : ' disabled'}>선 끝내기</button>`;
+      nav.querySelector('[data-l="undo"]').onclick = () => this.undoPt();
+      nav.querySelector('[data-l="end"]').onclick = () => this.finishLine();
+    }
   },
   snap(ll) {
     const m = MapView.map, p = m.latLngToContainerPoint(ll);
@@ -107,7 +145,7 @@ const LotCut = {
   },
 
   onLine(layer) {
-    if (this.lineHandler) { this.lineHandler.disable(); this.lineHandler = null; }
+    this.endLine(true);
     let line = layer.toGeoJSON(false);
     // 선 양 끝을 3m씩 늘려, 경계선 위에서 끝나도 확실히 가로지르게
     const c = line.geometry.coordinates;
