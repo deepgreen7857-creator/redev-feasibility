@@ -242,25 +242,26 @@ const LotCut = {
     this.layer.clearLayers();
     L.geoJSON(S.area.geojson, { style: { color: '#d9480f', weight: 2, dashArray: '6 5', fill: false }, interactive: false }).addTo(this.layer);
     this.pieces.forEach((x, k) => {
-      L.geoJSON(x.p, { style: { color: x.color, weight: 2, fillColor: x.color, fillOpacity: x.on ? 0.5 : 0.08, dashArray: x.on ? null : '4 4' } })
-        .bindTooltip(`조각 ${k + 1} · ${fmt(x.area, 1)}㎡`, { permanent: true, direction: 'center', className: 'rc-label' })
-        .on('click', () => { x.on = !x.on; this.renderPieces(); })
-        .addTo(this.layer);
+      if (!MapView.map.getPane('cutPane')) MapView.map.createPane('cutPane').style.zIndex = 450;   // 필지 누르기 칸(410) 위에 — 덩어리를 눌러 고를 수 있게
+      L.geoJSON(x.p, { pane: 'cutPane', style: { color: x.color, weight: 2, fillColor: x.color, fillOpacity: x.on ? 0.5 : 0.08, dashArray: x.on ? null : '4 4' } })
+        .bindTooltip(`조각 ${k + 1} · ${fmt(x.area, 1)}㎡ · <b>${x.on ? '포함' : '제외'}</b>`, { permanent: true, direction: 'center', className: 'rc-label' })
+        .on('click', e => { L.DomEvent.stop(e); this.askPiece(x, k, e.latlng); })
+        .addTo(this.layer).bringToFront();   // 구역 그림 위로(아래 깔리면 눌러도 안 잡힘)
     });
     L.geoJSON(this.cutLine, { style: { color: '#dc2626', weight: 2 }, interactive: false }).addTo(this.layer);
     const inA = this.pieces.filter(x => x.on).reduce((a, x) => a + x.area, 0);
     if (this.zoneMode) {
       this.panel.innerHTML = `<div class="rc-head"><b>구역 잘라내기</b> <span class="muted">지금 구역 ${fmt(this.A)}㎡</span></div>
-      <div class="rc-opts">${this.pieces.map((x, k) => `<button type="button" data-p="${k}" class="${x.on ? 'on' : ''}" style="border-color:${x.color}">조각 ${k + 1} ${x.on ? '– 남김' : '– 잘라냄'}<small>${fmt(x.area, 1)}㎡</small></button>`).join('')}</div>
-      <p class="rc-note">조각(버튼이나 지도)을 누르면 남기고 잘라내기가 바뀝니다. 진하게 칠한 조각이 구역으로 남습니다 – 남는 구역 <b>${fmt(inA, 1)}㎡</b>, 잘라내는 면적 ${fmt(this.A - inA, 1)}㎡</p>
+      <div class="rc-opts">${this.pieces.map((x, k) => `<button type="button" data-p="${k}" class="${x.on ? 'on' : ''}" style="border-color:${x.color}">조각 ${k + 1} ${x.on ? '– 포함' : '– 제외'}<small>${fmt(x.area, 1)}㎡</small></button>`).join('')}</div>
+      <p class="rc-note">지도에서 덩어리를 누르면 [구역에 포함]/[제외]를 고를 수 있습니다(아래 버튼을 눌러도 바뀝니다). 진하게 칠한 조각이 구역으로 남습니다 – 남는 구역 <b>${fmt(inA, 1)}㎡</b>, 잘라내는 면적 ${fmt(this.A - inA, 1)}㎡</p>
       <div class="rc-nav"><button type="button" data-a="redraw">선 다시 긋기</button><button type="button" data-a="apply" class="primary"${inA ? '' : ' disabled'}>적용</button><button type="button" data-a="cancel">취소</button></div>`;
       this.panel.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const x = this.pieces[+b.dataset.p]; x.on = !x.on; this.renderPieces(); }; });
       this.bindNav(); return;
     }
     this.panel.innerHTML = `<div class="rc-head"><b>대지 자르기</b> · ${esc(this.sp.no)} <span class="muted">${esc(this.sp.jimok)} · ${fmt(this.A, 1)}㎡</span>
         <span class="rc-small">대지를 자르면 분할 측량이 필요합니다</span></div>
-      <div class="rc-opts">${this.pieces.map((x, k) => `<button type="button" data-p="${k}" class="${x.on ? 'on' : ''}" style="border-color:${x.color}">조각 ${k + 1} ${x.on ? '– 구역에 넣음' : '– 뺌'}<small>${fmt(x.area, 1)}㎡</small></button>`).join('')}</div>
-      <p class="rc-note">조각(버튼이나 지도)을 누르면 넣고 빼기가 바뀝니다. 진하게 칠한 조각이 구역에 들어갑니다 – 편입 <b>${fmt(inA, 1)}㎡</b> / 전체 ${fmt(this.A, 1)}㎡</p>
+      <div class="rc-opts">${this.pieces.map((x, k) => `<button type="button" data-p="${k}" class="${x.on ? 'on' : ''}" style="border-color:${x.color}">조각 ${k + 1} ${x.on ? '– 포함' : '– 제외'}<small>${fmt(x.area, 1)}㎡</small></button>`).join('')}</div>
+      <p class="rc-note">지도에서 덩어리를 누르면 [구역에 포함]/[제외]를 고를 수 있습니다(아래 버튼을 눌러도 바뀝니다). 진하게 칠한 조각이 구역에 들어갑니다 – 편입 <b>${fmt(inA, 1)}㎡</b> / 전체 ${fmt(this.A, 1)}㎡</p>
       <div class="rc-nav"><button type="button" data-a="redraw">선 다시 긋기</button><button type="button" data-a="apply" class="primary">적용</button><button type="button" data-a="other">다른 필지</button><button type="button" data-a="cancel">취소</button></div>`;
     this.panel.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const x = this.pieces[+b.dataset.p]; x.on = !x.on; this.renderPieces(); }; });
     this.bindNav();
@@ -316,6 +317,14 @@ const LotCut = {
     $('#jibunMsg').innerHTML = `${esc(this.sp.no)} 필지를 잘라 <b>${fmt(inA, 1)}㎡</b>(전체 ${fmt(this.A, 1)}㎡)를 구역에 넣었습니다. 구역 면적 <b>${fmt(S.area.drawnArea)}㎡</b>. ${/^도/.test(this.sp.jimok || '') ? '도로 필지라 분할 측량 없이 고시 경계로 쓸 수 있습니다.' : '토지조서에 "분할 측량 필요"로 표시했습니다.'}`
       + (keep && S.buildings.some(b => b.pnu === pnu) ? ' 이 필지의 건축물은 조서에 그대로 두었으니, 뺀 쪽에 있는 건물은 건축물조서에서 직접 지워 주세요.' : '');
     this.stop();
+  },
+
+  // 덩어리를 누르면 그 자리에 [포함]/[제외]를 물음(2026-12-11 사용자 '끝점을 찍고 그다음 클릭하는 덩어리를 포함일지 아닐지 선택')
+  askPiece(x, k, ll) {
+    const box = document.createElement('div'); box.className = 'rc-ask';
+    box.innerHTML = `<b>조각 ${k + 1}</b> · ${fmt(x.area, 1)}㎡<br><button type="button" data-v="1" class="${x.on ? 'on' : ''}">구역에 포함</button> <button type="button" data-v="0" class="${x.on ? '' : 'on'}">제외</button>`;
+    const pop = L.popup({ closeButton: false, autoClose: true, className: 'rc-pop' }).setLatLng(ll).setContent(box).openOn(MapView.map);
+    box.querySelectorAll('[data-v]').forEach(b => { b.onclick = ev => { L.DomEvent.stop(ev); x.on = b.dataset.v === '1'; MapView.map.closePopup(pop); this.renderPieces(); }; });
   },
 
   async applyZone() {

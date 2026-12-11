@@ -105,11 +105,21 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   check('적용 → 도로는 분할 측량 없이(조서 표시)', await pg.evaluate(() => { const l = S.lands.find(x => x.pnu === 'R1'); return [!!l, l && l.splitNeeded, l && l.cutBy]; }), [true, false, '도로 일부 편입(끝점 선)']);
   // 구역 잘라내기(막대 [끝점 찍어 잘라내기]): 구역을 가로지르는 선 → 큰 조각 남김·작은 조각 잘라냄 → 조서에서 그 필지 뺌
   await pg.evaluate(() => document.querySelectorAll('#jbsAsk').forEach(d => { const b = d.querySelector('[data-y="0"]'); if (b) b.click(); }));
+  await pg.evaluate(() => { S.area.importedKey = zoneKey(S.area.geojson); MapView.autoImport = async () => {}; });
   const before = await pg.evaluate(() => ({ a: turf.area(S.area.geojson), n: S.lands.length, has: ['G32', 'G33', 'G42'].filter(k => S.lands.some(l => l.pnu === k)).length }));
   await pg.evaluate(() => document.getElementById('zbCut').click()); await pg.waitForTimeout(800);
   check('막대 [끝점 찍어 잘라내기] → 구역 잘라내기(필지 고르기 없이 선 긋기)', await pg.evaluate(() => [LotCut.zoneMode, !!LotCut.lineHandler, LotCut.waiting]), [true, true, false]);
   await pg.evaluate(() => { const d = 0.0002; LotCut.onLine(L.polyline([[37.6 + 0.9 * d, 126.7 + 3 * d], [37.6 + 4.1 * d, 126.7 + 3 * d]])); });
   check('선에 닿은 조각 중 큰 쪽 남김·작은 쪽(3칸) 잘라냄, 떨어진 덩어리는 그대로', await pg.evaluate(() => { const c = turf.area(__G[0]); const p = LotCut.pieces; return [p.length, p.filter(x => x.on).length, Math.round(p.filter(x => !x.on)[0].area / c)]; }), [3, 2, 3]);
+  // 덩어리를 누르면 [구역에 포함]/[제외] 물음 → 제외 고르면 바뀜, 다시 포함
+  await pg.evaluate(() => document.querySelectorAll('#jbsAsk').forEach(d => { const b = d.querySelector('[data-y="0"]'); if (b) b.click(); }));
+  { const d = 0.0002, q = await px(37.6 + 2.5 * d, 126.7 + 3.5 * d); await pg.mouse.click(q[0], q[1]); await pg.waitForTimeout(400); }
+  check('잘린 덩어리를 누르면 포함/제외 묻는 창', await pg.evaluate(() => !!document.querySelector('.rc-ask [data-v="1"]')), true);
+  await pg.click('.rc-ask [data-v="1"]', { timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(300);
+  check('[구역에 포함] → 그 덩어리 포함으로', await pg.evaluate(() => LotCut.pieces.every(x => x.on)), true);
+  await pg.evaluate(() => document.querySelectorAll('#jbsAsk').forEach(d => { const b = d.querySelector('[data-y="0"]'); if (b) b.click(); }));
+  { const d = 0.0002, q = await px(37.6 + 2.5 * d, 126.7 + 3.5 * d); await pg.mouse.click(q[0], q[1]); await pg.waitForTimeout(400); }
+  await pg.click('.rc-ask [data-v="0"]', { timeout: 3000 }).catch(() => {});
   await pg.evaluate(() => LotCut.apply()); await pg.waitForTimeout(1200);
   check('적용 → 구역 3칸 줄고 조서에서 잘린 필지 뺌', await pg.evaluate(b => [Math.round((b.a - turf.area(S.area.geojson)) / turf.area(__G[0])), b.n - S.lands.length, ['G32', 'G33', 'G42'].filter(k => S.lands.some(l => l.pnu === k)).length, LotCut.zoneMode && !!LotCut.panel], before), [3, before.has, 0, false]);
   check('화면 오류 없음', errs, []);
