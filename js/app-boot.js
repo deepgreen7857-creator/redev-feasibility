@@ -3,6 +3,7 @@
 
 function boot() {
   bindInputs();
+  setTimeout(() => { try { Auto.useRepLocation(); } catch (e) { /* 무시 */ } }, 1500);   // 예전 '구역 가운데 ○○ 일대' → 대표 지번 일원
 
   $$('#tabs a').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
@@ -120,6 +121,7 @@ function boot() {
       if (!S.meta.parcel) await App.fillParcelFromPt(); // 도로명 검색이라 지번이 안 왔으면 그 위치 필지에서 찾음
       const pp = Tabs.area.parcelParts();
       S.meta.repInfo = null;
+      Auto.useRepLocation();
       App.update(); App.persist();
       Tabs.overview.loadRep(r);
       msg.innerHTML = `${pp ? `대표 지번을 <b>${esc(pp.base)} ${esc(pp.jibun)}</b>(${esc(r.label)})(으)로 설정했습니다` : `<b>${esc(r.label)}</b>을(를) 대표 위치로 설정했습니다(지번을 찾지 못함 — 지번으로 다시 검색하면 좋습니다)`}. 다음은 <a href="#area" data-goto="area">구역계</a>에서 이 지번으로 구역을 만듭니다.`;

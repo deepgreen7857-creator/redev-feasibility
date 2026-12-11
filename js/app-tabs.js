@@ -55,7 +55,19 @@ const Auto = {
     } catch (e) { console.warn('용도지역 조회 실패', e); }
   },
   // 구역 안 필지 주소로 "○○동 123 일대". force: 구역을 새로 그렸을 때 (이전 검색 위치를 덮어씀)
+  // 대표 지번이 있으면 위치 = '대표 지번 일원'(고시 명칭 관례, 2026-12-11 사용자 결정 — 예전엔 구역 가운데 필지 '○○ 일대'라 대표 지번과 달랐음)
+  repLocation() {
+    const pp = (Tabs.area && Tabs.area.parcelParts) ? Tabs.area.parcelParts() : null;
+    return pp ? `${pp.base} ${pp.jibun} 일원` : '';
+  },
+  useRepLocation() {
+    const loc = this.repLocation();
+    if (!loc || S.meta.locationManual || S.meta.location === loc) return false;
+    S.meta.location = loc; this.region(loc); App.update(); App.persist();
+    return true;
+  },
   async locationFromParcel(lat, lon, force) {
+    if (this.useRepLocation() || (this.repLocation() && !S.meta.locationManual)) return;
     if (!VWorld.enabled || S.meta.locationManual || (S.meta.location && !force)) return;
     try {
       const f = await VWorld.parcelAt(lat, lon);

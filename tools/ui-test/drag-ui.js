@@ -59,10 +59,10 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   await drag(at(2.95, 0.95), at(4.05, 1.95));
   check('빼기로 끌면 G31 뺌(G41은 원래 없음)', await pg.evaluate(() => [ZoneDrag.found.has('G31'), ZoneDrag.found.size]), [false, 9]);
   await pg.click('#zdAdd');
-  { const p = await px(...at(1.5, 0.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
-  check('한 번 누르면 그 필지 하나 넣기(G10)', await pg.evaluate(() => ZoneDrag.found.has('G10')), true);
-  { const p = await px(...at(1.5, 0.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
-  check('다시 누르면 뺌', await pg.evaluate(() => ZoneDrag.found.has('G10')), false);
+  { const p = await px(...at(1.5, 4.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  check('한 번 누르면 그 필지 하나 넣기(G14)', await pg.evaluate(() => ZoneDrag.found.has('G14')), true);
+  { const p = await px(...at(1.5, 4.5)); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(900); }
+  check('다시 누르면 뺌', await pg.evaluate(() => ZoneDrag.found.has('G14')), false);
   await pg.click('#zdPan'); 
   check('[지도 옮기기]면 지도 끌기 켜짐', await pg.evaluate(() => MapView.map.dragging.enabled()), true);
   await pg.click('#zdPan');
@@ -75,6 +75,7 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   check('구역이 있을 때 [이어서 감싸기] → 지금 구역 필지에서 시작', await pg.evaluate(() => ZoneDrag.found.size), 9);
   await pg.click('#zdStop'); await pg.waitForTimeout(300);
   check('[그만] → 감싸기 끝·구역 그대로', await pg.evaluate(() => [ZoneDrag.on, Math.round(turf.area(S.area.geojson) / turf.area(__G[0]))]), [false, 9]);
+  check('위치 = 대표 지번 일원(구역 가운데 필지 아님)', await pg.evaluate(async () => { S.meta.location = '인천광역시 서해구 가정동 99 일대'; S.meta.locationManual = false; await Auto.locationFromParcel(37.6001, 126.7001, true); return S.meta.location; }), '인천광역시 서해구 가정동 22 일원');
   check('화면 오류 없음', errs, []);
   console.log(`\n통과 ${ok.length} · 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);
