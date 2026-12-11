@@ -76,6 +76,16 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   await pg.click('#zdStop'); await pg.waitForTimeout(300);
   check('[그만] → 감싸기 끝·구역 그대로', await pg.evaluate(() => [ZoneDrag.on, Math.round(turf.area(S.area.geojson) / turf.area(__G[0]))]), [false, 9]);
   check('위치 = 대표 지번 일원(구역 가운데 필지 아님)', await pg.evaluate(async () => { S.meta.location = '인천광역시 서해구 가정동 99 일대'; S.meta.locationManual = false; await Auto.locationFromParcel(37.6001, 126.7001, true); return S.meta.location; }), '인천광역시 서해구 가정동 22 일원');
+  // 끝점 찍어 자르기(js/lotcut.js) — 막대 버튼 → 필지 고르기 → 끝점 동그라미·찍은 점이 끝점에 붙음 → 선으로 두 조각
+  await pg.evaluate(() => document.getElementById('zbCut').click()); await pg.waitForTimeout(300);
+  check('[끝점 찍어 자르기] → 자를 필지 고르기', await pg.evaluate(() => LotCut.waiting), true);
+  await pg.evaluate(() => LotCut.onPick({ lat: 37.6 + 2.5 * 0.0002, lng: 126.7 + 2.5 * 0.0002 })); await pg.waitForTimeout(1500);
+  check('끝점(이 필지·이웃 꼭짓점) 표시', await pg.evaluate(() => [LotCut.ends.length >= 4, !!LotCut.endLayer, typeof LotCut.lineHandler.addVertex]), [true, true, 'function']);
+  check('끝점 가까이 찍으면 끝점에 붙음', await pg.evaluate(() => { const c = [126.7 + 2 * 0.0002, 37.6 + 3 * 0.0002], m = MapView.map, p = m.latLngToContainerPoint([c[1], c[0]]); const ll = m.containerPointToLatLng(p.add([6, -5])); const s = LotCut.snap(ll); return [Math.abs(s.lat - c[1]) < 1e-9, Math.abs(s.lng - c[0]) < 1e-9]; }), [true, true]);
+  check('끝점에서 먼 곳은 그대로', await pg.evaluate(() => { const ll = L.latLng(37.6 + 2.5 * 0.0002, 126.7 + 2.5 * 0.0002); const s = LotCut.snap(ll); return s.lat === ll.lat && s.lng === ll.lng; }), true);
+  await pg.evaluate(() => { const d = 0.0002; LotCut.onLine(L.polyline([[37.6 + 2.5 * d, 126.7 + 2 * d], [37.6 + 2.5 * d, 126.7 + 3 * d]])); });
+  check('선으로 가르면 두 조각', await pg.evaluate(() => LotCut.pieces.length), 2);
+  await pg.evaluate(() => LotCut.stop());
   check('화면 오류 없음', errs, []);
   console.log(`\n통과 ${ok.length} · 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);

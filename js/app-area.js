@@ -56,7 +56,7 @@ Object.assign(Tabs, {
       else if (done) act = `<span class="good">✓ 구역 지정 완료</span><button class="btn small" id="zbReopen">필지 다시 고치기</button><button class="btn small primary" id="zbNext">다음: 빠른 사업성 →</button>`;
       // 2026-12-09: 구역을 그린 뒤 [필지에 맞추기]·[경계 도로 정리]가 '구역 만들기' 탭의 닫힌 '고급' 안에만 있어 찾기 어렵던 것 → 막대에도
       else act = (S.area.roughGeo ? '' : `<button class="btn small" id="zbSnap" title="그린 선에 50% 이상 들어간 필지로 구역계를 다시 그립니다">필지에 맞추기</button>`)
-        + `<button class="btn small" id="zbRoad" title="경계에 걸친 도로·작은 필지를 하나씩 보며 중심선까지·도로 전체·빼기·선대로 중에 고릅니다">경계 도로 정리</button>`
+        + `<button class="btn small" id="zbRoad" title="경계에 걸친 도로·작은 필지를 하나씩 보며 중심선까지·도로 전체·빼기·선대로 중에 고릅니다">경계 도로 정리</button><button class="btn small" id="zbCut" title="필지를 골라 끝점을 찍어 선으로 자르고, 구역에 넣을 조각을 고릅니다(대지는 분할 측량 필요)">끝점 찍어 자르기</button>`
         + (rep ? `<button class="btn small" id="zbEdge" title="대표 지번을 가운데 두고 구역 맨 끝 필지들을 차례로 누르면 그 안 필지로 구역을 만듭니다">끝 지번 찍기</button><button class="btn small" id="zbFromRep" title="대표 지번 필지 하나에서 시작해 지번·필지를 하나씩 넣어 구역을 키웁니다">대표 지번에서 다시</button>` : '')
         + `<button class="btn small" id="zbDrag" title="지도를 사각·원으로 끌어 필지를 한꺼번에 넣거나 뺍니다">마우스로 감싸기</button><button class="btn small" id="zbAdd">필지 더 넣기·빼기</button><button class="btn small primary" id="zbDone">구역 지정 완료 → 빠른 사업성</button>`;
       bar.className = 'zone-bar' + (done ? ' done' : '');
@@ -76,6 +76,7 @@ Object.assign(Tabs, {
       on('zbNext', () => App.go('quick'));
       on('zbSnap', () => { const b = $('#btnSnapZone'); if (b) b.click(); });
       on('zbRoad', () => { const b = $('#btnRoadCut'); if (b) b.click(); });
+      on('zbCut', () => LotCut.start());
       on('zbDone', async () => {
         if (!(await this.doneOk(holes))) return;
         S.area.confirmedSig = sig; S.area.confirmedAt = new Date().toLocaleString('sv-SE').slice(0, 16); App.persist(); App.go('quick');
