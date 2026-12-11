@@ -86,6 +86,19 @@ const check = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(
   await pg.evaluate(() => { const d = 0.0002; LotCut.onLine(L.polyline([[37.6 + 2.5 * d, 126.7 + 2 * d], [37.6 + 2.5 * d, 126.7 + 3 * d]])); });
   check('선으로 가르면 두 조각', await pg.evaluate(() => LotCut.pieces.length), 2);
   await pg.evaluate(() => LotCut.stop());
+  // 긴 경계 도로(구역 남북 밖까지 이어짐): 도로 가운데에 끝점→끝점 선만 그어도 선과 구역 사이만 들어감
+  const road = await pg.evaluate(async () => {
+    const d = 0.0002, R = { type: 'Feature', properties: { pnu: 'R1', jibun: '579 도' }, geometry: { type: 'Polygon', coordinates: [[[126.7 - 0.0001, 37.6 - 0.0004], [126.7, 37.6 - 0.0004], [126.7, 37.6 + 0.0014], [126.7 - 0.0001, 37.6 + 0.0014], [126.7 - 0.0001, 37.6 - 0.0004]]] } };
+    window.__R = R;
+    LotCut.start(); LotCut.f = R; LotCut.sp = splitJibun(R.properties.jibun); LotCut.A = turf.area(R); LotCut.drawLine(); await new Promise(r => setTimeout(r, 300));
+    LotCut.onLine(L.polyline([[37.6 + 1 * d, 126.7 - 0.00005], [37.6 + 4 * d, 126.7 - 0.00005]]));
+    const want = turf.area(turf.bboxPolygon([126.7 - 0.00005, 37.6 + d, 126.7, 37.6 + 4 * d]));
+    const on = LotCut.pieces.filter(x => x.on);
+    return [LotCut.pieces.length >= 2, on.length, Math.abs(on[0].area - want) / want < 0.03];
+  });
+  check('도로 가운데 끝점 선 → 선과 구역 사이만 넣을 조각', road, [true, 1, true]);
+  await pg.evaluate(() => LotCut.apply()); await pg.waitForTimeout(800);
+  check('적용 → 도로는 분할 측량 없이(조서 표시)', await pg.evaluate(() => { const l = S.lands.find(x => x.pnu === 'R1'); return [!!l, l && l.splitNeeded, l && l.cutBy]; }), [true, false, '도로 일부 편입(끝점 선)']);
   check('화면 오류 없음', errs, []);
   console.log(`\n통과 ${ok.length} · 실패 ${bad.length}`);
   await br.close(); srv.close(); process.exit(bad.length ? 1 : 0);

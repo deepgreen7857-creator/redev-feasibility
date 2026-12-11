@@ -65,7 +65,7 @@ const LotCut = {
     L.geoJSON(this.f, { style: { color: '#111', weight: 3, dashArray: '8 5', fillOpacity: 0.05 }, interactive: false })
       .bindTooltip(`${this.sp.no} ${this.sp.jimok} · ${fmt(this.A, 1)}㎡`, { permanent: true, direction: 'top', className: 'rc-label' }).addTo(this.layer);
     this.panel.innerHTML = `<div class="rc-head"><b>대지 자르기</b> · ${esc(this.sp.no)} <span class="muted">${esc(this.sp.jimok)} · ${fmt(this.A, 1)}㎡</span></div>
-      <p class="rc-note">필지를 <b>완전히 가로지르도록</b> 선을 그으세요. 빨간 동그라미(필지 끝점) 가까이 누르면 그 점에 딱 붙습니다. 점을 차례로 누르고 마지막 점을 한 번 더 누르면 끝납니다. 선 끝은 필지 밖으로 조금 나가게 그리면 됩니다.</p>
+      <p class="rc-note">구역에 넣을 경계를 따라 <b>끝점에서 끝점까지</b> 선을 그으세요(도로는 넣을 쪽 끝점을, 대지는 필지를 가로지르게). 빨간 동그라미(필지 끝점) 가까이 누르면 그 점에 딱 붙습니다. 점을 차례로 누르고 마지막 점을 한 번 더 누르면 끝납니다. 선과 지금 구역 사이에 갇힌 부분이 구역에 들어갑니다.</p>
       <div class="rc-nav"><button type="button" data-a="other">다른 필지</button><button type="button" data-a="cancel">취소</button></div>`;
     this.bindNav();
     if (this.lineHandler) this.lineHandler.disable();
@@ -116,6 +116,10 @@ const LotCut = {
       c[0] = ext(c[0], c[1]);
       c[c.length - 1] = ext(c[c.length - 1], c[c.length - 2]);
     }
+    // ① 끝점→끝점 선과 지금 구역(이 필지 뺀 것) 경계 사이에 갇힌 부분 = 넣을 조각(2026-12-11 사용자 '경계 도로를 끝점 찍어 자르기' —
+    //    긴 도로·빗 모양 도로는 선이 필지를 완전히 가로지르지 못해 예전 방식으로는 엉뚱한 조각이 들어갔음)
+    const bay = this.enclosed(layer.toGeoJSON(false));
+    if (bay) { this.bayPieces(bay, line); return; }
     let rest = null;
     try { rest = turf.difference(this.f, turf.buffer(line, 0.005, { units: 'meters' })); } catch (e) { rest = null; }
     const g = rest && rest.geometry;
@@ -134,6 +138,38 @@ const LotCut = {
       return { p, area: turf.area(p), on: inZ >= 0.5, color: this.COLORS[k % this.COLORS.length], line };
     });
     this.cutLine = line;
+    if (this.endLayer) { this.endLayer.remove(); this.endLayer = null; }
+    this.renderPieces();
+  },
+
+  // 선 양 끝을 구역 경계(이 필지 뺀 것)의 가장 가까운 점에 이어 닫고, 구역과 선 사이에 갇힌 땅 중 이 필지 부분
+  enclosed(raw) {
+    try {
+      const f = this.f, zone = S.area.geojson; if (!zone) return null;
+      const rest = turf.difference(zone, f); if (!rest) return null;
+      const outline = turf.polygonToLine(rest), lines = outline.type === 'FeatureCollection' ? outline.features : [outline];
+      const near = pt => { let best = null; lines.forEach(l => { const q = turf.nearestPointOnLine(l, turf.point(pt), { units: 'meters' }); if (!best || q.properties.dist < best.properties.dist) best = q; }); return best; };
+      const c = raw.geometry.coordinates.slice(); if (c.length < 2) return null;
+      const a = near(c[0]), b = near(c[c.length - 1]);
+      if (!a || !b || a.properties.dist > 60 || b.properties.dist > 60) return null;
+      const closed = turf.lineString([a.geometry.coordinates, ...c, b.geometry.coordinates]);
+      const u = turf.union(turf.feature(rest.geometry), turf.buffer(closed, 0.05, { units: 'meters' }));
+      const g = u.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      const holes = []; polys.forEach(p => p.slice(1).forEach(h => { if (h.length >= 4) holes.push(turf.polygon([h])); }));
+      if (!holes.length) return null;
+      let inPart = null;
+      holes.forEach(h => { let x = null; try { x = turf.intersect(f, turf.buffer(h, 0.06, { units: 'meters' })); } catch (e) { x = null; } if (x && turf.area(x) >= 1) inPart = inPart ? turf.union(inPart, x) : x; });
+      if (!inPart || turf.area(inPart) >= turf.area(f) - 0.5) return null;
+      return { inPart, closed };
+    } catch (e) { return null; }
+  },
+  bayPieces(bay, line) {
+    let out = null;
+    try { out = turf.difference(this.f, bay.inPart); } catch (e) { out = null; }
+    const parts = [{ p: bay.inPart, on: true }];
+    if (out) { const g = out.geometry; (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach(c => { const p = turf.polygon(c); if (turf.area(p) >= 0.5) parts.push({ p, on: false }); }); }
+    this.pieces = parts.map((x, k) => ({ p: x.p, area: turf.area(x.p), on: x.on, color: this.COLORS[k % this.COLORS.length], line }));
+    this.cutLine = bay.closed;
     if (this.endLayer) { this.endLayer.remove(); this.endLayer = null; }
     this.renderPieces();
   },
@@ -187,7 +223,8 @@ const LotCut = {
     const ptIn = (bf, poly) => { try { return turf.booleanPointInPolygon(turf.pointOnFeature(bf), poly); } catch (e) { return false; } };
     if (keep) {
       const land = landFromFeature(f, inA);   // 조서 면적 = 대장 면적 × 편입비율 (아래 fillLedger)
-      land.partial = true; land.cutBy = '대지 자르기 – 분할 측량 필요'; land.splitNeeded = true; land.geom = keep.geometry;
+      const road = /^도/.test(this.sp.jimok || '');   // 도로 필지는 분할 측량 없이 고시 경계로 쓸 수 있음
+      land.partial = true; land.cutBy = road ? '도로 일부 편입(끝점 선)' : '대지 자르기 – 분할 측량 필요'; land.splitNeeded = !road; land.geom = keep.geometry;
       S.lands.push(land);
       MapView.fillLedger([land]).then(() => App.update(true));
       if (had < 0) {
@@ -203,7 +240,7 @@ const LotCut = {
     MapView.showReport([row, ...(MapView.lastReport || []).filter(r => r.jibun !== this.sp.no)]);
     MapView.drawParcels();
     sortByJibun();
-    $('#jibunMsg').innerHTML = `${esc(this.sp.no)} 필지를 잘라 <b>${fmt(inA, 1)}㎡</b>(전체 ${fmt(this.A, 1)}㎡)를 구역에 넣었습니다. 구역 면적 <b>${fmt(S.area.drawnArea)}㎡</b>. 토지조서에 "분할 측량 필요"로 표시했습니다.`
+    $('#jibunMsg').innerHTML = `${esc(this.sp.no)} 필지를 잘라 <b>${fmt(inA, 1)}㎡</b>(전체 ${fmt(this.A, 1)}㎡)를 구역에 넣었습니다. 구역 면적 <b>${fmt(S.area.drawnArea)}㎡</b>. ${/^도/.test(this.sp.jimok || '') ? '도로 필지라 분할 측량 없이 고시 경계로 쓸 수 있습니다.' : '토지조서에 "분할 측량 필요"로 표시했습니다.'}`
       + (keep && S.buildings.some(b => b.pnu === pnu) ? ' 이 필지의 건축물은 조서에 그대로 두었으니, 뺀 쪽에 있는 건물은 건축물조서에서 직접 지워 주세요.' : '');
     this.stop();
   },
