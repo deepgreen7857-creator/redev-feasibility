@@ -130476,6 +130476,2896 @@
    "asset": "2026-1000-058554.zip",
    "size": 17727249,
    "at": "2026-12-11T13:56:20.758Z"
+  },
+  "2026-1000-058555": {
+   "title": "경기도 시흥시 신천동 955 엠에스스타리움아파트2단지 제201동 1602호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 17676978,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 49265,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058555.zip",
+   "size": 17727249,
+   "at": "2026-12-12T04:26:20.331Z"
+  },
+  "2026-1000-058556": {
+   "title": "경기도 시흥시 신천동 955 엠에스스타리움아파트2단지 제201동 1004호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 17676978,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 49265,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058556.zip",
+   "size": 17727249,
+   "at": "2026-12-12T04:26:26.253Z"
+  },
+  "2026-1000-058557": {
+   "title": "경기도 시흥시 신천동 955 엠에스스타리움아파트2단지 제201동 1002호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 17676978,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 49265,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058557.zip",
+   "size": 17727249,
+   "at": "2026-12-12T04:26:32.083Z"
+  },
+  "2026-1000-058558": {
+   "title": "경기도 시흥시 신천동 955 엠에스스타리움아파트2단지 제201동 903호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 17676978,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 49265,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058558.zip",
+   "size": 17727248,
+   "at": "2026-12-12T04:26:37.874Z"
+  },
+  "2026-1000-058559": {
+   "title": "경기도 시흥시 신천동 955 엠에스스타리움아파트2단지 제201동 804호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 17676978,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 49265,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058559.zip",
+   "size": 17727248,
+   "at": "2026-12-12T04:26:43.540Z"
+  },
+  "2026-1000-059659": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059659.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:26:50.397Z"
+  },
+  "2026-1000-059660": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 502호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059660.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:26:57.190Z"
+  },
+  "2026-1000-059661": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 501호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059661.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:27:04.258Z"
+  },
+  "2026-1000-059662": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059662.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:27:10.967Z"
+  },
+  "2026-1000-059663": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059663.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:27:17.660Z"
+  },
+  "2026-1000-059664": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059664.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:27:24.221Z"
+  },
+  "2026-1000-059665": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 1동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059665.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:27:30.928Z"
+  },
+  "2026-1000-059669": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059669.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:27:37.721Z"
+  },
+  "2026-1000-059670": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059670.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:27:45.463Z"
+  },
+  "2026-1000-059671": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059671.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:27:52.324Z"
+  },
+  "2026-1000-059672": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059672.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:28:04.751Z"
+  },
+  "2026-1000-059673": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059673.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:28:16.768Z"
+  },
+  "2026-1000-059674": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059674.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:28:28.122Z"
+  },
+  "2026-1000-059675": {
+   "title": "경기도 고양시 덕양구 행신동 214-10 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059675.zip",
+   "size": 26828162,
+   "at": "2026-12-12T04:28:38.744Z"
+  },
+  "2026-1000-059676": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059676.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:28:48.707Z"
+  },
+  "2026-1000-059677": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059677.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:28:58.300Z"
+  },
+  "2026-1000-059678": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059678.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:08.060Z"
+  },
+  "2026-1000-059679": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059679.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:17.631Z"
+  },
+  "2026-1000-059680": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059680.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:27.418Z"
+  },
+  "2026-1000-059681": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 3동 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059681.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:36.647Z"
+  },
+  "2026-1000-059682": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059682.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:45.681Z"
+  },
+  "2026-1000-059683": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059683.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:29:54.643Z"
+  },
+  "2026-1000-059684": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059684.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:30:03.441Z"
+  },
+  "2026-1000-059685": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059685.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:30:12.059Z"
+  },
+  "2026-1000-059686": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059686.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:30:20.396Z"
+  },
+  "2026-1000-059687": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059687.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:30:30.437Z"
+  },
+  "2026-1000-059688": {
+   "title": "경기도 고양시 덕양구 행신동 214-1 2동 102호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 26457271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 369914,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059688.zip",
+   "size": 26828166,
+   "at": "2026-12-12T04:30:39.871Z"
+  },
+  "2026-1100-062914": {
+   "title": "경기도 안산시 상록구 본오동 913-2 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10058257,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 421193,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 1168960,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062914.zip",
+   "size": 11649690,
+   "at": "2026-12-12T04:30:46.663Z"
+  },
+  "2026-1100-062917": {
+   "title": "경기도 안산시 상록구 본오동 913-2 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9987390,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 421193,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 1168960,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062917.zip",
+   "size": 11578822,
+   "at": "2026-12-12T04:30:53.391Z"
+  },
+  "2026-1100-062919": {
+   "title": "경기도 안산시 상록구 본오동 913-2 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9984186,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 421193,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 1168960,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062919.zip",
+   "size": 11575618,
+   "at": "2026-12-12T04:30:59.996Z"
+  },
+  "2026-1100-063885": {
+   "title": "경기도 이천시 대월면 초지리 167-6외 2필지 제1동 제2층 제202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11464810,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 705492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 671228,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 657795,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 704969,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-063885.zip",
+   "size": 14206209,
+   "at": "2026-12-12T04:31:08.260Z"
+  },
+  "2026-1100-063892": {
+   "title": "경기도 이천시 대월면 초지리 167-6외 2필지 제2동 제4층 제404호 연립주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11464810,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 705492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 671228,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 657795,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 704969,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-063892.zip",
+   "size": 14206206,
+   "at": "2026-12-12T04:31:17.216Z"
+  },
+  "2026-1100-063919": {
+   "title": "경기도 이천시 대월면 초지리 167-6외 2필지 제2동 제4층 제402호 연립주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11464810,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 705492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 671228,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 657795,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 704969,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-063919.zip",
+   "size": 14206206,
+   "at": "2026-12-12T04:31:25.839Z"
+  },
+  "2026-1100-063239": {
+   "title": "경기도 안산시 상록구 본오동 938-1 더스테이원 501호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "error": "200 1071바이트"
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 87561,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-063239.zip",
+   "size": 88298,
+   "at": "2026-12-12T04:31:29.218Z"
+  },
+  "2026-1100-062401": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062401.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:33.498Z"
+  },
+  "2026-1100-062402": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062402.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:37.721Z"
+  },
+  "2026-1100-062403": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062403.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:41.774Z"
+  },
+  "2026-1100-062404": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062404.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:45.759Z"
+  },
+  "2026-1100-062405": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062405.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:49.941Z"
+  },
+  "2026-1100-062406": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062406.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:54.262Z"
+  },
+  "2026-1100-062407": {
+   "title": "경기도 포천시 선단동 394-27 제이팰리스 103동 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2811856,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 149154,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062407.zip",
+   "size": 2961999,
+   "at": "2026-12-12T04:31:58.373Z"
+  },
+  "2026-1100-062408": {
+   "title": "경기도 포천시 선단동 394-29외 1필지 제이팰리스105 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2598962,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 146166,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062408.zip",
+   "size": 2746124,
+   "at": "2026-12-12T04:32:02.522Z"
+  },
+  "2026-1100-062409": {
+   "title": "경기도 포천시 선단동 394-29외 1필지 제이팰리스105 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2598962,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 146166,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062409.zip",
+   "size": 2746124,
+   "at": "2026-12-12T04:32:06.783Z"
+  },
+  "2026-1100-062410": {
+   "title": "경기도 포천시 선단동 394-29외 1필지 제이팰리스105 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2598962,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 146166,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062410.zip",
+   "size": 2746124,
+   "at": "2026-12-12T04:32:11.065Z"
+  },
+  "2026-1100-062411": {
+   "title": "경기도 포천시 선단동 394-29외 1필지 제이팰리스105 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2598962,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 146166,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062411.zip",
+   "size": 2746124,
+   "at": "2026-12-12T04:32:15.046Z"
+  },
+  "2026-1100-062809": {
+   "title": "경기도 화성시 만세구 서신면 상안리 772, C동 301호 매각",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 625845,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062809.zip",
+   "size": 626500,
+   "at": "2026-12-12T04:32:17.878Z"
+  },
+  "2026-1100-062810": {
+   "title": "경기도 화성시 만세구 서신면 상안리 772, C동 501호 매각",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 625845,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062810.zip",
+   "size": 626500,
+   "at": "2026-12-12T04:32:20.753Z"
+  },
+  "2026-1100-062811": {
+   "title": "경기도 화성시 만세구 서신면 상안리 772, C동 502호 매각",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 625845,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062811.zip",
+   "size": 626500,
+   "at": "2026-12-12T04:32:23.581Z"
+  },
+  "2026-0900-048147": {
+   "title": "인천광역시 부평구 부평동 568-1 대준블루온 1208호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "error": "200 211850192바이트"
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 286115,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 288131,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 290607,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 284141,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 275367,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 226492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 202755,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 176739,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-048147.zip",
+   "size": 2033214,
+   "at": "2026-12-12T04:33:05.615Z"
+  },
+  "2026-1100-061789": {
+   "title": "경기도 포천시 신읍동 67-7 제2층 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061789.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:10.022Z"
+  },
+  "2026-1100-061792": {
+   "title": "경기도 포천시 신읍동 67-7 제2층 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061792.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:14.354Z"
+  },
+  "2026-1100-061793": {
+   "title": "경기도 포천시 신읍동 67-7 제3층 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061793.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:18.823Z"
+  },
+  "2026-1100-061794": {
+   "title": "경기도 포천시 신읍동 67-7 제4층 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061794.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:23.126Z"
+  },
+  "2026-1100-061795": {
+   "title": "경기도 포천시 신읍동 67-7 제4층 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061795.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:27.573Z"
+  },
+  "2026-1100-061797": {
+   "title": "경기도 포천시 신읍동 67-7 제5층 501호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061797.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:31.888Z"
+  },
+  "2026-1100-061798": {
+   "title": "경기도 포천시 신읍동 67-7 제5층 502호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2988508,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 751474,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-061798.zip",
+   "size": 3740954,
+   "at": "2026-12-12T04:33:36.207Z"
+  },
+  "2024-0400-026327": {
+   "title": "충청남도 천안시 동남구 청당동 293 외16필지 토지 및 건물 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 7590420,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 68479,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-0400-026327.zip",
+   "size": 7659885,
+   "at": "2026-12-12T04:33:41.254Z"
+  },
+  "2026-0800-045745": {
+   "title": "인천광역시 남동구 논현동 111-7, 이안논현오션파크 101-1001호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 207953,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0800-045745.zip",
+   "size": 208624,
+   "at": "2026-12-12T04:33:43.775Z"
+  },
+  "2026-0800-045746": {
+   "title": "인천광역시 남동구 논현동 111-7, 이안논현오션파크 101-801호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 207953,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0800-045746.zip",
+   "size": 208623,
+   "at": "2026-12-12T04:33:46.558Z"
+  },
+  "2026-1100-060107": {
+   "title": "경기도 포천시 선단동 448 더안 103동 202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1142644,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 121171,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-060107.zip",
+   "size": 1264798,
+   "at": "2026-12-12T04:33:50.473Z"
+  },
+  "2026-1100-060108": {
+   "title": "경기도 포천시 선단동 448 더안 103동 201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1142644,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 121171,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-060108.zip",
+   "size": 1264798,
+   "at": "2026-12-12T04:33:54.226Z"
+  },
+  "2026-1100-062025": {
+   "title": "경기도 김포시 장기동 1894-9 김포한강신도시범양레우스라세느 123동 103호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5163507,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 81864,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062025.zip",
+   "size": 5246395,
+   "at": "2026-12-12T04:33:58.968Z"
+  },
+  "2026-1100-062026": {
+   "title": "경기도 김포시 장기동 1894-9 김포한강신도시범양레우스라세느 112동 114호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5163507,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 81864,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062026.zip",
+   "size": 5246395,
+   "at": "2026-12-12T04:34:03.944Z"
+  },
+  "2025-0600-037576": {
+   "title": "전라남도 여수시 봉산동 275-7 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8185187,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 87957,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2025-0600-037576.zip",
+   "size": 8274095,
+   "at": "2026-12-12T04:34:09.584Z"
+  },
+  "2026-0900-047944": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 502호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047944.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:18.000Z"
+  },
+  "2026-0900-047945": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 501호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047945.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:26.105Z"
+  },
+  "2026-0900-047946": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 402호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047946.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:34.193Z"
+  },
+  "2026-0900-047947": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 401호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047947.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:42.506Z"
+  },
+  "2026-0900-047948": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 301호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047948.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:50.866Z"
+  },
+  "2026-0900-047949": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047949.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:34:59.327Z"
+  },
+  "2026-0900-047950": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 2동 201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047950.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:35:07.612Z"
+  },
+  "2026-0900-047951": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 1동 402호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 654316,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047951.zip",
+   "size": 15544413,
+   "at": "2026-12-12T04:35:15.925Z"
+  },
+  "2026-0900-047953": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 401호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047953.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:35:24.325Z"
+  },
+  "2026-0900-047954": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 302호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047954.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:35:32.855Z"
+  },
+  "2026-0900-047955": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 301호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047955.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:35:41.198Z"
+  },
+  "2026-0900-047956": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047956.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:35:49.594Z"
+  },
+  "2026-0900-047957": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047957.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:35:58.510Z"
+  },
+  "2026-0900-047958": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 3동 501호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047958.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:06.863Z"
+  },
+  "2026-0900-047959": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 3동 402호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047959.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:15.175Z"
+  },
+  "2026-0900-047960": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 3동 302호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047960.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:23.618Z"
+  },
+  "2026-0900-047961": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 3동 301호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047961.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:32.342Z"
+  },
+  "2026-0900-047962": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 3동 201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047962.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:40.711Z"
+  },
+  "2026-0900-047963": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 502호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047963.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:36:54.123Z"
+  },
+  "2026-0900-047964": {
+   "title": "경기도 동두천시 상패동 69-37 스타필라 4동 501호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13441236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 579784,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 737012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 710250,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047964.zip",
+   "size": 15469881,
+   "at": "2026-12-12T04:37:06.768Z"
+  },
+  "2026-1100-060049": {
+   "title": "제주특별자치도 서귀포시 안덕면 화순리 1887 외 7필지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 224123,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-060049.zip",
+   "size": 224776,
+   "at": "2026-12-12T04:37:09.633Z"
+  },
+  "2026-1100-060213": {
+   "title": "경기도 포천시 일동면 기산리 13-38 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11973304,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 899102,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 1414851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-060213.zip",
+   "size": 14288537,
+   "at": "2026-12-12T04:37:19.397Z"
+  },
+  "2026-1000-058040": {
+   "title": "서울특별시 구로구 개봉동 370-7 제103동 제2층 제202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9507949,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 255866,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058040.zip",
+   "size": 9764813,
+   "at": "2026-12-12T04:37:27.055Z"
+  },
+  "2026-1000-058043": {
+   "title": "서울특별시 구로구 개봉동 370-7 제103동 제3층 제302호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9507949,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 255866,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058043.zip",
+   "size": 9764813,
+   "at": "2026-12-12T04:37:34.335Z"
+  },
+  "2026-1000-058578": {
+   "title": "서울특별시 성북구 정릉동 800-43 A동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 228142,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-058578.zip",
+   "size": 228794,
+   "at": "2026-12-12T04:37:37.605Z"
+  },
+  "2026-1100-064279": {
+   "title": "강원특별자치도 양구군 방산면 송현리 912 전 4228㎡",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 158639,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-064279.zip",
+   "size": 159288,
+   "at": "2026-12-12T04:37:40.029Z"
+  },
+  "2026-1000-055471": {
+   "title": "제주특별자치도 제주시 조천읍 선흘리 4057-1 토지 및 건물 (가동, 나동)",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 23156999,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 173317,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-055471.zip",
+   "size": 23331317,
+   "at": "2026-12-12T04:37:49.712Z"
+  },
+  "2026-0800-045018": {
+   "title": "경기도 양평군 양서면 용담리 117 엘림에코빌 1동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1664814,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 701646,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 588767,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 631036,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 323851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0800-045018.zip",
+   "size": 3912017,
+   "at": "2026-12-12T04:37:56.614Z"
+  },
+  "2026-0800-045019": {
+   "title": "경기도 양평군 양서면 용담리 117 엘림에코빌 1동 101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1664814,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 701646,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 588767,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 631036,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 492966,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.png",
+     "size": 525875,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0800-045019.zip",
+   "size": 4607310,
+   "at": "2026-12-12T04:38:03.975Z"
+  },
+  "2026-0600-034375": {
+   "title": "경상북도 성주군 벽진면 봉계리 1388 외 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 14263391,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 314007,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 715944,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 540237,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 623184,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 612433,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 556446,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 476674,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 557527,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0600-034375.zip",
+   "size": 18662930,
+   "at": "2026-12-12T04:38:16.524Z"
+  },
+  "2026-1000-056501": {
+   "title": "서울특별시 강북구 수유동 50-14 701호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056501.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:22.954Z"
+  },
+  "2026-1000-056503": {
+   "title": "서울특별시 강북구 수유동 50-14 702호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056503.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:29.341Z"
+  },
+  "2026-1000-056504": {
+   "title": "서울특별시 강북구 수유동 50-14 801호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056504.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:35.582Z"
+  },
+  "2026-1000-056505": {
+   "title": "서울특별시 강북구 수유동 50-14 802호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056505.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:41.886Z"
+  },
+  "2026-1000-056506": {
+   "title": "서울특별시 강북구 수유동 50-14 901호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056506.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:48.238Z"
+  },
+  "2026-1000-056507": {
+   "title": "서울특별시 강북구 수유동 50-14 902호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056507.zip",
+   "size": 2546780,
+   "at": "2026-12-12T04:38:54.897Z"
+  },
+  "2026-1000-056508": {
+   "title": "서울특별시 강북구 수유동 50-14 1001호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056508.zip",
+   "size": 2546781,
+   "at": "2026-12-12T04:39:01.105Z"
+  },
+  "2026-1000-056510": {
+   "title": "서울특별시 강북구 수유동 50-14 1002호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 632385,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1178223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 236980,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 283482,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 213851,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056510.zip",
+   "size": 2546781,
+   "at": "2026-12-12T04:39:07.319Z"
   }
  }
 }
