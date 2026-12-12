@@ -1,0 +1,4 @@
+# 강원특별자치도 평창군 봉평면 무이리 1126-12 토지 및 위지상건물 7개동 (무이펜션 1동~7동)
+# 관리번호 2024-0100-008887 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=14622398&atchSn=6&hashCrpsNo=HFCEFKGIEOGCGKCDOEHDDMJDGALPNNMMDGFEGNDNLNDBBIKGCGMBEAOMPPOCEAHB

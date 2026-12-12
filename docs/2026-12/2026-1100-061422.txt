@@ -1,0 +1,8 @@
+# 강원특별자치도 태백시 화전동 329 101동 205호 아파트
+# 관리번호 2026-1100-061422 · 감정평가서 2개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17124973&atchSn=14&hashCrpsNo=JHHBPENBNALJCHKNGFAEEPCDMMHKANMCAKIAFODBKOKBEGICPDBKCFEOKCLNGJBL
+
+=====
+
+

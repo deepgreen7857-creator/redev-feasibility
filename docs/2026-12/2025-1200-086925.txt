@@ -1,0 +1,4 @@
+# 전남광주통합특별시 서구 서창동 434-2 105동 101호 다세대주택
+# 관리번호 2025-1200-086925 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16660016&atchSn=2&hashCrpsNo=CLCPFDNCJDNNEOPEKHHAPMBLNIFMMEPPEEOOMKIAOABINJLDHEDEPPMGNMLPLKCC

@@ -1,0 +1,4 @@
+# 울산광역시 중구 우정동 498-1 703호 ~ 709호 ,712호 ~ 715호 (총 11개호실) 근린생활시설
+# 관리번호 2026-0900-052202 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17095428&atchSn=5&hashCrpsNo=EOJLFGIHACGFGGHDAMEKPCCNCIEHKJAPJOKGFLPOPCCKLAKNBOIMMAPFBMOBOJFC

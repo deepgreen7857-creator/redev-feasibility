@@ -1,0 +1,8 @@
+# 인천광역시 부평구 부평동 568-1 대준블루온 610호 오피스텔
+# 관리번호 2026-0900-048140 · 감정평가서 2개 · 받은 날 2026-12-09
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17085549&atchSn=9&hashCrpsNo=LGIBJJNKEGALGHNJCNPHKMMBFDGNMPGMKBNGHPMILNEDNDIBJEKLNACOPLCJNPLC
+
+=====
+
+[내려받기 실패 200 211850192바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17085549&atchSn=11&hashCrpsNo=KBINCNPOCAJCJMFGANLCOCJMLNFGAJIMDJPLKHIEBMKEBMBNNHKEJMEGNPDFPKNP
