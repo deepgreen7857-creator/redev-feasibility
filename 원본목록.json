@@ -133366,6 +133366,488 @@
    "asset": "2026-1000-056510.zip",
    "size": 2546781,
    "at": "2026-12-12T04:39:07.319Z"
+  },
+  "2026-1200-068734": {
+   "title": "경상남도 통영시 사량면 돈지리 243 이동식주택",
+   "track": "P",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 4262959,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3828621,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4066742,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 3932889,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 3524244,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-068734.zip",
+   "size": 19617316,
+   "at": "2026-12-14T03:04:12.066Z"
+  },
+  "2026-1100-063782": {
+   "title": "경상북도 포항시 남구 대송면 남성리 453-1 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 2222223,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 1846807,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-063782.zip",
+   "size": 4069979,
+   "at": "2026-12-14T03:04:16.858Z"
+  },
+  "2026-1100-064050": {
+   "title": "경상북도 포항시 남구 오천읍 원리 943-3 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 83368,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 122715,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 138986,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-064050.zip",
+   "size": 346315,
+   "at": "2026-12-14T03:04:22.157Z"
+  },
+  "2026-1200-069659": {
+   "title": "충청남도 예산군 오가면 월곡리 산 53-3 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 49998,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 229225,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 687183,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069659.zip",
+   "size": 967651,
+   "at": "2026-12-14T03:04:26.730Z"
+  },
+  "2026-1200-069662": {
+   "title": "충청남도 홍성군 장곡면 천태리 225-2 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 295758,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 226752,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069662.zip",
+   "size": 523447,
+   "at": "2026-12-14T03:04:30.433Z"
+  },
+  "2026-1200-069663": {
+   "title": "충청남도 예산군 광시면 광시리 산 27 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 302691,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 314822,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069663.zip",
+   "size": 618454,
+   "at": "2026-12-14T03:04:34.052Z"
+  },
+  "2026-1200-069664": {
+   "title": "충청남도 예산군 삽교읍 평촌리 83-2 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 268230,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 203262,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069664.zip",
+   "size": 472428,
+   "at": "2026-12-14T03:04:37.653Z"
+  },
+  "2026-1200-069666": {
+   "title": "충청남도 아산시 선장면 군덕리 279-1 공장용지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 246941,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 256525,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069666.zip",
+   "size": 504412,
+   "at": "2026-12-14T03:04:41.286Z"
+  },
+  "2026-1200-069817": {
+   "title": "경기도 양평군 양평읍 공흥리 29 제101동 제3층 제301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 215989,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069817.zip",
+   "size": 216657,
+   "at": "2026-12-14T03:04:44.050Z"
+  },
+  "2010-091592-203": {
+   "title": "제주특별자치도 제주시 조천읍 와흘리 2645",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4839339,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 2731939,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3242897,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 3000912,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 3407622,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 4419308,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.png",
+     "size": 70234,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2010-091592-203.zip",
+   "size": 21714753,
+   "at": "2026-12-14T03:04:53.543Z"
+  },
+  "2013-081463-845": {
+   "title": "경상남도 하동군 진교면 양포리 38-3",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2879980,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 2890995,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1858794,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1620944,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 1768636,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 1869767,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 2765704,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.png",
+     "size": 43083,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2013-081463-845.zip",
+   "size": 15700700,
+   "at": "2026-12-14T03:05:02.933Z"
+  },
+  "2017-121971-083": {
+   "title": "충청남도 청양군 정산면 천장리 226-79",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5931296,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 4301253,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 16634937,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 16344396,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 5258320,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 13113005,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 213348,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2017-121971-083.zip",
+   "size": 61799054,
+   "at": "2026-12-14T03:05:14.906Z"
+  },
+  "2026-050459-990": {
+   "title": "충청북도 영동군 심천면 각계리 492, 492-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9475354,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 4356777,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 397135,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 525517,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 511500,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 223366,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 223364,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-050459-990.zip",
+   "size": 15715509,
+   "at": "2026-12-14T03:05:23.060Z"
+  },
+  "2026-121081-727": {
+   "title": "충청남도 태안군 남면 양잠리 819-14",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 973894,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 1324061,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1334322,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 63810,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 1410132,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.png",
+     "size": 63637,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-121081-727.zip",
+   "size": 5172020,
+   "at": "2026-12-14T03:05:30.055Z"
   }
  }
 }
