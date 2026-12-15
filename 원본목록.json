@@ -135084,6 +135084,196 @@
    "asset": "2026-1100-062488.zip",
    "size": 16985042,
    "at": "2026-12-14T11:45:24.822Z"
+  },
+  "2026-0700-040841": {
+   "title": "경상남도 김해시 내덕동 216-6 주/상용건물",
+   "track": "P",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 53836,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 670381,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 426481,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 426640,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 461756,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 485817,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 433668,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 465033,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0700-040841.zip",
+   "size": 3426369,
+   "at": "2026-12-15T09:05:14.442Z"
+  },
+  "2026-1200-070349": {
+   "title": "경상남도 의령군 의령읍 중리 97-3 토지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11338248,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 10900024,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 400532,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 459551,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 512414,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070349.zip",
+   "size": 23612660,
+   "at": "2026-12-15T09:05:23.522Z"
+  },
+  "2026-1200-069563": {
+   "title": "경상북도 고령군 우곡면 답곡리 736 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 236915,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3533714,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4259551,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 3457846,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069563.zip",
+   "size": 11489570,
+   "at": "2026-12-15T09:05:29.922Z"
+  },
+  "2026-0300-004926": {
+   "title": "경상북도 영양군 일월면 섬촌리 721 외 3필지 목장용지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "error": "200 1071바이트"
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 9094430,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4022864,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0300-004926.zip",
+   "size": 13118345,
+   "at": "2026-12-15T09:05:37.589Z"
+  },
+  "2026-1200-070196": {
+   "title": "경기도 양주시 장흥면 삼상리 309-10 삼상빌리지 5차 제201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 202791,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070196.zip",
+   "size": 203472,
+   "at": "2026-12-15T09:05:40.316Z"
+  },
+  "2026-1200-070197": {
+   "title": "경기도 양주시 장흥면 삼상리 309-10 삼상빌리지5차 202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 202791,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070197.zip",
+   "size": 203468,
+   "at": "2026-12-15T09:05:43.349Z"
   }
  }
 }
