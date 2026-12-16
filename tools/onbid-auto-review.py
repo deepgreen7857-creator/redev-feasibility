@@ -482,6 +482,29 @@ def build(no, rows):
     ck(33, '위치·거리', 'wait', f'{dt.get("location") or x.get("address")}'[:150] + ' — 석남동·장심리 거리는 지도로')
     ck(34, '원문 목록', 'ok', '온비드 목록·원문 요약(data-onbid) · ' + (f'감정서 글자 {df["path"]}' if df else '감정서 글자 없음') + (' · 실거래 trades' if mk.get('rows') or mk['ok'] else ''))
 
+    # ── 계획도로 노선 수혜·통로 의심·개발 징후·마지막 회차(2026-12-16 사용자 '기본 소책자에 검토로 반영해야지' — 매뉴얼 13-4 22-3, 상주 신봉동 611-10 사례)
+    longhold = False
+    for r in planroads_of(x):
+        if r.get('관계') != '저촉': continue
+        agg = r.get('집계') or {}; pct = (r.get('대상_편입_비율') or 0) * 100
+        lst = lambda k: ', '.join(agg.get(k) or []) or '없음'
+        old = next((c[3] for c in C if c[0] == 18), '')
+        ck(18, '토지이용계획', 'wait', (old + ' ‖ ' if old else '') + f"[노선 계산] {r.get('이름')} — 이 땅 편입 약 {r.get('대상_편입_m2')}㎡({pct:.0f}%) · 노선 주변: 맹지 해소 {lst('맹지 해소')} / 길 나도 맹지 {lst('길 나도 맹지')} / 세로(불)→새 길 {lst('세로(불)→새 길')} / 이미 길 있음 {len(agg.get('이미 길 있음(새 길에도 닿음)') or [])}필지" + (f" · 모서리로만 닿음 {', '.join(r.get('모서리') or [])}" if r.get('모서리') else '') + ' — 맹지 해소 필지가 적거나 노선 반대쪽 끝으로도 나갈 수 있으면 이 땅은 꼭 필요한 땅이 아님')
+        sig = r.get('징후') or []
+        ck(32, '출구', 'wait', f"계획도로 저촉 땅 — 출구는 집행 때 보상(편입 {pct:.0f}%) 또는 뒤쪽 땅 개발자 매입 · 개발 징후(노선 주변 3년 안 매매·법인·신탁): {'; '.join(sig[:6]) if sig else '없음'}")
+        if pct >= 60 and df and re.search(r'세장|띠|대상', str(df.get('shape') or '')):
+            old14 = next((c[3] for c in C if c[0] == 14), '')
+            ck(14, '실제 진입로', 'wait', (old14 + ' ‖ ' if old14 else '') + '띠 모양 땅을 노선이 따라감 — 분할 때 남긴 통로(사실상 사도) 의심: 감정서 사진이 이웃 건물 사이 통로·주차면 사용료·통행 차단·이웃 매도 출구 없음(배타적 사용·수익권 포기, 대법원 2019.1.24. 전원합의체), 보상은 인근 토지 평가액의 1/3 이내(토지보상법 시행규칙 제26조)')
+            longhold = True
+        if not agg.get('맹지 해소') or pct >= 60: longhold = True
+    last = cur.get('bidEnd') and all((r.get('bidEnd') or '') <= (cur.get('bidEnd') or '') for r in rows)
+    if last:
+        old2 = next((c[3] for c in C if c[0] == 2), '')
+        ck(2, '전 회차표', next((c[2] for c in C if c[0] == 2), 'wait'), old2 + f" · 이번 {cur.get('round')}회차가 마지막 게시 회차 — 유찰되면 다음 회차 없음(압류재산은 세무서가 새 공매예정가격으로 재공고하거나 공매 중지, 국세징수법 제87조②)")
+    if longhold:
+        old29 = next((c[3] for c in C if c[0] == 29), '')
+        ck(29, '회차 전략', 'wait', old29 + ' · 장기 보관용(보상만 기다림) — 입찰은 져도 되는 값(최저가+1만), 경쟁을 따라가지 않음' + (' · 마지막 회차' if last else ''))
+
     # ── 이상 신호(사용자 2026-10-25: '유찰 횟수가 많거나 수익률이 500% 이상이면 문제가 있다고 보는 시각') — 2026-12-11 상주 611-10(9회 유찰·감정가 10%, 실제는 이웃 통로)을 자동판이 세후 8,200만으로 냄
     odd = []
     if nfail >= 5: odd.append(f'유찰 {nfail}회')
@@ -518,6 +541,9 @@ def build(no, rows):
     cond([2, 3, 28], '지난 회차·낙찰', f'온비드 {no} 입찰 이력', '낙찰 뒤 미납 재공매면 사유 확인 전 상한을 낮춤')
     cond([7, 16], '점유·임차인', '전입세대열람·현장', '대항력 임차인이 보증금 미배분이면 인수 → 제외')
     cond([8, 11, 12], '감정서 원문', '온비드 감정평가서 PDF(요항표·사진)', '제시외·공부 차이가 있으면 비용·위험 반영')
+    if any(r.get('관계') == '저촉' for r in planroads_of(x)):
+        cond([18, 32], '계획도로 집행·맹지 해소 요청', '시군 도시과 — 단계별 집행계획, 결정 사유(맹지 해소 요청이면 요청 필지), 노선 주변 개발행위허가·실시계획 신청', '집행 계획·개발 움직임 없으면 장기 보관용(최저가+1만)으로만')
+        cond([14], '통로 여부', '시군 건축과 — 이 땅이 이웃 건물 허가 때 건축법 도로로 지정·공고됐는지', '지정·통로면 사용료·이웃 매도 출구 없음, 보상만')
     cond([13, 14, 15, 17, 20, 21, 33], '현장·지도', '디스코·토지이음·로드뷰(지적 도로 맞닿음, 현황 길 소유, 분묘·송전선)', '지적상 맹지·차량 진입 불가면 제외')
     cond([18, 19], '토지이용계획·농취증', '토지이음 · 농지면 시군 농지 부서(매각결정 전 발급 가능 여부)', '진흥지역·면적 미달이면 농취증 불가 → 제외')
     if df and df.get('planFac'):
@@ -667,6 +693,11 @@ if GB:
             for t in g.get('targets') or []:
                 if t.get('pnu'): GBJ.setdefault(t['pnu'][:10] + t['pnu'][11:], (f, g))  # 11번째 자리(대장 구분)는 온비드가 0, 브이월드가 1
         except Exception: pass
+
+def planroads_of(x):
+    """공부 받기 결과의 계획도로 노선 분석(plan_roads — tools/gongbu-planroad.cjs)."""
+    pn = str(x.get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    return (hit[1].get('plan_roads') or []) if hit else []
 
 def neighbors_of(x):
     pn = str(x.get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None

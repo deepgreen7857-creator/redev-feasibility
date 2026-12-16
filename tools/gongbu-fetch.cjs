@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { planRoads } = require('./gongbu-planroad.cjs');
 
 const [REQ, OUT] = process.argv.slice(2);
 const KEY = process.env.VWORLD_KEY;
@@ -50,6 +51,14 @@ async function cadastral(params) {
   if (r.status === 'NOT_FOUND') return [];
   return (r.result && r.result.featureCollection && r.result.featureCollection.features) || [];
 }
+// 다른 브이월드 데이터 층(도시계획시설 도로 LT_C_UPISUQ151 등)
+async function getFeat(data, params) {
+  const j = await getJson(u('https://api.vworld.kr/req/data', { service: 'data', version: '2.0', request: 'GetFeature', data, size: 1000, crs: 'EPSG:4326', geometry: 'true', attribute: 'true', ...params }));
+  const r = j && j.response;
+  if (!r || r.status === 'ERROR') throw new Error(`${data} 오류: ${JSON.stringify(r && r.error)}`);
+  if (r.status === 'NOT_FOUND') return [];
+  return (r.result && r.result.featureCollection && r.result.featureCollection.features) || [];
+}
 async function ned(op, pnu, extra = {}) {
   try {
     const j = await getJson(u(`https://api.vworld.kr/ned/data/${op}`, { pnu, numOfRows: 100, ...extra }));
@@ -79,7 +88,11 @@ function area(R) { let s = 0; for (const r of R) { let a = 0; for (let i = 1; i 
 const JIMOK_COLOR = { 도: '#f5d76e', 구: '#8ec5ff', 천: '#8ec5ff', 유: '#8ec5ff', 대: '#f4b6b6', 전: '#c8e6a0', 답: '#a8d8a0', 임: '#7fbf7f', 과: '#d0e8a0', 잡: '#ddd', 장: '#ccc', 묘: '#e0d0f0' };
 function jimokOf(jibun) { const m = String(jibun || '').match(/([가-힣])$/); return m ? m[1] : ''; }
 
-function svgMap(target, feats, o) {
+const TAG_COLOR = { '맹지 해소': '#2e7d32', '길 나도 맹지': '#e53935', '세로(불)→새 길': '#fb8c00', '이미 길 있음(새 길에도 닿음)': '#1e88e5' };
+function svgMap(target, feats, o, pr) {
+  // pr: 계획도로 분석 결과(있으면 노선을 보라 점선으로, 노선 주변 필지를 수혜 등급 색으로 — 매뉴얼 13-4 22-3)
+  if (pr && pr.length) { const seen = new Set(feats.map((f) => f.jibun)); for (const r of pr) for (const p of r._pm) if (!seen.has(p.jibun)) { seen.add(p.jibun); feats = feats.concat([{ jibun: p.jibun, jimok: jimokOf(p.jibun), m: p.m }]); } }
+  const tag = new Map(); if (pr) for (const r of pr) for (const p of r._pm) if (p.수혜 && TAG_COLOR[p.수혜]) tag.set(p.jibun, p.수혜);
   const all = [target, ...feats];
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   for (const f of all) for (const r of f.m) for (const [x, y] of r) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
@@ -89,14 +102,15 @@ function svgMap(target, feats, o) {
   const poly = (f, fill, stroke, sw) => f.m.map((r) => `<polygon points="${r.map(P).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`).join('');
   const lab = (f, txt, bold) => { const r = f.m[0]; let cx = 0, cy = 0; for (const p of r) { cx += p[0]; cy += p[1]; } cx /= r.length; cy /= r.length; const [X, Y] = P([cx, cy]).split(','); return `<text x="${X}" y="${Y}" font-size="${bold ? 15 : 11}" font-weight="${bold ? 700 : 400}" text-anchor="middle" fill="#222">${txt}</text>`; };
   let g = '';
-  for (const f of feats) g += poly(f, JIMOK_COLOR[f.jimok] || '#eee', '#777', 0.8);
+  for (const f of feats) g += poly(f, tag.has(f.jibun) ? TAG_COLOR[tag.get(f.jibun)] + '99' : (JIMOK_COLOR[f.jimok] || '#eee'), '#777', 0.8);
+  if (pr) for (const r of pr) g += r._m.map((ring) => `<polygon points="${ring.map(P).join(' ')}" fill="none" stroke="#6a1b9a" stroke-width="2.5" stroke-dasharray="7 4"/>`).join('');
   g += poly(target, '#ff7a7a', '#c00', 2.5);
   for (const f of feats) g += lab(f, f.jibun, false);
   g += lab(target, target.jibun, true);
   const barM = 20, bx = pad, by = H - 18;
   g += `<line x1="${bx}" y1="${by}" x2="${bx + barM * s}" y2="${by}" stroke="#000" stroke-width="3"/><text x="${bx + barM * s + 6}" y="${by + 4}" font-size="12">${barM}m</text>`;
   g += `<text x="${W - pad}" y="${pad}" font-size="14" text-anchor="end">▲ 북</text>`;
-  g += `<text x="${W / 2}" y="${H - 12}" font-size="11" text-anchor="middle">색: 도(노랑)·구/천/유(파랑)·대(분홍)·전/답(초록)·임(진초록) — 브이월드 연속지적, 참고용</text>`;
+  g += `<text x="${W / 2}" y="${H - 12}" font-size="11" text-anchor="middle">${pr && pr.length ? '보라 점선 = 계획도로 · 진초록 맹지 해소 · 빨강 길 나도 맹지 · 주황 세로(불)→새 길 · 파랑 이미 길 있음' : '색: 도(노랑)·구/천/유(파랑)·대(분홍)·전/답(초록)·임(진초록) — 브이월드 연속지적, 참고용'}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;font-family:sans-serif">${g}</svg>`;
 }
 
@@ -108,6 +122,9 @@ function svgMap(target, feats, o) {
   console.log(PROXY ? '브이월드: 서울 중계 함수 경유' : `브이월드 도메인 값: ${DOMAIN}`);
   for (const rq of reqs) {
     const name = rq.name || rq.pnu || rq.addr;
+    const safe0 = String(name).replace(/[^\w가-힣 .·-]/g, '').trim();
+    // 이미 받은 것은 건너뜀 — 다시 받으려면 "refresh": "YYYY-MM-DD"(그 날짜보다 예전 결과면 다시 받음)
+    { const fp = path.join(OUT, `${safe0}.json`); if (fs.existsSync(fp)) { let at = ''; try { at = JSON.parse(fs.readFileSync(fp, 'utf8')).at || ''; } catch (e) {} if (!rq.refresh || at.slice(0, 10) >= String(rq.refresh)) { report.push(`- ${name}: 이미 받음(${at.slice(0, 10)})`); continue; } } }
     try {
       let pnus = rq.pnu ? [].concat(rq.pnu) : [];
       if (!pnus.length && rq.addr) {
@@ -149,11 +166,14 @@ function svgMap(target, feats, o) {
       for (const t of T) tgt.push({ pnu: t.pnu, jibun: t.jibun, jimok: t.jimok, area_m2: +area(t.m).toFixed(1), ...(await detail(t.pnu)), 건축물대장: await ledger(t.pnu) });
       const touching = nb.filter((x) => x.touch_m > 0);
       for (const x of touching) Object.assign(x, await detail(x.pnu), { 건축물대장: await ledger(x.pnu) });
+      // 계획도로(미집행 도시계획시설 도로) 노선 수혜 분석
+      let plan = [];
+      try { plan = await planRoads({ T, o, bb, getFeat, cadastral, ned, toM, area, minDist, sharedLen, jimokOf }); if (!Array.isArray(plan)) plan = []; } catch (e) { console.log('계획도로 분석 실패', name, e.message); }
       const slim = (x) => { const { m, ...r } = x; return r; };
       const safe = name.replace(/[^\w가-힣 .·-]/g, '').trim();
-      const res = { name, at: new Date().toISOString(), domain: DOMAIN, buffer_m: BUF_M, targets: tgt, touching: touching.map(slim), nearby: nb.filter((x) => !x.touch_m).slice(0, 60).map(slim) };
+      const res = { name, at: new Date().toISOString(), domain: DOMAIN, buffer_m: BUF_M, targets: tgt, touching: touching.map(slim), nearby: nb.filter((x) => !x.touch_m).slice(0, 60).map(slim), plan_roads: plan.map(({ _m, _pm, ...r }) => r) };
       fs.writeFileSync(path.join(OUT, `${safe}.json`), JSON.stringify(res, null, 1));
-      fs.writeFileSync(path.join(OUT, `${safe}.svg`), svgMap({ ...T[0], m: Tm, jibun: T.map((t) => t.jibun).join('·') }, nb.filter((x) => x.dist_m < BUF_M), o));
+      fs.writeFileSync(path.join(OUT, `${safe}.svg`), svgMap({ ...T[0], m: Tm, jibun: T.map((t) => t.jibun).join('·') }, nb.filter((x) => x.dist_m < BUF_M), o, plan));
       report.push(`- ${name}: 대상 ${T.map((t) => t.jibun).join(', ')} / 맞닿은 필지 ${touching.map((x) => `${x.jibun}(${x.touch_m}m)`).join(', ') || '없음'}`);
       console.log('완료', name);
     } catch (e) { report.push(`- ${name}: 실패 — ${e.message}`); console.log('실패', name, e.message); }
