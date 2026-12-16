@@ -123,8 +123,8 @@ function svgMap(target, feats, o, pr) {
   for (const rq of reqs) {
     const name = rq.name || rq.pnu || rq.addr;
     const safe0 = String(name).replace(/[^\w가-힣 .·-]/g, '').trim();
-    // 이미 받은 것은 건너뜀 — 다시 받으려면 "refresh": "YYYY-MM-DD"(그 날짜보다 예전 결과면 다시 받음)
-    { const fp = path.join(OUT, `${safe0}.json`); if (fs.existsSync(fp)) { let at = ''; try { at = JSON.parse(fs.readFileSync(fp, 'utf8')).at || ''; } catch (e) {} if (!rq.refresh || at.slice(0, 10) >= String(rq.refresh)) { report.push(`- ${name}: 이미 받음(${at.slice(0, 10)})`); continue; } } }
+    // 이미 받은 것은 건너뜀 — 다시 받으려면 "refresh": "YYYY-MM-DD" 또는 "YYYY-MM-DDTHH:MM"(UTC, 그보다 예전 결과면 다시 받음)
+    { const fp = path.join(OUT, `${safe0}.json`); if (fs.existsSync(fp)) { let at = ''; try { at = JSON.parse(fs.readFileSync(fp, 'utf8')).at || ''; } catch (e) {} if (!rq.refresh || at.slice(0, String(rq.refresh).length) >= String(rq.refresh)) { report.push(`- ${name}: 이미 받음(${at.slice(0, 10)})`); continue; } } }
     try {
       let pnus = rq.pnu ? [].concat(rq.pnu) : [];
       if (!pnus.length && rq.addr) {
