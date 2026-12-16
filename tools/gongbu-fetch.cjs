@@ -95,7 +95,11 @@ function svgMap(target, feats, o, pr) {
   const tag = new Map(); if (pr) for (const r of pr) for (const p of r._pm) if (p.수혜 && TAG_COLOR[p.수혜]) tag.set(p.jibun, p.수혜);
   const all = [target, ...feats];
   let b = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const f of all) for (const r of f.m) for (const [x, y] of r) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+  // 계획도로가 있으면 대상 + 노선 둘레 30m만 그림(큰 구거·임야가 범위를 넓히지 않게), 없으면 전부
+  const frame = pr && pr.length ? [target, ...pr.map((r) => ({ m: r._m }))] : all;
+  for (const f of frame) for (const r of f.m) for (const [x, y] of r) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+  if (pr && pr.length) b = [b[0] - 30, b[1] - 30, b[2] + 30, b[3] + 30];
+  const inside = (f) => { const r = f.m[0]; let cx = 0, cy = 0; for (const p of r) { cx += p[0]; cy += p[1]; } cx /= r.length; cy /= r.length; return cx > b[0] && cx < b[2] && cy > b[1] && cy < b[3]; };
   const W = 900, pad = 30, s = (W - 2 * pad) / Math.max(b[2] - b[0], b[3] - b[1]);
   const H = Math.ceil((b[3] - b[1]) * s + 2 * pad + 40);
   const P = ([x, y]) => `${(pad + (x - b[0]) * s).toFixed(1)},${(H - 40 - pad - (y - b[1]) * s).toFixed(1)}`;
@@ -105,13 +109,13 @@ function svgMap(target, feats, o, pr) {
   for (const f of feats) g += poly(f, tag.has(f.jibun) ? TAG_COLOR[tag.get(f.jibun)] + '99' : (JIMOK_COLOR[f.jimok] || '#eee'), '#777', 0.8);
   if (pr) for (const r of pr) g += r._m.map((ring) => `<polygon points="${ring.map(P).join(' ')}" fill="none" stroke="#6a1b9a" stroke-width="2.5" stroke-dasharray="7 4"/>`).join('');
   g += poly(target, '#ff7a7a', '#c00', 2.5);
-  for (const f of feats) g += lab(f, f.jibun, false);
+  for (const f of feats) if (inside(f)) g += lab(f, f.jibun, false);
   g += lab(target, target.jibun, true);
-  const barM = 20, bx = pad, by = H - 18;
+  const span = Math.max(b[2] - b[0], b[3] - b[1]), barM = span > 400 ? 100 : span > 160 ? 50 : 20, bx = pad, by = H - 18;
   g += `<line x1="${bx}" y1="${by}" x2="${bx + barM * s}" y2="${by}" stroke="#000" stroke-width="3"/><text x="${bx + barM * s + 6}" y="${by + 4}" font-size="12">${barM}m</text>`;
   g += `<text x="${W - pad}" y="${pad}" font-size="14" text-anchor="end">▲ 북</text>`;
   g += `<text x="${W / 2}" y="${H - 12}" font-size="11" text-anchor="middle">${pr && pr.length ? '보라 점선 = 계획도로 · 진초록 맹지 해소 · 빨강 길 나도 맹지 · 주황 세로(불)→새 길 · 파랑 이미 길 있음' : '색: 도(노랑)·구/천/유(파랑)·대(분홍)·전/답(초록)·임(진초록) — 브이월드 연속지적, 참고용'}</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;font-family:sans-serif">${g}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;font-family:sans-serif"><defs><clipPath id="c"><rect x="0" y="0" width="${W}" height="${H - 40}"/></clipPath></defs><g clip-path="url(#c)">${g.split('<line')[0]}</g>${'<line' + g.split('<line').slice(1).join('<line')}</svg>`;
 }
 
 (async () => {

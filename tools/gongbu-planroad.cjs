@@ -45,7 +45,7 @@ async function planRoads(d) {
       parcels.push({ pnu: p.properties.pnu, jibun: p.properties.jibun, jimok: jimokOf(p.properties.jibun), area_m2: +area(pm).toFixed(0), 편입_m2: +pv.toFixed(1), 접함_m: +touch.toFixed(1), 거리_m: +pd.toFixed(1), 대상: tset.has(p.properties.pnu) || undefined, _m: pm });
     }
     // 길·물 아닌 땅 중 노선 15m 안 — 도로 사정·소유 변동까지(호출 수 제한 70필지)
-    const rel = ov >= 0.5 ? '저촉' : '접합';
+    const tA = area(Tm); const rel = ov >= Math.max(5, 0.02 * tA) ? '저촉' : '접합';   // 경계 오차(1㎡ 안팎)는 접합으로
     const land = parcels.filter((p) => !/[도구천유제철]/.test(p.jimok) && p.거리_m <= 15).sort((a, b) => a.거리_m - b.거리_m).slice(0, rel === '저촉' ? 70 : 20);
     for (const p of land) {
       const tk = (await ned('getLandCharacteristics', p.pnu, { stdrYear: String(new Date().getFullYear()) })).slice(-1)[0] || {};
