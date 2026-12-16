@@ -182,6 +182,7 @@ p3 = (f'<section>{header(3)}'
       + table_rows(pt['head'], mark_rows(pt['rows'], entry_round), 'profit')
       + f'<div class="box em"><b>판단</b>{E(pt["decision"])}</div>'
       + f'<div class="cols"><div>{sec("", "출구 · 세금 · 거리")}{exit_ul}</div><div>{sec("", "원문")}{src_ul}</div></div>'
+      + ''.join(f'{sec("", ev.get("title", "근거"), ev.get("sub", ""))}' + table(ev['head'], [[E(x) for x in r] for r in ev['rows']], 'ev') for ev in (d.get('evidence') or []) if ev.get('rows'))   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')
       + (img(d.get('p3_image')) or '<div class="memo"><span>현장 메모</span></div>')
       + '</section>')
 
@@ -282,6 +283,8 @@ ol.cond .if{display:block;color:var(--acc);font-weight:600}
 .grid{display:grid;gap:2mm;width:100%;height:100%}
 .g1{grid-template-columns:1fr}
 .g2{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.g2>figure:last-child:nth-child(odd){grid-column:span 2}   /* 사진이 홀수면 마지막 사진을 두 칸 너비로 — 빈 칸 없게 */
+table.ev td,table.ev th{padding:.1em .3em;line-height:1.25;font-size:.92em}
 .g3{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr}
 figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:1mm;overflow:hidden}
 .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--soft)}

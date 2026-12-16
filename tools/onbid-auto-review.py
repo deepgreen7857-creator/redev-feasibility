@@ -4,7 +4,7 @@
 #  출력: <출력>/json/<관리번호>.json, <출력>/pdf/<마감일>/<관리번호> <주소> A3 소책자.pdf(--a4면 A4 4쪽), <출력>/목록.csv, <출력>/목록.csv·목록.md
 #  규칙 근거: review/물건검토-기본틀.md(쪽 구성), review/공매-종합검토-매뉴얼.md 10장(34칸), review/HANDOFF.md(세후 0.67·취득세)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
-from onbid_gbfill import fill_checks, fill_card
+from onbid_gbfill import fill_checks, fill_card, evidence
 import json, os, shutil, re, sys, glob, statistics, subprocess, argparse, datetime, csv
 from concurrent.futures import ThreadPoolExecutor
 
@@ -630,6 +630,8 @@ def build(no, rows):
                   'addr': addr, 'jimok': jm, 'area': la or ba, 'verdict': verdict},
     }
     fill_card(dj['card'], GB_F, x)
+    ev = evidence(GB_F, planroads_of(x))
+    if ev: dj['evidence'] = ev
     nb = neighbors_of(x)
     if nb:
         dj['neighbors'] = nb

@@ -162,7 +162,9 @@ def exit_text(g, f, x):
         if p.get('건축물대장'): why.append('건물 있음 — 마당·주차·증축')
         if re.search(r'국유|시|도유|군유|공유', who): why.append('공공 소유 — 정리·합필 상대')
         score = len(why) + (2 if re.search(r'맹지|불', rs) else 0) + (1 if (p.get('touch_m') or 0) >= 5 else 0)
-        if why: cand.append((score, f"{p.get('jibun')}({who}, {use}, {rs or '도로 미상'}, {p.get('touch_m')}m 맞닿음): {' · '.join(why)}"))
+        if why:
+            cand.append((score, f"{p.get('jibun')}({who}, {use}, {rs or '도로 미상'}, {p.get('touch_m')}m 맞닿음): {' · '.join(why)}"))
+            f.setdefault('buyers', []).append((score, [p.get('jibun'), who, f'{use} · {rs or "도로 미상"}', f"{p.get('touch_m')}m", ' · '.join(why)]))
     cand.sort(key=lambda c: -c[0])
     keep = ''
     if la:
@@ -172,3 +174,16 @@ def exit_text(g, f, x):
     pick = cand[:3] + [c for c in cand[3:] if '공공 소유' in c[1]][:1]   # 공공 땅(시·국유)은 순위 밖이어도 하나 넣음 — 합필·정리 상대
     head = '살 사람(맞닿은 필지 기준, 동기 강한 순): ' + (' / '.join(c[1] for c in pick) if cand else '맞닿은 이웃에서 뚜렷한 동기 없음 — 일반 매수자(중개)만')
     return head + ' ‖ 그 사람 입장: 공시지가 1.0~1.3배 안팎이면 응할 만, 지상 건물·점유·도로 문제는 우리가 풀어 놓아야 값을 받음' + keep
+
+def evidence(f, plans):
+    """3쪽 남는 자리에 넣을 근거 표(살 사람 후보·계획도로 노선 필지)."""
+    ev = []
+    if f and f.get('buyers'):
+        rows = [r for _, r in sorted(f['buyers'], key=lambda b: -b[0])][:6]
+        ev.append({'title': '근거 — 살 사람 후보', 'sub': f"맞닿은 필지(공부 받기 {f.get('at') or ''})", 'head': ['필지', '소유', '현황·도로', '맞닿음', '살 이유'], 'rows': rows})
+    for r in plans or []:
+        if r.get('관계') != '저촉': continue
+        rows = [[p['jibun'], p.get('수혜') or '', f"{p.get('편입_m2', 0):g}㎡", f"{p.get('접함_m', 0):g}m", p.get('도로') or '', (p.get('소유') or '') + ' ' + (p.get('변동일') or '')]
+                for p in r.get('필지') or [] if p.get('수혜') and p.get('수혜') not in ('이미 길 있음', '모름')][:10]
+        if rows: ev.append({'title': f"근거 — {r.get('이름')} 노선 주변 필지", 'sub': '편입·접함은 결정선×연속지적 계산', 'head': ['필지', '길 나면', '편입', '새 길 접함', '지금 도로', '소유·변동'], 'rows': rows})
+    return ev
