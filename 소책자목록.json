@@ -1,8 +1,8 @@
 {
 "about": "공매 소책자 자동 발행 목록 — tools/onbid-booklets.py가 만듦. PDF는 릴리스 onbid-booklet-<마감일>의 <관리번호>.pdf",
-"at": "2026-12-16 10:38",
+"at": "2026-12-16 10:41",
 "window": [
-"2026-12-16 10:38",
+"2026-12-16 10:41",
 "2026-12-23 23:59"
 ],
 "items": {
@@ -15021,8 +15021,8 @@
 "entry": "최초 입찰 · 12.18(금) 17시",
 "tag": "onbid-booklet-2026-12-18",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-18/2026-1200-067447.pdf",
-"hash": "2627e955ae1e4891h",
-"at": "2026-12-16 10:38",
+"hash": "10070fd804115e5eh",
+"at": "2026-12-16 10:41",
 "file": "2026-1200-067447 경상남도 창원시 의창구 서상동 385·386-2 검토서 A3 소책자.pdf"
 },
 "2026-1200-068675": {
