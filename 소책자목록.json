@@ -1,8 +1,8 @@
 {
 "about": "공매 소책자 자동 발행 목록 — tools/onbid-booklets.py가 만듦. PDF는 릴리스 onbid-booklet-<마감일>의 <관리번호>.pdf",
-"at": "2026-12-16 12:13",
+"at": "2026-12-16 13:06",
 "window": [
-"2026-12-16 12:13",
+"2026-12-16 13:06",
 "2026-12-23 23:59"
 ],
 "items": {
@@ -2576,54 +2576,6 @@
 "hash": "b4c2016c4e696f5a",
 "at": "2026-12-16 02:20"
 },
-"2026-1100-064637": {
-"addr": "서울특별시 강동구 암사동 459-42 외 1 우노펠리스3차 제2층 제201호",
-"jimok": "도시형생활주택",
-"area": 22.445,
-"track": "A",
-"bidEnd": "2026-12-16 13:00",
-"minBid": 487600000,
-"appraisal": null,
-"verdict": "보류 — 시세 미확정(자동 검토서)",
-"human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.16(수) 13시",
-"tag": "onbid-booklet-2026-12-16",
-"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-064637.pdf",
-"hash": "a5e57cd4eb15155d",
-"at": "2026-12-16 10:50"
-},
-"2026-1100-064638": {
-"addr": "서울특별시 강동구 암사동 459-42 외 1 우노펠리스3차 제5층 제503호",
-"jimok": "도시형생활주택",
-"area": 22.445,
-"track": "A",
-"bidEnd": "2026-12-16 13:00",
-"minBid": 424900000,
-"appraisal": null,
-"verdict": "보류 — 시세 미확정(자동 검토서)",
-"human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.16(수) 13시",
-"tag": "onbid-booklet-2026-12-16",
-"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-064638.pdf",
-"hash": "cbced3a6e8843c47",
-"at": "2026-12-16 10:50"
-},
-"2026-1200-068875": {
-"addr": "충청남도 서천군 서천읍 사곡리 342-2",
-"jimok": "답",
-"area": 13638,
-"track": "B",
-"bidEnd": "2026-12-16 13:00",
-"minBid": 14822000000,
-"appraisal": 10122660000,
-"verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
-"human": false,
-"entry": "최초 입찰 · 12.16(수) 13시",
-"tag": "onbid-booklet-2026-12-16",
-"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1200-068875.pdf",
-"hash": "213695c3da2f86c6",
-"at": "2026-12-16 10:50"
-},
 "2026-1000-057399": {
 "addr": "경상남도 사천시 곤양면 대진리 산71-2번지 일원 일반산업단지 (대진산업단지) 조성사업 지정 부지이며·신탁재산(토지)를 일괄 매각하고자 함.",
 "jimok": "임야",
@@ -2734,8 +2686,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060988.pdf",
 "hash": "5081214e9849f535",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060988 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-060989": {
 "addr": "경기도 가평군 청평면 대성리 575 제1동 401호",
@@ -2751,8 +2702,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060989.pdf",
 "hash": "6bb92c33a334a576",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060989 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-060990": {
 "addr": "경기도 가평군 청평면 대성리 575 제1동 302호",
@@ -2768,8 +2718,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060990.pdf",
 "hash": "7f4cfb7579e86c8d",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060990 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-060991": {
 "addr": "경기도 가평군 청평면 대성리 575 제1동 301호",
@@ -2785,8 +2734,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060991.pdf",
 "hash": "13a78a38eddada55",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060991 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-060992": {
 "addr": "경기도 가평군 청평면 대성리 575 제1동 202호",
@@ -2802,8 +2750,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060992.pdf",
 "hash": "f0b3fbc6d9e56465",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060992 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-060993": {
 "addr": "경기도 가평군 청평면 대성리 575 제1동 101호",
@@ -2819,8 +2766,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-060993.pdf",
 "hash": "34e99b9644d0f720",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-060993 경기도 가평군 청평면 대성리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-061200": {
 "addr": "경기도 파주시 야당동 149-17 102동 301호",
@@ -2884,8 +2830,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-063396.pdf",
 "hash": "45a8ded242c2275f",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-063396 경기도 남양주시 화도읍 마석우리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-063397": {
 "addr": "경기도 남양주시 화도읍 마석우리 18-20 더우리빌4차 402동 3,4층 301호",
@@ -2901,8 +2846,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-063397.pdf",
 "hash": "b25a56af52befc6c",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-063397 경기도 남양주시 화도읍 마석우리 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065509": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제6층 제602호",
@@ -2918,8 +2862,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065509.pdf",
 "hash": "545615240a69b2e0",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065509 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065510": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제6층 제601호",
@@ -2935,8 +2878,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065510.pdf",
 "hash": "39294d698665d91a",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065510 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065511": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제5층 제501호",
@@ -2952,8 +2894,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065511.pdf",
 "hash": "2a392d6e345d625e",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065511 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065512": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제4층,5층제402호",
@@ -2969,8 +2910,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065512.pdf",
 "hash": "34fcb461ff1188c0",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065512 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065513": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제4층 제401호",
@@ -2986,8 +2926,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065513.pdf",
 "hash": "141b02ebd07268a0",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065513 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065514": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제3층 제302호",
@@ -3003,8 +2942,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065514.pdf",
 "hash": "39c507a8ee130bc4",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065514 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065515": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제3층 제301호",
@@ -3020,8 +2958,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065515.pdf",
 "hash": "3ef8c873427924bb",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065515 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065516": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제2층 제202호",
@@ -3037,8 +2974,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065516.pdf",
 "hash": "5b8aa9edadca2f0f",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065516 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1100-065517": {
 "addr": "서울특별시 도봉구 쌍문동 122-70 제2층 제201호",
@@ -3054,8 +2990,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-065517.pdf",
 "hash": "4169c990ca5d6377",
-"at": "2026-12-16 12:13",
-"file": "2026-1100-065517 서울특별시 도봉구 쌍문동 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1200-066584": {
 "addr": "경기도 부천시 소사구 소사본동 210-16외 1필지 유진아파트 1201호",
@@ -3311,8 +3246,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1200-069070.pdf",
 "hash": "4447ab342d9e29ff",
-"at": "2026-12-16 12:13",
-"file": "2026-1200-069070 충청남도 태안군 소원면 법산리 897 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1200-069072": {
 "addr": "강원특별자치도 평창군 봉평면 무이리 762-2 제7층 제711호 (세인트하이얀) 숙박시설 (공유자 지분 150분의 1·회원권 아님)",
@@ -9199,8 +9133,9 @@
 "entry": "6번째 입찰(5회 유찰) · 12.16(수) 17시",
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-063144.pdf",
-"hash": "135a636ed82f9838",
-"at": "2026-12-16 10:50"
+"hash": "c9cae700494fde6a",
+"at": "2026-12-16 13:06",
+"file": "2026-1100-063144 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063145": {
 "addr": "충청남도 천안시 서북구 성성동 40-13",
@@ -9215,8 +9150,9 @@
 "entry": "6번째 입찰(5회 유찰) · 12.16(수) 17시",
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-063145.pdf",
-"hash": "61f77c66cfb32eb2",
-"at": "2026-12-16 10:50"
+"hash": "0e31ffa4e12cc350",
+"at": "2026-12-16 13:06",
+"file": "2026-1100-063145 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063146": {
 "addr": "충청남도 천안시 서북구 성성동 40-13",
@@ -9231,8 +9167,9 @@
 "entry": "6번째 입찰(5회 유찰) · 12.16(수) 17시",
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-063146.pdf",
-"hash": "6002be6dc4b56a91",
-"at": "2026-12-16 10:50"
+"hash": "d107b7fd0fd86a68",
+"at": "2026-12-16 13:06",
+"file": "2026-1100-063146 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063274": {
 "addr": "서울특별시 강서구 화곡동 1066-15, 601호",
@@ -9425,6 +9362,40 @@
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-064458.pdf",
 "hash": "dde34d2ce3d9967f",
 "at": "2026-12-16 10:50"
+},
+"2026-1100-064637": {
+"addr": "서울특별시 강동구 암사동 459-42 외 1 우노펠리스3차 제2층 제201호",
+"jimok": "도시형생활주택",
+"area": 22.445,
+"track": "A",
+"bidEnd": "2026-12-16 17:00",
+"minBid": 443700000,
+"appraisal": null,
+"verdict": "보류 — 시세 미확정(자동 검토서)",
+"human": false,
+"entry": "3번째 입찰(2회 유찰) · 12.16(수) 17시",
+"tag": "onbid-booklet-2026-12-16",
+"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-064637.pdf",
+"hash": "6298ee1bca63aa96",
+"at": "2026-12-16 13:06",
+"file": "2026-1100-064637 서울특별시 강동구 암사동 459-42 검토서 A3 소책자.pdf"
+},
+"2026-1100-064638": {
+"addr": "서울특별시 강동구 암사동 459-42 외 1 우노펠리스3차 제5층 제503호",
+"jimok": "도시형생활주택",
+"area": 22.445,
+"track": "A",
+"bidEnd": "2026-12-16 17:00",
+"minBid": 386600000,
+"appraisal": null,
+"verdict": "보류 — 시세 미확정(자동 검토서)",
+"human": false,
+"entry": "3번째 입찰(2회 유찰) · 12.16(수) 17시",
+"tag": "onbid-booklet-2026-12-16",
+"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1100-064638.pdf",
+"hash": "0d59d36448de3f1f",
+"at": "2026-12-16 13:06",
+"file": "2026-1100-064638 서울특별시 강동구 암사동 459-42 검토서 A3 소책자.pdf"
 },
 "2026-1100-065110": {
 "addr": "충청북도 보은군 보은읍 교사리 62-1 1104호",
@@ -9873,6 +9844,23 @@
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1200-068491.pdf",
 "hash": "8dbd51519f06383a",
 "at": "2026-12-16 10:50"
+},
+"2026-1200-068875": {
+"addr": "충청남도 서천군 서천읍 사곡리 342-2",
+"jimok": "답",
+"area": 13638,
+"track": "B",
+"bidEnd": "2026-12-16 17:00",
+"minBid": 13498000000,
+"appraisal": 10122660000,
+"verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
+"human": false,
+"entry": "최초 입찰 · 12.16(수) 17시",
+"tag": "onbid-booklet-2026-12-16",
+"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-1200-068875.pdf",
+"hash": "0d4ce208e0521b29",
+"at": "2026-12-16 13:06",
+"file": "2026-1200-068875 충청남도 서천군 서천읍 사곡리 342-2 검토서 A3 소책자.pdf"
 },
 "2026-12039-001": {
 "addr": "충청남도 서산시 부석면 송시리 567-30",
@@ -15039,8 +15027,8 @@
 "entry": "최초 입찰 · 12.18(금) 17시",
 "tag": "onbid-booklet-2026-12-18",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-18/2026-1200-067447.pdf",
-"hash": "888c0b92e17bdd18h",
-"at": "2026-12-16 12:13",
+"hash": "257fbbb1c5ace91ah",
+"at": "2026-12-16 13:06",
 "file": "2026-1200-067447 경상남도 창원시 의창구 서상동 385·386-2 검토서 A3 소책자.pdf"
 },
 "2026-1200-068675": {
@@ -17601,8 +17589,7 @@
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-1200-069303.pdf",
 "hash": "b3fa173f216dad8a",
-"at": "2026-12-16 12:13",
-"file": "2026-1200-069303 경상남도 김해시 생림면 나전리 868 검토서 A3 소책자.pdf"
+"at": "2026-12-16 12:13"
 },
 "2026-1200-069563": {
 "addr": "경상북도 고령군 우곡면 답곡리 736",
