@@ -425,7 +425,7 @@ def build(no, rows):
     sp = [k for k, v in (('분묘', df and df['grave']), ('송전선', df and df['tower'])) if v]
     ck(17, '남의 권리(분묘·송전·경작·통행)', 'wait', ('감정서 언급: ' + '·'.join(sp) + ' — ' if sp else '') + '위성·현장 확인 전')
     zl = ', '.join(df['zone']) if df and df['zone'] else '미상'
-    ck(18, '토지이용계획', 'ok' if df and df['zone'] and not df.get('planFac') else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉(감정서): {" / ".join(df["planFac"])} — 결정일·저촉 면적·남는 땅 모양·집행 계획 확인(수용 보상·잔여지 매수청구 가능성)' if df and df.get('planFac') else '') + ' — 토지이음으로 확인')
+    ck(18, '토지이용계획', 'ok' if df and df['zone'] and not df.get('planFac') else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉(감정서): {" / ".join(df["planFac"])} — 결정일·결정 사유·저촉 면적·남는 땅 모양·집행 계획 확인(수용 보상·잔여지 매수청구 가능성), 노선 수혜 필지는 경계 계산으로, 띠 모양 통로 필지면 사실상 사도(보상 1/3) — 매뉴얼 13-4 22-3' if df and df.get('planFac') else '') + ' — 토지이음으로 확인')
     farm = bool(re.match(r'(전|답|과)', jm or ''))
     ck(19, '농취증', 'wait' if farm else 'na', '농지 — 농취증(도시지역 주거·상업·공업지역이면 불필요), 매각결정 전 제출·심의 기간 확인' if farm else '농지 아님')
     ck(20, '건축·분할', 'wait' if x['track'] != 'A' else 'na', '접도 기준·조례 도로 지정 — 시군 건축과' if x['track'] != 'A' else '집합건물')
