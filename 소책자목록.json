@@ -1,8 +1,8 @@
 {
 "about": "공매 소책자 자동 발행 목록 — tools/onbid-booklets.py가 만듦. PDF는 릴리스 onbid-booklet-<마감일>의 <관리번호>.pdf",
-"at": "2026-12-16 10:27",
+"at": "2026-12-16 10:35",
 "window": [
-"2026-12-16 10:27",
+"2026-12-16 10:35",
 "2026-12-23 23:59"
 ],
 "items": {
@@ -7246,8 +7246,7 @@
 "tag": "onbid-booklet-2026-12-16",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-16/2026-06853-001.pdf",
 "hash": "749723742e1eb443h",
-"at": "2026-12-16 10:27",
-"file": "2026-06853-001 경상북도 상주시 신봉동 611-10 검토서 A3 소책자.pdf"
+"at": "2026-12-16 10:27"
 },
 "2026-06859-001": {
 "addr": "충청남도 아산시 영인면 상성리 산 5-1",
@@ -15022,8 +15021,9 @@
 "entry": "최초 입찰 · 12.18(금) 17시",
 "tag": "onbid-booklet-2026-12-18",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-18/2026-1200-067447.pdf",
-"hash": "f167653c37ad62f6h",
-"at": "2026-12-15 09:58"
+"hash": "9085cb518c1cded0h",
+"at": "2026-12-16 10:35",
+"file": "2026-1200-067447 경상남도 창원시 의창구 서상동 385·386-2 검토서 A3 소책자.pdf"
 },
 "2026-1200-068675": {
 "addr": "경상남도 거제시 동부면 부춘리 산 72",
