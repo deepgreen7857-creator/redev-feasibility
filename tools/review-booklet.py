@@ -225,7 +225,7 @@ section:last-child{page-break-after:auto}
 .hd .hk{background:var(--acc);color:#fff;border-radius:1mm;padding:.15em .6em;font-weight:600;white-space:nowrap}
 .hd .ht{flex:1;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .pn{font-weight:700;color:var(--acc);white-space:nowrap}
-h1{font-size:1.45em;margin:0 0 1.6mm;letter-spacing:-.01em}
+h1{font-size:1.45em;margin:0 0 1.6mm;letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
 h1 .mng{color:var(--acc);margin-right:.25em}
 h2{font-size:1.08em;margin:.6em 0 .25em;color:var(--acc);display:flex;align-items:baseline;gap:.5em}
 h2 i{font-style:normal}
@@ -339,7 +339,9 @@ FIT_JS = """() => {
   for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; (fits(m) ? lo = m : hi = m); }
   set(lo); reflow(); return [+lo.toFixed(2), 'ok', A ? A.children.length : 0];
 }"""
-html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}</body></html>'
+# 제목은 한 줄 — 넘치면 글자를 조금씩 줄여 맞춤(2026-12-16 사용자 '제목은 한줄로 쓸수 없어?')
+FIT = '<script>document.querySelectorAll("h1").forEach(function(h){var s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&s>9){s-=0.5;h.style.fontSize=s+"px";}});</script>'
+html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}{FIT}</body></html>'
 # 파일 이름: JSON 'file'이 없으면 관리번호 + 전체 주소(제목에서 괄호 앞) + 검토서 — 어느 지역 물건인지 이름만 보고 알게(2026-12-09 사용자)
 _addr = re.sub(r'\s*\(.*$', '', d.get('title', ''))
 name = d.get('file') or re.sub(r'\s+', ' ', re.sub(r'[^\w가-힣 .-]', ' ', str(d.get('id', '')) + ' ' + _addr + ' 검토서')).strip()
