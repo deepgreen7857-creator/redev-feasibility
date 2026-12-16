@@ -135374,6 +135374,1188 @@
    "asset": "2026-1200-070512.zip",
    "size": 7672868,
    "at": "2026-12-16T05:54:02.759Z"
+  },
+  "2026-1200-070783": {
+   "title": "자산(신탁수익권 및 공유지분) 매각",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 104175,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070783.zip",
+   "size": 104804,
+   "at": "2026-12-16T11:32:22.861Z"
+  },
+  "2026-1200-069117": {
+   "title": "전남광주통합특별시 해남군 문내면 학동리 552 전 2420㎡ 공유지분 3분의 1",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1175760,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069117.zip",
+   "size": 1176439,
+   "at": "2026-12-16T11:32:26.175Z"
+  },
+  "2024-0800-060067": {
+   "title": "경상북도 경주시 조양동 659-12 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 60641,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-0800-060067.zip",
+   "size": 61265,
+   "at": "2026-12-16T11:32:28.716Z"
+  },
+  "2024-0800-060073": {
+   "title": "경상북도 경주시 조양동 657-1 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 51319,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-0800-060073.zip",
+   "size": 51945,
+   "at": "2026-12-16T11:32:31.388Z"
+  },
+  "2026-1200-070776": {
+   "title": "인천광역시 서해구 가좌동 11 208동 202호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1336330,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 81848,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070776.zip",
+   "size": 1419125,
+   "at": "2026-12-16T11:32:35.355Z"
+  },
+  "2023-04705-002": {
+   "title": "경상북도 영양군 수비면 발리리 536-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6428757,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 189015,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 470313,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 328522,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 428573,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 567780,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2023-04705-002.zip",
+   "size": 8415125,
+   "at": "2026-12-16T11:32:46.089Z"
+  },
+  "2024-08724-002": {
+   "title": "경상북도 칠곡군 석적읍 중리 산21",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4716499,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 11340008,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1147419,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 507380,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 363765,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 137738,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-08724-002.zip",
+   "size": 18214995,
+   "at": "2026-12-16T11:32:57.370Z"
+  },
+  "2024-13946-001": {
+   "title": "경상북도 울진군 기성면 황보리 572",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4315386,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 501257,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 3830846바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 3581414바이트"
+    },
+    {
+     "label": "사진",
+     "name": "photo-10.jpg",
+     "size": 185863,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-13946-001.zip",
+   "size": 5003892,
+   "at": "2026-12-16T11:33:08.326Z"
+  },
+  "2024-13946-002": {
+   "title": "경상북도 울진군 기성면 황보리 575",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4315386,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 452825,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 3830846바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 3581414바이트"
+    },
+    {
+     "label": "사진",
+     "name": "photo-10.jpg",
+     "size": 185863,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-13946-002.zip",
+   "size": 4955460,
+   "at": "2026-12-16T11:33:22.293Z"
+  },
+  "2025-05246-002": {
+   "title": "경상북도 성주군 용암면 마월리 374",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6681069,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1028413,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 1160577,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 682278,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 350012,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 249112,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2025-05246-002.zip",
+   "size": 10153626,
+   "at": "2026-12-16T11:33:35.018Z"
+  },
+  "2025-06438-001": {
+   "title": "경상북도 경산시 남산면 흥정리 397",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9529082,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 1873081,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 532350,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 870319,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 312108,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2025-06438-001.zip",
+   "size": 13118801,
+   "at": "2026-12-16T11:33:47.183Z"
+  },
+  "2025-06438-002": {
+   "title": "경상북도 경산시 남산면 흥정리 397-2",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9529082,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 1899842,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 532350,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 870319,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 312108,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2025-06438-002.zip",
+   "size": 13145564,
+   "at": "2026-12-16T11:33:59.641Z"
+  },
+  "2025-16604-001": {
+   "title": "경상북도 경주시 양남면 석읍리 산14",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1546273,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 629334바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1927314바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1913622바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1921750바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1916598바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2050326바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2285214바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2025-16604-001.zip",
+   "size": 1547384,
+   "at": "2026-12-16T11:34:10.518Z"
+  },
+  "2026-00902-002": {
+   "title": "경상북도 김천시 감문면 금라리 768",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1728627,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 563064,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 581240,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-00902-002.zip",
+   "size": 2874185,
+   "at": "2026-12-16T11:34:17.977Z"
+  },
+  "2026-02594-001": {
+   "title": "경상북도 경산시 와촌면 대한리 333",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 12543354,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 1888523,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 685206,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 767398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-02594-001.zip",
+   "size": 15886040,
+   "at": "2026-12-16T11:34:31.161Z"
+  },
+  "2026-02735-001": {
+   "title": "경상북도 청도군 금천면 사전리 1298",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6616081,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1428114,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 264498,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-02735-001.zip",
+   "size": 8309949,
+   "at": "2026-12-16T11:34:39.752Z"
+  },
+  "2026-03254-001": {
+   "title": "경상북도 구미시 도개면 다곡리 13",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4763551,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 528334,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 428674,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 306400,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 390862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 360397,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 395564,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-03254-001.zip",
+   "size": 7176247,
+   "at": "2026-12-16T11:34:50.647Z"
+  },
+  "2026-03460-001": {
+   "title": "경상북도 의성군 춘산면 효선리 1374",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4010923,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1318591,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 255020,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 260758,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 151322,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-03460-001.zip",
+   "size": 5998476,
+   "at": "2026-12-16T11:34:59.895Z"
+  },
+  "2026-05186-001": {
+   "title": "경상북도 영천시 임고면 수성리 1444",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 3420871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 433518,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 480011,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 678386,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 421886,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-05186-001.zip",
+   "size": 5436533,
+   "at": "2026-12-16T11:35:10.437Z"
+  },
+  "2026-05895-001": {
+   "title": "경상북도 울진군 기성면 황보리 산94",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11272286,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 876291,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 536942,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 511952,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 446603,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 179521,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-05895-001.zip",
+   "size": 13825761,
+   "at": "2026-12-16T11:35:21.797Z"
+  },
+  "2026-08090-001": {
+   "title": "경상북도 칠곡군 석적읍 도개리 630",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1710801,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 677496,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 517878,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-08090-001.zip",
+   "size": 2907429,
+   "at": "2026-12-16T11:35:30.109Z"
+  },
+  "2026-08090-002": {
+   "title": "경상북도 칠곡군 석적읍 도개리 629",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1710801,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 726084,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 517878,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-08090-002.zip",
+   "size": 2956017,
+   "at": "2026-12-16T11:35:38.055Z"
+  },
+  "2026-08405-001": {
+   "title": "경상북도 영천시 청통면 신덕리 86-2",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5316683,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 353834,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 545516,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 569801,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 299714,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-08405-001.zip",
+   "size": 7087409,
+   "at": "2026-12-16T11:35:46.852Z"
+  },
+  "2026-08865-001": {
+   "title": "경상북도 고령군 다산면 송곡리 687-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6145168,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1605491,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 423343,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 293590,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 131972,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-08865-001.zip",
+   "size": 8601427,
+   "at": "2026-12-16T11:35:55.902Z"
+  },
+  "2026-09060-001": {
+   "title": "경상북도 경주시 건천읍 화천리 산105-16",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 7219395,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 644468,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 639133,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 2980854바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2980854바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2980854바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-09060-001.zip",
+   "size": 8504454,
+   "at": "2026-12-16T11:36:07.752Z"
+  },
+  "2026-09345-001": {
+   "title": "경상북도 청송군 파천면 중평리 635-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10604082,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1953053,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 493243,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 430869,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 457371,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 145395,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-09345-001.zip",
+   "size": 14086180,
+   "at": "2026-12-16T11:36:17.699Z"
+  },
+  "2026-09952-001": {
+   "title": "경상북도 봉화군 봉화읍 석평리 1034-3",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 3002555,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 839801,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 1575826바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1580682바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2296854바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-09952-001.zip",
+   "size": 3843508,
+   "at": "2026-12-16T11:36:26.400Z"
+  },
+  "2026-11791-001": {
+   "title": "경상북도 예천군 지보면 상월리 72",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6772179,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1425397,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 129963,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 342525,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 517675,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-11791-001.zip",
+   "size": 9189599,
+   "at": "2026-12-16T11:36:36.171Z"
+  },
+  "2026-12502-002": {
+   "title": "경상북도 경산시 용성면 매남리 9",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2621531,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1125119,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 884165,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 738274,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-12502-002.zip",
+   "size": 5370645,
+   "at": "2026-12-16T11:36:44.389Z"
+  },
+  "2026-12517-001": {
+   "title": "경상북도 성주군 성주읍 학산리 97-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10699907,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1699724,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 316456,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 534013,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 164126,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-12517-001.zip",
+   "size": 13416089,
+   "at": "2026-12-16T11:36:53.708Z"
+  },
+  "2026-14893-001": {
+   "title": "경상북도 상주시 청리면 삼괴리 630-47",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1016890,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 617494바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2416754바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2419086바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2365278바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-14893-001.zip",
+   "size": 1017804,
+   "at": "2026-12-16T11:37:02.695Z"
+  },
+  "2026-16061-001": {
+   "title": "경상북도 칠곡군 동명면 금암리 188-11",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10655474,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1041580,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 415777,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 629487,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 185836,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-16061-001.zip",
+   "size": 12930019,
+   "at": "2026-12-16T11:37:11.317Z"
+  },
+  "2026-16196-001": {
+   "title": "경상북도 청도군 청도읍 고수리 941-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6425519,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1946879,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 1927965,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 2062301,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 1896632,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 460650,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 420109,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-16196-001.zip",
+   "size": 15142527,
+   "at": "2026-12-16T11:37:24.780Z"
   }
  }
 }
