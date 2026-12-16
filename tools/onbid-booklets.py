@@ -78,6 +78,41 @@ for no in want[:a.max_zip]:
     os.remove(zp); got.append(no)
 print('원본 묶음', len(got), '건')
 
+# 3-2. 공부 받기(계획도로 노선 분석·가운데 좌표)와 로드뷰 사진 — 같은 대상(조건부·이상 신호·사람 검토)만(2026-12-16 사용자 '기본 소책자에 반영', '로드뷰를 찾아서 소책자에 실어야')
+RV = os.path.join(a.files_branch, '로드뷰')   # data-onbid-files 가지에 쌓아 두고 다시 안 찍음
+def gb_index():
+    ix = {}
+    for p in glob.glob(os.path.join(a.gongbu, '*.json')):
+        try: g = json.load(open(p, encoding='utf-8'))
+        except Exception: continue
+        for t in g.get('targets') or []:
+            if t.get('pnu'): ix.setdefault(t['pnu'][:10] + t['pnu'][11:], g)
+    return ix
+pnu_of = {}
+try:
+    it = json.load(open(os.path.join(a.data, 'items.json'), encoding='utf-8')); it = it if isinstance(it, list) else it.get('items', [])
+    for x in it:
+        no = x.get('cltrMngNo') or x.get('id'); pn = str(x.get('pnu') or '')
+        if no and len(pn) == 19: pnu_of.setdefault(str(no).replace('O:', ''), pn)
+except Exception as e: print('물건 PNU 못 읽음', e)
+key = lambda pn: pn[:10] + pn[11:]
+if not a.dry and os.environ.get('VWORLD_KEY') and want:
+    gi = gb_index(); need = [no for no in want[:a.max_zip] if no in pnu_of and not (gi.get(key(pnu_of[no])) or {}).get('center')]
+    if need:
+        rq = os.path.join(WORK, 'gongbu-req.json')
+        json.dump([{'name': f"{items[no]['addr']} ({no})", 'pnu': [pnu_of[no][:10] + '1' + pnu_of[no][11:] if pnu_of[no][10] == '0' else pnu_of[no]], 'refresh': now.strftime('%Y-%m-%dT%H:%M')} for no in need], open(rq, 'w', encoding='utf-8'), ensure_ascii=False)
+        rr = subprocess.run(['node', os.path.join(ROOT, 'tools', 'gongbu-fetch.cjs'), rq, a.gongbu], capture_output=True, text=True, timeout=3000)
+        print('공부 받기', len(need), '건', rr.stdout[-400:], rr.stderr[-200:])
+gi = gb_index()
+coords = {no: (gi.get(key(pnu_of[no])) or {}).get('center') for no in want[:a.max_zip] if no in pnu_of}
+coords = {k: v for k, v in coords.items() if v and not os.path.exists(os.path.join(RV, k, 'rv.json'))}   # 이미 찍은 물건은 건너뜀
+if coords and not a.dry:
+    cj = os.path.join(WORK, 'rv-coords.json'); json.dump(coords, open(cj, 'w'), ensure_ascii=False)
+    rr = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'onbid-roadview.py'), cj, RV], capture_output=True, text=True, timeout=5400)
+    print(rr.stdout[-600:], rr.stderr[-300:])
+    for no in coords:   # 로드뷰를 새로 받으면 다시 만들게
+        if glob.glob(os.path.join(RV, no, 'rv*.jpg')) and no in items and no not in todo: todo.append(no); items[no]['at'] = None
+
 # 4. PDF 만들기 — 자동판(원본 있는 것은 --files, 공부 받기 있으면 --gongbu)
 outp = os.path.join(WORK, 'out')
 shutil.rmtree(outp, ignore_errors=True)
@@ -87,7 +122,7 @@ if todo and not a.dry:
         if not ids: continue
         for i in range(0, len(ids), 150):
             part = ids[i:i + 150]
-            rr = subprocess.run(AR + [outp, '--ids', ','.join(part), '--gongbu', a.gongbu, '--jobs', str(a.jobs)] + extra, capture_output=True, text=True)
+            rr = subprocess.run(AR + [outp, '--ids', ','.join(part), '--gongbu', a.gongbu, '--roadview', RV, '--jobs', str(a.jobs)] + extra, capture_output=True, text=True)
             print(rr.stdout[-200:], rr.stderr[-300:])
     for p in glob.glob(f'{outp}/pdf/*/*.pdf'):
         no = os.path.basename(p).split(' ')[0]; pdfs[no] = p
@@ -96,7 +131,15 @@ if todo and not a.dry:
         shutil.rmtree(os.path.join(WORK, 'img'), ignore_errors=True); shutil.copytree(f'{outp}/img', os.path.join(WORK, 'img'))
     for no in [n for n in todo if n in human]:
         hd = os.path.join(WORK, 'human', no); os.makedirs(hd, exist_ok=True)
-        rr = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'review-booklet.py'), human[no], hd], capture_output=True, text=True, cwd=ROOT)
+        src = human[no]
+        rv = sorted(glob.glob(os.path.join(RV, no, 'rv*.jpg')))
+        hj = json.load(open(src, encoding='utf-8'))
+        if rv and not any('로드뷰' in (p.get('cap') or '') for p in hj.get('photos') or []):   # 사람 검토판에 로드뷰가 없으면 앞에 붙임
+            idir = os.path.join(WORK, 'img', no); os.makedirs(idir, exist_ok=True)
+            for f in rv: shutil.copyfile(f, os.path.join(idir, os.path.basename(f)))
+            hj['photos'] = ([{'img': f'../../_원본/img/{no}/{os.path.basename(f)}', 'cap': '로드뷰(물건 쪽)' if i == 0 else '로드뷰(옆)'} for i, f in enumerate(rv)] + (hj.get('photos') or []))[:6]
+            src = os.path.join(ROOT, 'review', '물건', f'_rv-{no}.json'); json.dump(hj, open(src, 'w', encoding='utf-8'), ensure_ascii=False)
+        rr = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'review-booklet.py'), src, hd], capture_output=True, text=True, cwd=ROOT)
         a3 = glob.glob(f'{hd}/*A3 소책자.pdf')
         if a3: pdfs[no] = a3[0]
         else: print('사람 검토판 실패', no, rr.stderr[-300:])

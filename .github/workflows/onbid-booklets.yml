@@ -10,10 +10,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['review/물건/*.json', 'tools/onbid-booklets.py', 'tools/onbid-auto-review.py', 'tools/review-booklet.py', '.github/workflows/onbid-booklets.yml']
+    paths: ['review/물건/*.json', 'tools/onbid-booklets.py', 'tools/onbid-roadview.py', 'tools/onbid-auto-review.py', 'tools/review-booklet.py', '.github/workflows/onbid-booklets.yml']
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: onbid-booklets
@@ -32,17 +33,43 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra poppler-utils qpdf > /dev/null
-          pip install -q playwright pypdf pillow
+          pip install -q playwright pypdf pillow pyproj
           python -m playwright install --with-deps chromium > /dev/null
       - name: 자료 가지 받기
         run: |
           git fetch --depth 1 origin data-onbid && git worktree add _od FETCH_HEAD
           git fetch --depth 1 origin data-gongbu && git worktree add _og FETCH_HEAD || mkdir -p _og/결과
           if git fetch --depth 1 origin data-onbid-files 2>/dev/null; then git worktree add _of FETCH_HEAD; else mkdir -p _of; fi
-      - name: 소책자 만들어 올리기
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 구글 로그인(공부 받기 중계용 — 키 파일 없는 방식)
+        id: gauth
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/780407673324/locations/global/workloadIdentityPools/github/providers/repo
+          service_account: github-deploy@jbslab-auction.iam.gserviceaccount.com
+      - name: 서버 비밀값 받기
+        if: steps.gauth.outcome == 'success'
+        run: |
+          for n in COURT_INGEST_TOKEN DATA_GO_KR_KEY; do
+            v=$(gcloud secrets versions access latest --secret=$n --project=jbslab-auction 2>/dev/null || true)
+            if [ -n "$v" ]; then echo "::add-mask::$v"; echo "SM_$n=$v" >> "$GITHUB_ENV"; fi
+          done
+      - name: 소책자 만들어 올리기(공부 받기·로드뷰 포함)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python tools/onbid-booklets.py _od _og/결과 _of --jobs 4 | tee -a "$GITHUB_STEP_SUMMARY"
+          VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          VWORLD_PROXY_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -n "$SM_DATA_GO_KR_KEY" ]; then export DATA_GO_KR_KEY="$SM_DATA_GO_KR_KEY"; fi
+          if [ -n "$SM_COURT_INGEST_TOKEN" ]; then export VWORLD_PROXY_TOKEN="$SM_COURT_INGEST_TOKEN"; fi
+          if [ -n "$INGEST_URL" ] && [ -n "$VWORLD_PROXY_TOKEN" ]; then export VWORLD_PROXY="$INGEST_URL"; fi
+          if [ -z "$VWORLD_KEY" ]; then export VWORLD_KEY=$(grep -oP "VWORLD_KEY\s*=\s*'\K[^']+" js/config.js); fi
+          python tools/onbid-booklets.py _od _og/결과 _of --jobs 4 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 목록을 data-onbid-files 가지에 올리기
         if: always()
         run: |
@@ -50,9 +77,24 @@ jobs:
           git config user.name "jbslab 공매 소책자"
           git config user.email "actions@users.noreply.github.com"
           git add 소책자목록.json 2>/dev/null || exit 0
+          git add 로드뷰 2>/dev/null || true
           git commit -qm "공매 소책자 목록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')" || { echo "바뀐 것 없음"; exit 0; }
           for i in 1 2 3; do
             git pull -q --rebase "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-onbid-files && \
             git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:data-onbid-files && break
+            sleep 5
+          done
+      - name: 공부 받기 결과를 data-gongbu 가지에 올리기
+        if: always()
+        run: |
+          cd _og 2>/dev/null || exit 0
+          [ -d .git ] || [ -f .git ] || exit 0
+          git config user.name "jbslab 공부 받기"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A 결과 2>/dev/null || exit 0
+          git commit -qm "공부 받기(소책자) $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')" || { echo "바뀐 것 없음"; exit 0; }
+          for i in 1 2 3; do
+            git pull -q --rebase "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-gongbu && \
+            git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:data-gongbu && break
             sleep 5
           done

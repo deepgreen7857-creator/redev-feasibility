@@ -175,7 +175,7 @@ function svgMap(target, feats, o, pr) {
       try { plan = await planRoads({ T, o, bb, getFeat, cadastral, ned, toM, area, minDist, sharedLen, jimokOf }); if (!Array.isArray(plan)) plan = []; } catch (e) { console.log('계획도로 분석 실패', name, e.message); }
       const slim = (x) => { const { m, ...r } = x; return r; };
       const safe = name.replace(/[^\w가-힣 .·-]/g, '').trim();
-      const res = { name, at: new Date().toISOString(), domain: DOMAIN, buffer_m: BUF_M, targets: tgt, touching: touching.map(slim), nearby: nb.filter((x) => !x.touch_m).slice(0, 60).map(slim), plan_roads: plan.map(({ _m, _pm, ...r }) => r) };
+      const res = { name, at: new Date().toISOString(), domain: DOMAIN, buffer_m: BUF_M, center: [+o.x.toFixed(7), +o.y.toFixed(7)], targets: tgt, touching: touching.map(slim), nearby: nb.filter((x) => !x.touch_m).slice(0, 60).map(slim), plan_roads: plan.map(({ _m, _pm, ...r }) => r) };
       fs.writeFileSync(path.join(OUT, `${safe}.json`), JSON.stringify(res, null, 1));
       fs.writeFileSync(path.join(OUT, `${safe}.svg`), svgMap({ ...T[0], m: Tm, jibun: T.map((t) => t.jibun).join('·') }, nb.filter((x) => x.dist_m < BUF_M), o, plan));
       report.push(`- ${name}: 대상 ${T.map((t) => t.jibun).join(', ')} / 맞닿은 필지 ${touching.map((x) => `${x.jibun}(${x.touch_m}m)`).join(', ') || '없음'}`);

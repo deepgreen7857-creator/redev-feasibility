@@ -3,7 +3,7 @@
 #  python3 tools/onbid-auto-review.py <data-onbid 폴더> <출력 폴더> [--from "2026-12-09 18:00"] [--to "2026-12-16 23:59"] [--jobs 6] [--json-only]
 #  출력: <출력>/json/<관리번호>.json, <출력>/pdf/<마감일>/<관리번호> <주소> A3 소책자.pdf(--a4면 A4 4쪽), <출력>/목록.csv, <출력>/목록.csv·목록.md
 #  규칙 근거: review/물건검토-기본틀.md(쪽 구성), review/공매-종합검토-매뉴얼.md 10장(34칸), review/HANDOFF.md(세후 0.67·취득세)
-import json, os, re, sys, glob, statistics, subprocess, argparse, datetime, csv
+import json, os, shutil, re, sys, glob, statistics, subprocess, argparse, datetime, csv
 from concurrent.futures import ThreadPoolExecutor
 
 ap = argparse.ArgumentParser()
@@ -13,6 +13,7 @@ ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--json-only', a
 ap.add_argument('--a4', action='store_true', help='A4 4쪽으로(기본은 A3 소책자)')
 ap.add_argument('--ids', default=None, help='관리번호를 쉼표로 — 이것만')
 ap.add_argument('--gongbu', default=None, help='공부 받기 결과 폴더(data-gongbu 가지의 결과/) — 있으면 상송리 검토서처럼 지적도·인근 토지 현황을 넣음')
+ap.add_argument('--roadview', default=None, help='로드뷰 그림 폴더(<폴더>/<관리번호>/rv*.jpg — tools/onbid-roadview.py) — 있으면 현장 사진 칸 맨 앞에 넣음')
 ap.add_argument('--files', default=None, help='원본 묶음을 푼 폴더(<폴더>/<관리번호>/ — 릴리스 zip) — 있으면 감정서 위치도·현장 사진을 넣음')
 a = ap.parse_args()
 D = a.data.rstrip('/') + '/'
@@ -679,9 +680,29 @@ def attach_files(dj, no):
     photos = (jpgs or photos_from_pdf)[:6]
     if maps: dj['maps'] = maps
     if photos:
-        dj['photos'] = [{'img': rel(f), 'cap': ('온비드 물건 사진' if f in jpgs else '감정서 사진용지')} for f in photos]
-        dj['photo_note'] = '온비드 첨부 원본(GitHub 릴리스 보관분)'
+        dj['photos'] = [{'img': rel(f), 'cap': ('온비드 사진' if f in jpgs else '감정서 사진')} for f in photos]   # 설명은 짧게 — 길면 사진이 작아짐(2026-12-16 사용자)
+        dj['photo_note'] = '온비드 첨부 원본'
     dj['sources'].append('원본 묶음(감정서 PDF·사진) — GitHub 릴리스 보관분')
+
+def attach_roadview(dj, no):
+    """카카오 로드뷰(tools/onbid-roadview.py)를 현장 사진 칸 맨 앞에 넣음(2026-12-16 사용자 '사진자료가 있어야 감을 잡잖아')."""
+    if not a.roadview: return
+    rv = sorted(glob.glob(os.path.join(a.roadview, no, 'rv*.jpg')))
+    if not rv: return
+    meta = {}
+    try: meta = json.load(open(os.path.join(a.roadview, no, 'rv.json'), encoding='utf-8'))
+    except Exception: pass
+    dst = os.path.join(a.out, 'img', no); os.makedirs(dst, exist_ok=True)
+    rel = lambda f: os.path.relpath(f, os.path.join(a.out, 'json'))
+    out = []
+    for i, f in enumerate(rv):
+        q = os.path.join(dst, os.path.basename(f)); shutil.copyfile(f, q)
+        out.append({'img': rel(q), 'cap': '로드뷰(물건 쪽)' if i == 0 else '로드뷰(옆)'})
+    old = [p for p in (dj.get('photos') or []) if p.get('img')]
+    dj['photos'] = (out + old)[:6]
+    d8 = re.sub(r'\D', '', meta.get('date') or '')
+    dj['photo_note'] = ('카카오 로드뷰' + (f' {d8[2:4]}.{d8[4:6]}' if len(d8) >= 6 else '') + (' · 온비드 첨부' if old else ''))
+    dj['sources'].append(f"카카오(다음)지도 로드뷰 {meta.get('date') or ''} — 물건에서 약 {meta.get('dist_m', '?')}m 지점 파노라마")
 
 # 지적도·인근 토지 현황(상송리 검토서 틀, 2026-12-10 사용자 '상송리 소책자처럼 자동검토') — data-gongbu 결과가 있으면
 GB = a.gongbu or next((q for q in [os.path.join(ROOT, '..', 'gongbu-data', '결과')] if os.path.isdir(q)), None)
@@ -742,6 +763,7 @@ for no, rows in sorted(targets.items()):
     except Exception as e:
         print('실패', no, e); continue
     if a.files: attach_files(dj, no)
+    attach_roadview(dj, no)
     json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     out.append(dj)
 print('검토서 JSON', len(out), '건')
