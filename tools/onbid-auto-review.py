@@ -3,6 +3,8 @@
 #  python3 tools/onbid-auto-review.py <data-onbid 폴더> <출력 폴더> [--from "2026-12-09 18:00"] [--to "2026-12-16 23:59"] [--jobs 6] [--json-only]
 #  출력: <출력>/json/<관리번호>.json, <출력>/pdf/<마감일>/<관리번호> <주소> A3 소책자.pdf(--a4면 A4 4쪽), <출력>/목록.csv, <출력>/목록.csv·목록.md
 #  규칙 근거: review/물건검토-기본틀.md(쪽 구성), review/공매-종합검토-매뉴얼.md 10장(34칸), review/HANDOFF.md(세후 0.67·취득세)
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from onbid_gbfill import fill_checks, fill_card
 import json, os, shutil, re, sys, glob, statistics, subprocess, argparse, datetime, csv
 from concurrent.futures import ThreadPoolExecutor
 
@@ -316,6 +318,7 @@ def build(no, rows):
     jm = dt.get('landCategory') or x.get('usageSmall') or ''
     la = x.get('landArea'); ba = x.get('buildingArea')
     addr = dt.get('addressFull') or x.get('title')
+    if ',' in str(dt.get('location') or '') and re.search(r'\d', str(dt.get('location'))): addr = str(dt.get('location')).replace(', ', '·').replace(',', '·')   # 여러 필지면 제목에 모두(창원 서상동 385·386-2)
     area_txt = (f'A={la:g}㎡ ({la / 3.3058:,.1f}평)' if la else '') + (f' · 건물 {ba:g}㎡' if ba and x['track'] != 'B' else '')
     title = f'{addr} (지목 {jm or "미상"}, 면적 {area_txt or "미상"})'
     kind = KIND.get(x.get('propertyTypeName'), x.get('propertyTypeName') or '공매')
@@ -498,10 +501,13 @@ def build(no, rows):
             ck(14, '실제 진입로', 'wait', (old14 + ' ‖ ' if old14 else '') + '띠 모양 땅을 노선이 따라감 — 분할 때 남긴 통로(사실상 사도) 의심: 감정서 사진이 이웃 건물 사이 통로·주차면 사용료·통행 차단·이웃 매도 출구 없음(배타적 사용·수익권 포기, 대법원 2019.1.24. 전원합의체), 보상은 인근 토지 평가액의 1/3 이내(토지보상법 시행규칙 제26조)')
             longhold = True
         if not agg.get('맹지 해소') or pct >= 60: longhold = True
-    last = cur.get('bidEnd') and all((r.get('bidEnd') or '') <= (cur.get('bidEnd') or '') for r in rows)
+    gb_odd, gb_conds = [], []
+    GB_F = fill_checks(C, ck, x, dt, cur, rows, gb_of(x), (watched.get(no) or {}).get('info'), None, gb_odd, gb_conds)
+    _rn = lambda r: int(re.sub(r'\D', '', str(r.get('round') or '0')) or 0)
+    last = cur.get('bidEnd') and all((r.get('bidEnd') or '') <= (cur.get('bidEnd') or '') for r in rows) and _rn(cur) >= max(_rn(r) for r in rows)   # 같은 날 여러 회차면 번호가 가장 큰 회차만 마지막
     if last:
         old2 = next((c[3] for c in C if c[0] == 2), '')
-        ck(2, '전 회차표', next((c[2] for c in C if c[0] == 2), 'wait'), old2 + f" · 이번 {cur.get('round')}회차가 마지막 게시 회차 — 유찰되면 다음 회차 없음(압류재산은 세무서가 새 공매예정가격으로 재공고하거나 공매 중지, 국세징수법 제87조②)")
+        ck(2, '전 회차표', next((c[2] for c in C if c[0] == 2), 'wait'), old2 + f" · 이번 {cur.get('round')}회차가 마지막 게시 회차 — 유찰되면 다음 회차 없음" + ('(세무서가 새 공매예정가격으로 재공고하거나 공매 중지, 국세징수법 제87조②)' if x.get('propertyTypeName') == '압류재산' else '(다시 공고할지는 처분청 판단)'))
     if longhold:
         old29 = next((c[3] for c in C if c[0] == 29), '')
         ck(29, '회차 전략', 'wait', old29 + ' · 장기 보관용(보상만 기다림) — 입찰은 져도 되는 값(최저가+1만), 경쟁을 따라가지 않음' + (' · 마지막 회차' if last else ''))
@@ -509,6 +515,7 @@ def build(no, rows):
     # ── 이상 신호(사용자 2026-10-25: '유찰 횟수가 많거나 수익률이 500% 이상이면 문제가 있다고 보는 시각') — 2026-12-11 상주 611-10(9회 유찰·감정가 10%, 실제는 이웃 통로)을 자동판이 세후 8,200만으로 냄
     odd = []
     if nfail >= 5: odd.append(f'유찰 {nfail}회')
+    odd += gb_odd
     if best and best[2] and best[3][0] >= best[2] * 5: odd.append(f'세후가 필요 현금의 {best[3][0] / best[2]:.0f}배')
     if odd and not problems and mk['ok'] and best:
         ck(24, '시세', 'wait', f'이상 신호({" · ".join(odd)}) — 실거래 시세를 그대로 믿지 않음. 숨은 결함(통로·도로 저촉·분묘·지분·건물 등) 확인 전 시세 미확정 · 참고: {mk["txt"]}'[:300])
@@ -542,6 +549,7 @@ def build(no, rows):
     cond([2, 3, 28], '지난 회차·낙찰', f'온비드 {no} 입찰 이력', '낙찰 뒤 미납 재공매면 사유 확인 전 상한을 낮춤')
     cond([7, 16], '점유·임차인', '전입세대열람·현장', '대항력 임차인이 보증금 미배분이면 인수 → 제외')
     cond([8, 11, 12], '감정서 원문', '온비드 감정평가서 PDF(요항표·사진)', '제시외·공부 차이가 있으면 비용·위험 반영')
+    conds.extend(gb_conds)
     if any(r.get('관계') == '저촉' for r in planroads_of(x)):
         cond([18, 32], '계획도로 집행·맹지 해소 요청', '시군 도시과 — 단계별 집행계획, 결정 사유(맹지 해소 요청이면 요청 필지), 노선 주변 개발행위허가·실시계획 신청', '집행 계획·개발 움직임 없으면 장기 보관용(최저가+1만)으로만')
         cond([14], '통로 여부', '시군 건축과 — 이 땅이 이웃 건물 허가 때 건축법 도로로 지정·공고됐는지', '지정·통로면 사용료·이웃 매도 출구 없음, 보상만')
@@ -621,6 +629,7 @@ def build(no, rows):
         '_meta': {'track': x['track'], 'bidEnd': cur['bidEnd'], 'minBid': cur['minBid'], 'appraisal': appr, 'market': mk['ok'], 'problems': len(problems), 'reviewed': reviewed,
                   'addr': addr, 'jimok': jm, 'area': la or ba, 'verdict': verdict},
     }
+    fill_card(dj['card'], GB_F, x)
     nb = neighbors_of(x)
     if nb:
         dj['neighbors'] = nb
@@ -714,6 +723,10 @@ if GB:
             for t in g.get('targets') or []:
                 if t.get('pnu'): GBJ.setdefault(t['pnu'][:10] + t['pnu'][11:], (f, g))  # 11번째 자리(대장 구분)는 온비드가 0, 브이월드가 1
         except Exception: pass
+
+def gb_of(x):
+    pn = str(x.get('pnu') or (x.get('detail') or {}).get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    return hit[1] if hit else None
 
 def planroads_of(x):
     """공부 받기 결과의 계획도로 노선 분석(plan_roads — tools/gongbu-planroad.cjs)."""
