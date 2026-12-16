@@ -92,7 +92,7 @@ const TAG_COLOR = { '맹지 해소': '#2e7d32', '길 나도 맹지': '#e53935', 
 function svgMap(target, feats, o, pr) {
   // pr: 계획도로 분석 결과(있으면 노선을 보라 점선으로, 노선 주변 필지를 수혜 등급 색으로 — 매뉴얼 13-4 22-3)
   if (pr && pr.length) { const seen = new Set(feats.map((f) => f.jibun)); for (const r of pr) for (const p of r._pm) if (!seen.has(p.jibun)) { seen.add(p.jibun); feats = feats.concat([{ jibun: p.jibun, jimok: jimokOf(p.jibun), m: p.m }]); } }
-  const tag = new Map(); if (pr) for (const r of pr) for (const p of r._pm) if (p.수혜 && TAG_COLOR[p.수혜]) tag.set(p.jibun, p.수혜);
+  const tag = new Map(); if (pr) for (const r of pr) if (r.관계 === '저촉') for (const p of r._pm) if (p.수혜 && TAG_COLOR[p.수혜]) tag.set(p.jibun, p.수혜);
   const all = [target, ...feats];
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   // 계획도로가 있으면 대상 + 노선 둘레 30m만 그림(큰 구거·임야가 범위를 넓히지 않게), 없으면 전부
