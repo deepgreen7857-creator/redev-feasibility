@@ -134,27 +134,6 @@ function svgMap(target, feats, o, pr) {
       if (!pnus.length && rq.addr) {
         for (const a of [].concat(rq.addr)) { const r = await searchParcel(a); if (r[0]) pnus.push(r[0].pnu); else console.log('주소 못 찾음', a); }
       }
-      const targets = [];
-      for (const p of pnus) { const f = await cadastral({ attrFilter: `pnu:=:${p}` }); if (f[0]) targets.push(f[0]); }
-      if (!targets.length) throw new Error('대상 필지를 연속지적에서 못 찾음');
-      let bb = [Infinity, Infinity, -Infinity, -Infinity];
-      for (const t of targets) { const b = bbox(t.geometry); bb = [Math.min(bb[0], b[0]), Math.min(bb[1], b[1]), Math.max(bb[2], b[2]), Math.max(bb[3], b[3])]; }
-      const o = { x: (bb[0] + bb[2]) / 2, y: (bb[1] + bb[3]) / 2, ...kxky((bb[1] + bb[3]) / 2) };
-      const dx = BUF_M / o.kx, dy = BUF_M / o.ky;
-      const around = await cadastral({ geomFilter: `BOX(${bb[0] - dx},${bb[1] - dy},${bb[2] + dx},${bb[3] + dy})` });
-      const tset = new Set(pnus);
-      const T = targets.map((t) => ({ pnu: t.properties.pnu, jibun: t.properties.jibun, jimok: jimokOf(t.properties.jibun), m: toM(t.geometry, o) }));
-      const Tm = T.flatMap((t) => t.m);
-      const nb = [];
-      for (const f of around) {
-        const pr = f.properties; if (tset.has(pr.pnu)) continue;
-        const m = toM(f.geometry, o);
-        const d = minDist(Tm, m);
-        nb.push({ pnu: pr.pnu, jibun: pr.jibun, jimok: jimokOf(pr.jibun), addr: pr.addr, jiga: pr.jiga, m, dist_m: +d.toFixed(1), touch_m: d < 0.5 ? +sharedLen(Tm, m).toFixed(1) : 0, area_m2: +area(m).toFixed(0) });
-      }
-      nb.sort((a, b) => a.dist_m - b.dist_m);
-      // 대상 + 맞닿은 필지는 토지특성·소유구분·토지이용계획까지
-      const detail = async (p) => ({ 토지특성: await ned('getLandCharacteristics', p, { stdrYear: String(new Date().getFullYear()) }), 소유구분: await ned('getPossessionAttr', p), 토지이용계획: await ned('getLandUseAttr', p) });
       // 건축물대장(2026-12-10 사용자 '클로드가 할 수 있는 건 다 해야지') — 대상·맞닿은 필지 위 건물(공공데이터포털 건축HUB 표제부, GitHub 서버에서 직접)
       const ledger = async (pnu, withFloors) => {
         const K = process.env.DATA_GO_KR_KEY; if (!K || !pnu || pnu.length !== 19) return null;
@@ -176,6 +155,32 @@ function svgMap(target, feats, o, pr) {
           return rows;
         } catch (e) { return [{ 오류: String(e.message).slice(0, 120) }]; }
       };
+      const targets = [];
+      for (const p of pnus) { const f = await cadastral({ attrFilter: `pnu:=:${p}` }); if (f[0]) targets.push(f[0]); }
+      if (!targets.length) {
+        // 연속지적에 없어도(행정구역 개편 등) 건축물대장은 PNU로 따로 받아 남김(2026-12-17)
+        const only = []; for (const p of pnus) only.push({ pnu: p, 건축물대장: await ledger(p, true) });
+        fs.writeFileSync(path.join(OUT, `${safe0}.json`), JSON.stringify({ name, at: new Date().toISOString(), note: '연속지적 없음 — 대장만', pnus, targets: only }, null, 1));
+        throw new Error(`대상 필지를 연속지적에서 못 찾음(PNU ${pnus.join(',')}) — 대장만 저장`);
+      }
+      let bb = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const t of targets) { const b = bbox(t.geometry); bb = [Math.min(bb[0], b[0]), Math.min(bb[1], b[1]), Math.max(bb[2], b[2]), Math.max(bb[3], b[3])]; }
+      const o = { x: (bb[0] + bb[2]) / 2, y: (bb[1] + bb[3]) / 2, ...kxky((bb[1] + bb[3]) / 2) };
+      const dx = BUF_M / o.kx, dy = BUF_M / o.ky;
+      const around = await cadastral({ geomFilter: `BOX(${bb[0] - dx},${bb[1] - dy},${bb[2] + dx},${bb[3] + dy})` });
+      const tset = new Set(pnus);
+      const T = targets.map((t) => ({ pnu: t.properties.pnu, jibun: t.properties.jibun, jimok: jimokOf(t.properties.jibun), m: toM(t.geometry, o) }));
+      const Tm = T.flatMap((t) => t.m);
+      const nb = [];
+      for (const f of around) {
+        const pr = f.properties; if (tset.has(pr.pnu)) continue;
+        const m = toM(f.geometry, o);
+        const d = minDist(Tm, m);
+        nb.push({ pnu: pr.pnu, jibun: pr.jibun, jimok: jimokOf(pr.jibun), addr: pr.addr, jiga: pr.jiga, m, dist_m: +d.toFixed(1), touch_m: d < 0.5 ? +sharedLen(Tm, m).toFixed(1) : 0, area_m2: +area(m).toFixed(0) });
+      }
+      nb.sort((a, b) => a.dist_m - b.dist_m);
+      // 대상 + 맞닿은 필지는 토지특성·소유구분·토지이용계획까지
+      const detail = async (p) => ({ 토지특성: await ned('getLandCharacteristics', p, { stdrYear: String(new Date().getFullYear()) }), 소유구분: await ned('getPossessionAttr', p), 토지이용계획: await ned('getLandUseAttr', p) });
       const tgt = [];
       for (const t of T) tgt.push({ pnu: t.pnu, jibun: t.jibun, jimok: t.jimok, area_m2: +area(t.m).toFixed(1), ...(await detail(t.pnu)), 건축물대장: await ledger(t.pnu, true) });
       const touching = nb.filter((x) => x.touch_m > 0);
