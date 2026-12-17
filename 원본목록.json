@@ -136556,6 +136556,356 @@
    "asset": "2026-16196-001.zip",
    "size": 15142527,
    "at": "2026-12-16T11:37:24.780Z"
+  },
+  "2026-1200-070788": {
+   "title": "[파산자산] 부동산 매각공고",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 246505,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070788.zip",
+   "size": 247124,
+   "at": "2026-12-17T17:41:05.925Z"
+  },
+  "2026-1200-071019": {
+   "title": "경기도 부천시 소사구 소사본동 148-16, 11세대 일괄매각 (수의계약시 개별매각 가능)",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 511426,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071019.zip",
+   "size": 512118,
+   "at": "2026-12-17T17:41:09.444Z"
+  },
+  "2026-1200-070939": {
+   "title": "경기도 파주시 조리읍 봉일천리 269 108동 103호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 417289,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070939.zip",
+   "size": 417941,
+   "at": "2026-12-17T17:41:12.111Z"
+  },
+  "2026-0900-047935": {
+   "title": "경기도 파주시 월롱면 덕은리 922-8 경남하우스빌 103동 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2295486,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 877936,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 793809,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 767399,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 660979,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-047935.zip",
+   "size": 5397519,
+   "at": "2026-12-17T17:41:18.265Z"
+  },
+  "2026-1200-070968": {
+   "title": "경상북도 울진군 죽변면 봉평리 487",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 118800,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 96495,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 2594371,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070968.zip",
+   "size": 2810900,
+   "at": "2026-12-17T17:41:23.286Z"
+  },
+  "2026-1200-070731": {
+   "title": "인천광역시 계양구 효성동 293-1 중앙아파트 제가동 제4층 제401호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2801237,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 8230271,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 8474902,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 8315748,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 8647167,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 9087370,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 8686364,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 8446236,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 8800610,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070731.zip",
+   "size": 71493036,
+   "at": "2026-12-17T17:41:36.662Z"
+  },
+  "2026-1200-070999": {
+   "title": "부산광역시 북구 구포동 178-2 50 지움포유 5층 505호 업무시설",
+   "track": "P",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 147048,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070999.zip",
+   "size": 147709,
+   "at": "2026-12-17T17:41:39.202Z"
+  },
+  "2026-1100-062513": {
+   "title": "경기도 양주시 덕계동 856 양주덕계현진에버빌2단지 제207동 제5층 제503호 아파트",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 4379852,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 4773027,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3717455,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4047297,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 4178585,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 6482189,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 3812743,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 5104057,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1100-062513.zip",
+   "size": 36498043,
+   "at": "2026-12-17T17:41:51.184Z"
+  },
+  "2024-1000-078485": {
+   "title": "서울특별시 성북구 정릉동 326 202호 빌라",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9088994,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3625977,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3227404,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-1000-078485.zip",
+   "size": 15943640,
+   "at": "2026-12-17T17:41:57.511Z"
+  },
+  "2024-1000-078496": {
+   "title": "서울특별시 성북구 정릉동 326 301호 빌라",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9088994,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3625977,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3227404,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 2876154,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 2813077,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-1000-078496.zip",
+   "size": 21633479,
+   "at": "2026-12-17T17:42:04.583Z"
+  },
+  "2024-1000-078498": {
+   "title": "서울특별시 성북구 정릉동 326 302호 빌라",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9088994,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3625977,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3227404,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2024-1000-078498.zip",
+   "size": 15943640,
+   "at": "2026-12-17T17:42:10.921Z"
   }
  }
 }
