@@ -156,18 +156,28 @@ function svgMap(target, feats, o, pr) {
       // 대상 + 맞닿은 필지는 토지특성·소유구분·토지이용계획까지
       const detail = async (p) => ({ 토지특성: await ned('getLandCharacteristics', p, { stdrYear: String(new Date().getFullYear()) }), 소유구분: await ned('getPossessionAttr', p), 토지이용계획: await ned('getLandUseAttr', p) });
       // 건축물대장(2026-12-10 사용자 '클로드가 할 수 있는 건 다 해야지') — 대상·맞닿은 필지 위 건물(공공데이터포털 건축HUB 표제부, GitHub 서버에서 직접)
-      const ledger = async (pnu) => {
+      const ledger = async (pnu, withFloors) => {
         const K = process.env.DATA_GO_KR_KEY; if (!K || !pnu || pnu.length !== 19) return null;
         const q = new URL('https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo');
         Object.entries({ serviceKey: K, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0', bun: pnu.slice(11, 15), ji: pnu.slice(15, 19), numOfRows: '30', pageNo: '1', _type: 'json' }).forEach(([k, v]) => q.searchParams.set(k, v));
         try {
           const r = await fetch(q, { signal: AbortSignal.timeout(20000) }); const t = await r.text();
           const j = JSON.parse(t); let it = j?.response?.body?.items?.item || []; if (!Array.isArray(it)) it = [it];
-          return it.map((b) => ({ 대장: b.regstrKindCdNm, 건물명: b.bldNm, 동: b.dongNm, 주용도: b.mainPurpsCdNm, 기타용도: b.etcPurps, 구조: b.strctCdNm, 지상층: b.grndFlrCnt, 지하층: b.ugrndFlrCnt, 연면적: b.totArea, 건축면적: b.archArea, 대지면적: b.platArea, 사용승인: b.useAprDay, 위반: b.vlRatEstmTotArea ? undefined : undefined, 주소: b.platPlc }));
+          const rows = it.map((b) => ({ 대장: b.regstrKindCdNm, 건물명: b.bldNm, 동: b.dongNm, 주용도: b.mainPurpsCdNm, 기타용도: b.etcPurps, 구조: b.strctCdNm, 지상층: b.grndFlrCnt, 지하층: b.ugrndFlrCnt, 연면적: b.totArea, 건축면적: b.archArea, 대지면적: b.platArea, 건폐율: b.bcRat, 용적률: b.vlRat, 용적률산정연면적: b.vlRatEstmTotArea, 허가일: b.pmsDay, 착공일: b.stcnsDay, 사용승인: b.useAprDay, 세대: b.hhldCnt, 가구: b.fmlyCnt, 호: b.hoCnt, 승강기: b.rideUseElvtCnt, 주차_옥내자주식: b.indrAutoUtcnt, 주차_옥내기계식: b.indrMechUtcnt, 주차_옥외자주식: b.oudrAutoUtcnt, 주차_옥외기계식: b.oudrMechUtcnt, 주차_합계: ['indrAutoUtcnt', 'indrMechUtcnt', 'oudrAutoUtcnt', 'oudrMechUtcnt'].reduce((a, k) => a + (Number(b[k]) || 0), 0), 주소: b.platPlc, 도로명: b.newPlatPlc }));
+          // 층별개요(2026-12-17 석남동 575 — 층마다 용도·면적, 법정주차 계산용)
+          if (withFloors) {
+            const f = new URL('https://apis.data.go.kr/1613000/BldRgstHubService/getBrFlrOulnInfo');
+            q.searchParams.forEach((v, k) => f.searchParams.set(k, v)); f.searchParams.set('numOfRows', '100');
+            try {
+              const j2 = JSON.parse(await (await fetch(f, { signal: AbortSignal.timeout(20000) })).text()); let fl = j2?.response?.body?.items?.item || []; if (!Array.isArray(fl)) fl = [fl];
+              rows.push({ 층별개요: fl.map((x) => ({ 동: x.dongNm, 구분: x.flrGbCdNm, 층: x.flrNoNm, 용도: x.mainPurpsCdNm, 기타용도: x.etcPurps, 면적: x.area, 주부속: x.mainAtchGbCdNm })) });
+            } catch (e) { rows.push({ 층별개요오류: String(e.message).slice(0, 120) }); }
+          }
+          return rows;
         } catch (e) { return [{ 오류: String(e.message).slice(0, 120) }]; }
       };
       const tgt = [];
-      for (const t of T) tgt.push({ pnu: t.pnu, jibun: t.jibun, jimok: t.jimok, area_m2: +area(t.m).toFixed(1), ...(await detail(t.pnu)), 건축물대장: await ledger(t.pnu) });
+      for (const t of T) tgt.push({ pnu: t.pnu, jibun: t.jibun, jimok: t.jimok, area_m2: +area(t.m).toFixed(1), ...(await detail(t.pnu)), 건축물대장: await ledger(t.pnu, true) });
       const touching = nb.filter((x) => x.touch_m > 0);
       for (const x of touching) Object.assign(x, await detail(x.pnu), { 건축물대장: await ledger(x.pnu) });
       // 계획도로(미집행 도시계획시설 도로) 노선 수혜 분석
