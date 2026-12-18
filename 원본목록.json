@@ -136906,6 +136906,162 @@
    "asset": "2024-1000-078498.zip",
    "size": 15943640,
    "at": "2026-12-17T17:42:10.921Z"
+  },
+  "2026-1200-069891": {
+   "title": "인천광역시 미추홀구 숭의동 33-227 숭의힐타운 제6동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8464492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 587969,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069891.zip",
+   "size": 9053460,
+   "at": "2026-12-18T02:33:17.305Z"
+  },
+  "2026-1200-069892": {
+   "title": "인천광역시 미추홀구 숭의동 33-227 숭의힐타운 제6동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8464492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 587969,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-069892.zip",
+   "size": 9053460,
+   "at": "2026-12-18T02:33:22.505Z"
+  },
+  "2026-1200-070834": {
+   "title": "경기도 용인시 처인구 모현읍 능원리 306-5 301호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 14370245,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 121694,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070834.zip",
+   "size": 14492931,
+   "at": "2026-12-18T02:33:27.986Z"
+  },
+  "2026-1200-070835": {
+   "title": "경기도 용인시 처인구 모현읍 능원리 306-5 104호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 14370245,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 121694,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070835.zip",
+   "size": 14492931,
+   "at": "2026-12-18T02:33:33.570Z"
+  },
+  "2026-1200-070848": {
+   "title": "경기도 용인시 처인구 모현읍 능원리 306-4 104호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 14370245,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 73169,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070848.zip",
+   "size": 14444405,
+   "at": "2026-12-18T02:33:39.601Z"
+  },
+  "2026-1200-071023": {
+   "title": "충청남도 논산시 강경읍 채산리 504-1, 504-2, 504-4 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 269355,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 97925,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4062483,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4230711,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 3949588,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 7282761,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071023.zip",
+   "size": 19894992,
+   "at": "2026-12-18T02:33:48.380Z"
   }
  }
 }
