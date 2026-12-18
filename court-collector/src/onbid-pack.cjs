@@ -241,7 +241,8 @@ function track(it) {
     const lawd = pnu ? String(pnu).slice(0, 5) : lawdOf.get(`${it.sido}|${it.sgg}`); if (!lawd) continue;
     const u = upcoming(it); if (!soonLawd.has(lawd) || u < soonLawd.get(lawd)) soonLawd.set(lawd, u);
     const s = want.get(lawd) || new Set();
-    if (it.track === 'A' || (it.track === 'P' && HOUSE.test(`${it.usage || ''} ${it.usageSmall || ''}`))) { if (/아파트/.test(`${it.usage} ${it.usageSmall}`)) { s.add('apt'); s.add('aptRent'); } else { s.add('rh'); s.add('rhRent'); } }
+    if (it.track === 'A' || (it.track === 'P' && HOUSE.test(`${it.usage || ''} ${it.usageSmall || ''}`))) { const ut = `${it.usage || ''} ${it.usageSmall || ''} ${it.title || ''} ${(it.detail && it.detail.buildingName) || ''}`;   // 제목에만 '아파트'가 있는 물건도(2026-12-18 서울 아파트 시세 누락)
+      if (/아파트/.test(ut)) { s.add('apt'); s.add('aptRent'); if (!/아파트/.test(`${it.usage} ${it.usageSmall}`)) s.add('rh'); } else { s.add('rh'); s.add('rhRent'); if (!/다세대|연립|빌라|단독|다가구/.test(ut)) s.add('apt'); } }
     else s.add('land');
     want.set(lawd, s);
   }

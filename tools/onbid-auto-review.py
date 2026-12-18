@@ -28,6 +28,10 @@ TO = a.to or (now + datetime.timedelta(days=7)).strftime('%Y-%m-%d 23:59')
 items = json.load(open(D + 'items.json'))
 results = json.load(open(D + 'results.json'))
 watched = json.load(open(D + 'watched.json')) if os.path.exists(D + 'watched.json') else {}
+LAWD = {}   # 시도|시군구 → 법정동 코드 앞 5자리(지번이 없는 물건도 실거래 파일을 찾게 — 수집기 lawdOf와 같은 방식)
+for _it in (items.values() if isinstance(items, dict) else items):
+    _p = str(_it.get('pnu') or (_it.get('detail') or {}).get('pnu') or '')
+    if len(_p) >= 10: LAWD.setdefault(f"{_it.get('sido')}|{_it.get('sgg')}", _p[:5])
 res_all = {}
 for f in sorted(glob.glob(D + 'results/*.json')):
     try:
@@ -230,15 +234,19 @@ def lot_of(pnu):
 def market(x, zone=None):
     """시세: 주택은 같은 지번·같은 면적(±3%) 중개거래 최근 24개월 2건 이상·중앙값 ±15% / 땅은 같은 읍면동·같은 지목 실거래 ㎡당 하위 25%·중앙값"""
     pnu = x.get('pnu') or (x.get('detail') or {}).get('pnu') or ''
-    code = pnu[:5]
+    code = pnu[:5] or LAWD.get(f"{x.get('sido')}|{x.get('sgg')}", '')
     since = (now - datetime.timedelta(days=730)).strftime('%Y%m')
     if x['track'] == 'A':
-        usage = x.get('usage') or ''
-        kind = 'apt' if '아파트' in usage else 'rh'
-        t = trades(code, kind)
-        if t is None: return {'ok': False, 'why': f'실거래 파일 없음({code}-{kind})'}
+        ut = ' '.join(str(v or '') for v in (x.get('usage'), x.get('usageSmall'), x.get('title'), (x.get('detail') or {}).get('buildingName')))
         lot = lot_of(pnu); ar = x.get('buildingArea') or 0
-        rows = [r for m, v in t.items() if m >= since for r in v if r[4] == lot and ar and abs(r[1] - ar) / ar <= 0.03 and not r[7]]
+        t = None; rows = []
+        for kind in (('apt', 'rh') if '아파트' in ut else ('rh', 'apt')):   # 제목에만 '아파트'가 있거나 종류가 애매하면 다른 쪽 파일도 봄(2026-12-18)
+            tk = trades(code, kind)
+            if tk is None: continue
+            rk = [r for m, v in tk.items() if m >= since for r in v if r[4] == lot and ar and abs(r[1] - ar) / ar <= 0.03 and not r[7]]
+            if t is None or (rk and not rows): t, rows = tk, rk
+            if rows: break
+        if t is None: return {'ok': False, 'why': f'실거래 파일 없음({code})'}
         brk = [r for r in rows if r[8] == '중개거래']
         if len(brk) < 2:   # 넓혀 보기(2026-12-18 사용자 '시세 미확정으로 보류는 별로'): ① 같은 지번 면적 ±15% ㎡당 ② 같은 동 같은 종류 면적 ±20% ㎡당 중개
             emd_ = x.get('emd') or ''
@@ -552,6 +560,11 @@ def build(no, rows):
         ck(24, '시세', 'wait', f'이상 신호({" · ".join(odd)}) — 실거래 시세를 그대로 믿지 않음. 숨은 결함(통로·도로 저촉·분묘·지분·건물 등) 확인 전 시세 미확정 · 참고: {mk["txt"]}'[:300])
         best_odd, best = best, None
     else: best_odd = None
+    # 주택: 실거래 시세가 감정가보다 높으면(서울 아파트는 감정 뒤 시세가 올라 자주 생김 — 2026-12-18 사용자) 수익 미달·후보 C로 묻지 않음
+    prem = None
+    if x['track'] == 'A' and mk.get('ok') and appr and mk.get('est') != '공시지가':
+        r_ = mk['mid'] / appr
+        if r_ >= (1.15 if mk.get('est') else 1.05): prem = r_
     # ── 판정
     if problems:
         verdict = '제외 — ' + problems[0][1][:40]
@@ -562,6 +575,9 @@ def build(no, rows):
     elif best_odd:
         verdict = f'보류 — 이상 신호({" · ".join(odd)})'
         why = f'실거래로 계산하면 {best_odd[0]["round"]}회차 {man(best_odd[1])}에 세후 하단 {man(best_odd[3][0])}이지만, 이렇게 싸게 남아 있는 데는 이유가 있다고 봄 — 원문(감정서 사진·요항표·공법상 제한)·현장으로 결함을 찾은 뒤에 시세를 정함. 사람 검토 우선 대상.'
+    elif prem:
+        verdict = f'후보 A — 시세가 감정가보다 높음(시세 중앙 = 감정가의 {prem * 100:.0f}%, {nfail}회 유찰' + (' · 최초' if nfail == 0 else '') + ')'
+        why = f'{mk["txt"]} — 감정 시점보다 시세가 올라 최저가가 시세보다 낮음. 비용·세금 넣은 수익표로는 조건 미달이어도 빼지 않음. 최근 3개월 같은 단지·같은 평형 호가와 거래로 시세부터 다시 확인.'
     elif mk['ok'] and not mk.get('est'):
         verdict = '보류 — 시세 대비 수익 미달(지금 회차)'
         why = f'{mk["txt"]} 기준 남은 회차 중 세후 하단 500만·현금 5,000만 조건을 넘는 회차 없음'
@@ -574,7 +590,7 @@ def build(no, rows):
         ra2 = ra if ra is not None else r0
         g = 'A' if (rp is not None and rp <= 1.0) or (ra2 is not None and ra2 <= 0.5) or nfail >= 6 else 'B' if (rp is not None and rp <= 1.5) or (ra2 is not None and ra2 <= 0.7) or nfail >= 3 else 'C'
         gtxt = ' · '.join(t for t in ((f'공시지가 합의 {rp * 100:.0f}%' if rp else ''), (f'감정가의 {ra * 100:.0f}%' if ra else ''), (f'처음 최저가의 {r0 * 100:.0f}%' if r0 else '')) if t) or '비교 근거 없음'
-        verdict = f'후보 {g} — 시세 확인 필요(최저가 {gtxt}, {nfail}회 유찰' + (' · 이상 신호 — 결함 먼저' if nfail >= 5 else '') + ')'
+        verdict = f'후보 {g} — 시세 확인 필요(최저가 {gtxt}, {nfail}회 유찰' + (' · 이상 신호 — 결함 먼저' if nfail >= 5 else ' · 최초 — 시세가 먼저' if nfail == 0 else '') + ')'
         why = (f'실거래가 모자라 시세를 추정({mk["txt"][:120]})했으니 수익 계산으로 빼지 않음. ' if mk.get('ok') else f'{mk.get("why", "시세 근거 없음")} — 수익 계산 못 함. ') + \
               f'싼 정도로 등급: A = 최저가가 공시지가 합 이하 또는 감정가(없으면 처음 최저가) 50% 이하 또는 유찰 6회 이상, B = 공시지가 1.5배·감정가 70% 이하 또는 유찰 3회 이상, C = 그 밖 — 유찰될 때마다 다시 매겨 올라감. 지금 {gtxt} → {g}. A부터 사람이 시세(같은 리 거래·중개사 문의)를 확인해 고름.'
     if reviewed: why += ' ※ 사람 검토 기록 있음(review·judge 파일) — 그쪽 결론이 우선.'
