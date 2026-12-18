@@ -21,7 +21,7 @@ h2{font-size:16px;margin:20px 0 6px}h2 small{color:var(--muted);font-weight:500}
 .it{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin:0 0 6px;text-decoration:none;color:inherit}
 .it:hover{border-color:var(--go)}
 .tag{flex:none;font-size:12px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
-.t-go{background:var(--go-bg);color:var(--go)}.t-wait{background:var(--wait-bg);color:var(--wait)}.t-no{background:var(--no-bg);color:var(--no)}.t-hu{background:var(--hu-bg);color:var(--hu)}
+.t-go{background:var(--go-bg);color:var(--go)}.t-wait{background:var(--wait-bg);color:var(--wait)}.t-no{background:var(--no-bg);color:var(--no)}.t-hu{background:var(--hu-bg);color:var(--hu)}.t-cand{background:#e6f0fb;color:#1f5b99}
 .m{flex:1;min-width:0}.a{font-weight:600}.d{color:var(--muted);font-size:13px}
 .n{flex:none;text-align:right;font-size:13px;white-space:nowrap}.n b{font-size:14.5px}
 .empty{color:var(--muted);padding:30px 0}
@@ -38,9 +38,9 @@ h2{font-size:16px;margin:20px 0 6px}h2 small{color:var(--muted);font-weight:500}
 const SRC='https://raw.githubusercontent.com/deepgreen7857-creator/redev-feasibility/data-onbid-files/'+encodeURIComponent('소책자목록.json');
 const man=w=>w==null?'':(w>=1e8?(Math.floor(w/1e8)+'억'+(Math.round(w%1e8/1e4)?(Math.round(w%1e8/1e4)).toLocaleString()+'만':'')):Math.round(w/1e4).toLocaleString()+'만');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KIND=[['all','전체'],['go','조건부'],['hu','사람 검토'],['odd','이상 신호'],['wait','보류'],['no','제외']];
+const KIND=[['all','전체'],['go','조건부'],['cand','후보(시세 확인)'],['hu','사람 검토'],['odd','이상 신호'],['wait','보류'],['no','제외']];
 let F='go',Q='',D=null;
-function kind(v){if(v.human)return'hu';const t=v.verdict||'';return t.startsWith('조건부')?'go':t.startsWith('제외')||t.startsWith('탈락')?'no':'wait'}
+function kind(v){if(v.human)return'hu';const t=v.verdict||'';return t.startsWith('조건부')?'go':t.startsWith('후보')?'cand':t.startsWith('제외')||t.startsWith('탈락')?'no':'wait'}
 function tagOf(v){const k=kind(v);return `<span class="tag t-${k}">${v.human?'사람 검토':esc((v.verdict||'').split(' — ')[0])}</span>`}
 function draw(){
   const it=Object.entries(D.items).map(([id,v])=>({id,...v}));

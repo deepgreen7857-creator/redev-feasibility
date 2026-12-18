@@ -3,7 +3,7 @@
 #  python3 tools/onbid-booklets.py <data-onbid> <data-gongbu 결과 폴더> <data-onbid-files 폴더> [--days 7] [--max-zip 80] [--dry]
 #   · 자동 1차(tools/onbid-auto-review.py) 전부 → 내용 지문이 지난번과 같으면 다시 안 만듦(올리기도 안 함)
 #   · 사람 검토판: review/물건/*.json 중 "id"가 관리번호인 것은 자동판 대신 그것을 그림(사람 검토가 우선)
-#   · 감정서 위치도·사진은 '조건부'·'이상 신호'·사람 검토 물건만 원본 묶음(릴리스 onbid-src-*)을 받아 넣음(전부 받으면 약 5GB)
+#   · 감정서 위치도·사진은 '조건부'·'후보 A·B'(시세 근거 약함, 2026-12-18)·'이상 신호'·사람 검토 물건만 원본 묶음(릴리스 onbid-src-*)을 받아 넣음(전부 받으면 약 5GB)
 import json, os, sys, glob, hashlib, subprocess, argparse, datetime, zipfile, shutil, re
 
 ap = argparse.ArgumentParser()
@@ -56,7 +56,7 @@ for no, d in auto.items():
 print('물건', len(items), '· 새로 만들 것', len(todo), '· 사람 검토판', len([x for x in todo if x in human]))
 
 # 3. 원본 묶음(위치도·사진) — 조건부·이상 신호·사람 검토만, 마감 가까운 순
-want = [no for no in sorted(todo, key=lambda n: items[n]['bidEnd']) if no in human or items[no]['verdict'].startswith('조건부') or '이상 신호' in items[no]['verdict']]
+want = [no for no in sorted(todo, key=lambda n: items[n]['bidEnd']) if no in human or items[no]['verdict'].startswith(('조건부', '후보 A', '후보 B')) or '이상 신호' in items[no]['verdict']]
 fdir = os.path.join(WORK, 'files'); got = []; ASSETS = {}
 for no in want[:a.max_zip]:
     e = man.get(no)

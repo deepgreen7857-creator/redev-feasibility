@@ -457,14 +457,14 @@ def build(no, rows):
     pubv = df['pub'] if df else None
     ck(23, '공시가·취득세·명의', 'wait' if x['track'] == 'A' or not pubv else 'ok',
        (f'개별공시지가 ㎡당 {pubv:,}원(감정서 본건 줄에서 읽음) × {la:g}㎡ = {man(pubv * la)}' if pubv and la and x['track'] != 'A' else '공시가 미확인(이 클라우드는 공시가 조회 불가)') + f' · 취득세 {trtxt}')
+    _la = x.get('landArea') or 0   # 공시지가 합(땅) — 시세 추정과 '후보 등급'에 같이 씀
+    _pub = (pubv * _la) if pubv and _la and x['track'] != 'A' else None
+    if not _pub:
+        _g = gb_of(x)
+        if _g and x['track'] != 'A':
+            try: _pub = sum(float((t.get('토지특성') or [{}])[-1].get('pblntfPclnd') or 0) * float(t.get('area_m2') or 0) for t in _g.get('targets') or []) or None
+            except Exception: _pub = None
     if not mk['ok']:   # 실거래가 모자라도 보류로 빼지 않고 공시지가·감정가로 추정(신뢰 낮음 표시)
-        _la = x.get('landArea') or 0
-        _pub = (pubv * _la) if pubv and _la and x['track'] != 'A' else None
-        if not _pub:
-            _g = gb_of(x)
-            if _g and x['track'] != 'A':
-                try: _pub = sum(float((t.get('토지특성') or [{}])[-1].get('pblntfPclnd') or 0) * float(t.get('area_m2') or 0) for t in _g.get('targets') or []) or None
-                except Exception: _pub = None
         if _pub or appr:
             mid = (_pub * 1.4) if _pub else appr * 0.8
             if _pub and appr: mid = min(mid, appr)
@@ -562,12 +562,18 @@ def build(no, rows):
     elif best_odd:
         verdict = f'보류 — 이상 신호({" · ".join(odd)})'
         why = f'실거래로 계산하면 {best_odd[0]["round"]}회차 {man(best_odd[1])}에 세후 하단 {man(best_odd[3][0])}이지만, 이렇게 싸게 남아 있는 데는 이유가 있다고 봄 — 원문(감정서 사진·요항표·공법상 제한)·현장으로 결함을 찾은 뒤에 시세를 정함. 사람 검토 우선 대상.'
-    elif mk['ok']:
+    elif mk['ok'] and not mk.get('est'):
         verdict = '보류 — 시세 대비 수익 미달(지금 회차)'
         why = f'{mk["txt"]} 기준 남은 회차 중 세후 하단 500만·현금 5,000만 조건을 넘는 회차 없음'
-    else:
-        verdict = '보류 — 시세 미확정(자동 검토서)'
-        why = f'{mk["why"]}. 가정 매도가로만 계산했으니 판단 근거로 쓰지 말 것. 걸러낼 결함은 원문 요약에서 못 찾음.'
+    else:   # 시세 근거가 약하면 빼지 않고 '후보'로 남겨 싼 정도로 등급(2026-12-18 사용자 '좋은 것도 시세 자료 없다고 빼면 뭘로 골라')
+        mb = cur['minBid'] or 0
+        rp = (mb / _pub) if _pub and mb else None          # 최저가 ÷ 공시지가 합
+        ra = (mb / appr) if appr and mb else None           # 최저가 ÷ 감정가
+        g = 'A' if (rp is not None and rp <= 1.0) or (ra is not None and ra <= 0.5) else 'B' if (rp is not None and rp <= 1.5) or (ra is not None and ra <= 0.7) else 'C'
+        gtxt = ' · '.join(t for t in ((f'공시지가 합의 {rp * 100:.0f}%' if rp else ''), (f'감정가의 {ra * 100:.0f}%' if ra else '')) if t) or '비교 근거 없음'
+        verdict = f'후보 {g} — 시세 확인 필요(최저가 {gtxt}, {nfail}회 유찰' + (' · 이상 신호 — 결함 먼저' if nfail >= 5 else '') + ')'
+        why = (f'실거래가 모자라 시세를 추정({mk["txt"][:120]})했으니 수익 계산으로 빼지 않음. ' if mk.get('ok') else f'{mk.get("why", "시세 근거 없음")} — 수익 계산 못 함. ') + \
+              f'싼 정도로 등급: A = 최저가가 공시지가 합 이하 또는 감정가 50% 이하, B = 공시지가 1.5배·감정가 70% 이하, C = 그 밖. 지금 {gtxt} → {g}. A부터 사람이 시세(같은 리 거래·중개사 문의)를 확인해 고름.'
     if reviewed: why += ' ※ 사람 검토 기록 있음(review·judge 파일) — 그쪽 결론이 우선.'
 
     conds = []
