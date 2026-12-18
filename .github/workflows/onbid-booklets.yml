@@ -82,10 +82,11 @@ jobs:
           D=$(TZ=Asia/Seoul date '+%Y-%m-%d')
           gh label create "공매 일일보고" --color 1f5b99 -R "${{ github.repository }}" 2>/dev/null || true
           N=$(gh issue list -R "${{ github.repository }}" --label "공매 일일보고" --state open --search "공매 일일 보고서 $D in:title" --json number -q '.[0].number')
+          # 대표가 닫은 이슈 = 확인. 안 닫은 지난 보고서는 '못 읽음'으로 세어 맨 위에 알림(자동으로 닫지 않음)
+          U=$(gh issue list -R "${{ github.repository }}" --label "공매 일일보고" --state open --json title -q "[.[] | select(.title != \"공매 일일 보고서 $D\")] | length")
+          if [ "${U:-0}" -gt 0 ]; then { echo "> ⚠️ 확인 안 한 지난 보고서 ${U}건 — 다 봤으면 닫아 주세요(닫기 = 확인)"; echo; cat _daily.md; } > _d2.md && mv _d2.md _daily.md; fi
           if [ -n "$N" ]; then gh issue comment "$N" -R "${{ github.repository }}" --body-file _daily.md
-          else
-            for o in $(gh issue list -R "${{ github.repository }}" --label "공매 일일보고" --state open --json number -q '.[].number'); do gh issue close "$o" -R "${{ github.repository }}" || true; done
-            gh issue create -R "${{ github.repository }}" --title "공매 일일 보고서 $D" --label "공매 일일보고" --body-file _daily.md
+          else gh issue create -R "${{ github.repository }}" --title "공매 일일 보고서 $D" --label "공매 일일보고" --body-file _daily.md
           fi
       - name: 목록을 data-onbid-files 가지에 올리기
         if: always()

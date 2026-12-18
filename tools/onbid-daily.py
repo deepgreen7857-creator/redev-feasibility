@@ -61,8 +61,30 @@ up = [no for no in live if no in prev and rank(live[no]['verdict']) < rank(prev[
 soon = (now + datetime.timedelta(days=3)).strftime('%Y-%m-%d 23:59')
 top = sorted([no for no, d in live.items() if rank(d['verdict']) <= 3], key=lambda n: (live[n]['_meta']['bidEnd'], rank(live[n]['verdict'])))
 
+# ── 직원별 오늘 한 일(Asset_Corp 가상 조직 — 사용자 2026-12-18 '우리 직원들이 뭐 하냐')
+def ck(d, n): return next((c for c in d.get('checks') or [] if c[0] == n), None)
+mk_real = sum(1 for d in live.values() if (ck(d, 24) or [0, 0, 0, ''])[2] == 'ok')
+mk_est = sum(1 for d in live.values() if '[추정]' in str((ck(d, 24) or [''] * 4)[3]))
+prem = sum(1 for d in live.values() if '시세가 감정가보다 높음' in d['verdict'])
+excl = [d for d in live.values() if d['verdict'].startswith('제외')]
+rsn = {}
+for d in excl:
+    k = re.sub(r'[\s:(-].*$', '', d['verdict'].split(' — ', 1)[1] if ' — ' in d['verdict'] else '')[:12] or '기타'; rsn[k] = rsn.get(k, 0) + 1
+plan = sum(1 for d in live.values() if re.search(r'도시계획시설 저촉|계획도로', str((ck(d, 18) or [''] * 4)[3])))
+gb = sum(1 for d in live.values() if d.get('evidence'))
+odd = sum(1 for d in live.values() if '이상 신호' in d['verdict'])
+booked = sum(1 for b in booklets.values() if (b.get('at') or '')[:10] == now.strftime('%Y-%m-%d'))
+STAFF = [
+    ('리서치·데이터부 · 경공매 정보 수집원', f"수집 묶음에서 60일 안 마감 {len(live)}건 정리 · 새로 올라온 물건 {len(new) if prev else '—(첫 보고)'}건 · 등급 바뀔 만한 유찰·가격 변화 {len(up)}건 표시"),
+    ('경공매분석부 · 권리분석관', f"권리·결함 원문 판독 → 제외 {len(excl)}건(" + ', '.join(f'{k} {v}' for k, v in sorted(rsn.items(), key=lambda kv: -kv[1])[:4]) + ") — 억울한 탈락은 사람 검토로 되살림"),
+    ('경공매분석부 · 정비구역 물건 분석관(시세)', f"시세 실거래 확정 {mk_real}건 · 범위 넓혀 추정 {mk_est}건 · 시세가 감정가보다 높음 {prem}건 · 후보 A {cnt.get('후보 A', 0)}·B {cnt.get('후보 B', 0)}·C {cnt.get('후보 C', 0)}"),
+    ('경공매분석부 · 도시계획 분석관', f"도시계획시설·계획도로 저촉 {plan}건 확인 · 공부(지적·인근 필지·살 사람 후보) 붙인 물건 {gb}건"),
+    ('준법·품질관리부 · 결과지 검수관', f"이상 신호(유찰 많음·실거래 과다) {odd}건 따로 표시 · 오늘 소책자 새로 발행 {booked}건"),
+    ('대표 확인 필요', f"아래 ①·② — {len(top)}건(마감 3일 안 {sum(1 for n in top if live[n]['_meta']['bidEnd'] <= soon)}건). 다 봤으면 이 이슈를 닫기 = 확인"),
+]
 L = [f"# 공매 일일 보고서 {now.strftime('%Y-%m-%d %H:%M')}", '',
      f"앞으로 {a.days}일 안 마감 {len(live)}건 · " + ' · '.join(f'{k} {v}' for k, v in sorted(cnt.items(), key=lambda kv: -kv[1])), '',
+     '## 0. 직원별 오늘 한 일', '| 직원 | 한 일 |', '|---|---|'] + [f'| {w} | {t} |' for w, t in STAFF] + ['',
      '보는 순서: 시세가 감정가보다 높음 → 조건부 → 후보 A → 후보 B (이상 신호가 붙은 것은 싸게 남은 이유부터)', '',
      f'## 1. 오늘 사람이 볼 것 ({len(top)}건, 마감 가까운 순)']
 L += [line(no, live[no]) for no in top[:40]] or ['- 없음']
