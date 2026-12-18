@@ -240,7 +240,15 @@ def market(x, zone=None):
         lot = lot_of(pnu); ar = x.get('buildingArea') or 0
         rows = [r for m, v in t.items() if m >= since for r in v if r[4] == lot and ar and abs(r[1] - ar) / ar <= 0.03 and not r[7]]
         brk = [r for r in rows if r[8] == '중개거래']
-        if len(brk) < 2:
+        if len(brk) < 2:   # 넓혀 보기(2026-12-18 사용자 '시세 미확정으로 보류는 별로'): ① 같은 지번 면적 ±15% ㎡당 ② 같은 동 같은 종류 면적 ±20% ㎡당 중개
+            emd_ = x.get('emd') or ''
+            for where, fn in ((f'같은 지번 면적 ±15%', lambda r: r[4] == lot and ar and abs(r[1] - ar) / ar <= 0.15),
+                              (f'{emd_} 같은 종류 면적 ±20%', lambda r: emd_ and (r[9] or '').startswith(emd_) and ar and abs(r[1] - ar) / ar <= 0.20)):
+                rr = [r for m, v in t.items() if m >= since for r in v if fn(r) and not r[7] and r[8] == '중개거래' and r[1] > 0]
+                if len(rr) >= 3:
+                    pm = sorted(r[0] / r[1] for r in rr); q1 = pm[len(pm) // 4]; medv = statistics.median(pm); q3 = pm[(len(pm) * 3) // 4]
+                    return {'ok': True, 'est': where, 'low': q1 * ar, 'mid': medv * ar, 'high': q3 * ar, 'n': len(rr), 'rows': rr[:8],
+                            'txt': f'[추정] 같은 지번·같은 면적 거래 부족 → {where} 중개 {len(rr)}건 ㎡당 중앙 {medv / 1e4:,.0f}만 × {ar:g}㎡ = {man(medv * ar)}(하위25%~상위25% {man(q1 * ar)}~{man(q3 * ar)})'}
             return {'ok': False, 'why': f'같은 지번·같은 면적(±3%) 중개거래 {len(brk)}건(직거래 포함 {len(rows)}건) — 2건 미만', 'rows': rows[:6]}
         ps = sorted(r[0] for r in brk); medv = statistics.median(ps)
         okp = [p for p in ps if abs(p - medv) / medv <= 0.15]
@@ -274,7 +282,17 @@ def market(x, zone=None):
         if len(rows) >= 3: break
     if not scopes: rows, nb, bulk, where = [], 0, 0, emd
     emd = where or emd
-    if len(rows) < 3: return {'ok': False, 'why': f'{emd} 지목 {jm or "?"}{(" " + zone) if zone else ""} 실거래 {len(rows)}건 — 3건 미만', 'rows': rows[:6]}
+    if len(rows) < 3:   # 시군구 전체 같은 지목(·용도지역)·면적 0.3~3배로 넓힘(2026-12-18 사용자 '시세 미확정으로 보류하는 건 별로')
+        rows1 = [r for m, v in t.items() if m >= since for r in v if (r[10] or '')[:1] == jm[:1] and not r[7] and r[1] > 0 and 0.3 * la <= r[1] <= 3 * la and (not zone or (r[5] or '') == zone)]
+        day = {}
+        for r in rows1: day[(r[3], r[9])] = day.get((r[3], r[9]), 0) + 1
+        rows1 = [r for r in rows1 if day[(r[3], r[9])] < 5]
+        if len(rows1) >= 5:
+            pm = sorted(r[0] / r[1] for r in rows1)
+            q1 = pm[len(pm) // 4]; medv = statistics.median(pm); q3 = pm[(len(pm) * 3) // 4]
+            return {'ok': True, 'est': '시군구', 'low': q1 * la, 'mid': medv * la, 'high': q3 * la, 'n': len(rows1), 'unit': (q1, medv, q3), 'bulk': 0,
+                    'txt': f'[추정] {emd} 거래 {len(rows)}건뿐이라 시군구 전체 지목 {jm}{(" " + zone) if zone else ""}·면적 0.3~3배 실거래 {len(rows1)}건 ㎡당 하위25% {q1 / 1e4:,.1f}만·중앙 {medv / 1e4:,.1f}만·상위25% {q3 / 1e4:,.1f}만 × {la:g}㎡'}
+        return {'ok': False, 'why': f'{emd} 지목 {jm or "?"}{(" " + zone) if zone else ""} 실거래 {len(rows)}건 — 3건 미만', 'rows': rows[:6]}
     pm = sorted(r[0] / r[1] for r in rows)
     q1 = pm[len(pm) // 4]; medv = statistics.median(pm); q3 = pm[(len(pm) * 3) // 4]
     return {'ok': True, 'low': q1 * la, 'mid': medv * la, 'high': q3 * la, 'n': len(rows), 'unit': (q1, medv, q3), 'bulk': bulk,
@@ -439,7 +457,20 @@ def build(no, rows):
     pubv = df['pub'] if df else None
     ck(23, '공시가·취득세·명의', 'wait' if x['track'] == 'A' or not pubv else 'ok',
        (f'개별공시지가 ㎡당 {pubv:,}원(감정서 본건 줄에서 읽음) × {la:g}㎡ = {man(pubv * la)}' if pubv and la and x['track'] != 'A' else '공시가 미확인(이 클라우드는 공시가 조회 불가)') + f' · 취득세 {trtxt}')
-    ck(24, '시세', 'ok' if mk['ok'] else 'wait', mk['txt'] if mk['ok'] else f'시세 미확정 — {mk["why"]}')
+    if not mk['ok']:   # 실거래가 모자라도 보류로 빼지 않고 공시지가·감정가로 추정(신뢰 낮음 표시)
+        _la = x.get('landArea') or 0
+        _pub = (pubv * _la) if pubv and _la and x['track'] != 'A' else None
+        if not _pub:
+            _g = gb_of(x)
+            if _g and x['track'] != 'A':
+                try: _pub = sum(float((t.get('토지특성') or [{}])[-1].get('pblntfPclnd') or 0) * float(t.get('area_m2') or 0) for t in _g.get('targets') or []) or None
+                except Exception: _pub = None
+        if _pub or appr:
+            mid = (_pub * 1.4) if _pub else appr * 0.8
+            if _pub and appr: mid = min(mid, appr)
+            mk = {'ok': True, 'est': '공시지가', 'low': mid * 0.75, 'mid': mid, 'high': mid * 1.2, 'n': 0, 'rows': mk.get('rows'),
+                  'txt': f"[추정] 실거래 부족({mk['why']}) → " + (f'공시지가 합 {man(_pub)} × 1.4(현실화율 약 70% 가정)' if _pub else f'감정가 {man(appr)} × 0.8') + (f', 감정가 {man(appr)} 넘지 않게' if _pub and appr else '') + f' = 중심 {man(mid)}(하단 × 0.75·상단 × 1.2)'}
+    ck(24, '시세', ('wait' if mk.get('est') else 'ok') if mk['ok'] else 'wait', mk['txt'] if mk['ok'] else f'시세 미확정 — {mk["why"]}')
     cur = future[0] if future else x
     if not cur.get('minBid'): cur = dict(cur, minBid=0)
     cash0, _ = profit(cur['minBid'] + 10000, 0, tr, cost)
@@ -526,8 +557,8 @@ def build(no, rows):
         verdict = '제외 — ' + problems[0][1][:40]
         why = '확인된 결함: ' + ' / '.join(p[1] for p in problems) + '. (자동 판독 — 원문 문구로 걸렀으니 억울한 탈락이면 사람 검토로 되살림)'
     elif mk['ok'] and best:
-        verdict = f'조건부 — 자동 1차 통과, {best[0]["round"]}회차 {md(d10(best[0]["bidEnd"]))}'
-        why = f'시세가 확정되고 {best[0]["round"]}회차 입찰가 {man(best[1])}에 세후 하단 {man(best[3][0])} — 사람 검토(권리·진입로·출구)와 독립 반박 전'
+        verdict = f'조건부 — 자동 1차 통과{"(시세 추정)" if mk.get("est") else ""}, {best[0]["round"]}회차 {md(d10(best[0]["bidEnd"]))}'
+        why = (f'시세 추정({mk["est"]} 기준 — 실거래 부족)으로 ' if mk.get('est') else '시세가 확정되고 ') + f'{best[0]["round"]}회차 입찰가 {man(best[1])}에 세후 하단 {man(best[3][0])} — 사람 검토(권리·진입로·출구)와 독립 반박 전'
     elif best_odd:
         verdict = f'보류 — 이상 신호({" · ".join(odd)})'
         why = f'실거래로 계산하면 {best_odd[0]["round"]}회차 {man(best_odd[1])}에 세후 하단 {man(best_odd[3][0])}이지만, 이렇게 싸게 남아 있는 데는 이유가 있다고 봄 — 원문(감정서 사진·요항표·공법상 제한)·현장으로 결함을 찾은 뒤에 시세를 정함. 사람 검토 우선 대상.'
