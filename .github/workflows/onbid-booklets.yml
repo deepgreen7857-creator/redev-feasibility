@@ -10,11 +10,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['review/물건/*.json', 'tools/onbid-booklets.py', 'tools/onbid-roadview.py', 'tools/onbid-auto-review.py', 'tools/review-booklet.py', '.github/workflows/onbid-booklets.yml']
+    paths: ['review/물건/*.json', 'tools/onbid-booklets.py', 'tools/onbid-roadview.py', 'tools/onbid-daily.py', 'tools/onbid-auto-review.py', 'tools/review-booklet.py', '.github/workflows/onbid-booklets.yml']
 
 permissions:
   contents: write
   id-token: write
+  issues: write
 
 concurrency:
   group: onbid-booklets
@@ -71,6 +72,21 @@ jobs:
           if [ -n "$INGEST_URL" ] && [ -n "$VWORLD_PROXY_TOKEN" ]; then export VWORLD_PROXY="$INGEST_URL"; fi
           if [ -z "$VWORLD_KEY" ]; then export VWORLD_KEY=$(grep -oP "VWORLD_KEY\s*=\s*'\K[^']+" js/config.js); fi
           python tools/onbid-booklets.py _od _og/결과 _of --jobs 4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 공매 일일 보고서(전 물건 60일 — 이슈로 알림)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python tools/onbid-daily.py _od _og/결과 _of --out _daily.md > /dev/null || exit 0
+          cat _daily.md >> "$GITHUB_STEP_SUMMARY"
+          D=$(TZ=Asia/Seoul date '+%Y-%m-%d')
+          gh label create "공매 일일보고" --color 1f5b99 -R "${{ github.repository }}" 2>/dev/null || true
+          N=$(gh issue list -R "${{ github.repository }}" --label "공매 일일보고" --state open --search "공매 일일 보고서 $D in:title" --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" -R "${{ github.repository }}" --body-file _daily.md
+          else
+            for o in $(gh issue list -R "${{ github.repository }}" --label "공매 일일보고" --state open --json number -q '.[].number'); do gh issue close "$o" -R "${{ github.repository }}" || true; done
+            gh issue create -R "${{ github.repository }}" --title "공매 일일 보고서 $D" --label "공매 일일보고" --body-file _daily.md
+          fi
       - name: 목록을 data-onbid-files 가지에 올리기
         if: always()
         run: |
@@ -79,6 +95,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add 소책자목록.json 2>/dev/null || exit 0
           git add 로드뷰 2>/dev/null || true
+          git add 일일보고 2>/dev/null || true
           git commit -qm "공매 소책자 목록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')" || { echo "바뀐 것 없음"; exit 0; }
           for i in 1 2 3; do
             git pull -q --rebase "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-onbid-files && \
