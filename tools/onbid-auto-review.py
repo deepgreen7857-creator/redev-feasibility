@@ -569,11 +569,14 @@ def build(no, rows):
         mb = cur['minBid'] or 0
         rp = (mb / _pub) if _pub and mb else None          # 최저가 ÷ 공시지가 합
         ra = (mb / appr) if appr and mb else None           # 최저가 ÷ 감정가
-        g = 'A' if (rp is not None and rp <= 1.0) or (ra is not None and ra <= 0.5) else 'B' if (rp is not None and rp <= 1.5) or (ra is not None and ra <= 0.7) else 'C'
-        gtxt = ' · '.join(t for t in ((f'공시지가 합의 {rp * 100:.0f}%' if rp else ''), (f'감정가의 {ra * 100:.0f}%' if ra else '')) if t) or '비교 근거 없음'
+        _mb0 = max([r.get('minBid') or 0 for r in rows] + [0])   # 감정가도 없으면 지금까지 가장 높았던 최저가(대개 최초)와 견줌 — 유찰될수록 등급이 오름(2026-12-18 사용자 '유찰이 많아져도 못 보는 건 별로')
+        r0 = (mb / _mb0) if not ra and _mb0 and mb and _mb0 > mb else None
+        ra2 = ra if ra is not None else r0
+        g = 'A' if (rp is not None and rp <= 1.0) or (ra2 is not None and ra2 <= 0.5) or nfail >= 6 else 'B' if (rp is not None and rp <= 1.5) or (ra2 is not None and ra2 <= 0.7) or nfail >= 3 else 'C'
+        gtxt = ' · '.join(t for t in ((f'공시지가 합의 {rp * 100:.0f}%' if rp else ''), (f'감정가의 {ra * 100:.0f}%' if ra else ''), (f'처음 최저가의 {r0 * 100:.0f}%' if r0 else '')) if t) or '비교 근거 없음'
         verdict = f'후보 {g} — 시세 확인 필요(최저가 {gtxt}, {nfail}회 유찰' + (' · 이상 신호 — 결함 먼저' if nfail >= 5 else '') + ')'
         why = (f'실거래가 모자라 시세를 추정({mk["txt"][:120]})했으니 수익 계산으로 빼지 않음. ' if mk.get('ok') else f'{mk.get("why", "시세 근거 없음")} — 수익 계산 못 함. ') + \
-              f'싼 정도로 등급: A = 최저가가 공시지가 합 이하 또는 감정가 50% 이하, B = 공시지가 1.5배·감정가 70% 이하, C = 그 밖. 지금 {gtxt} → {g}. A부터 사람이 시세(같은 리 거래·중개사 문의)를 확인해 고름.'
+              f'싼 정도로 등급: A = 최저가가 공시지가 합 이하 또는 감정가(없으면 처음 최저가) 50% 이하 또는 유찰 6회 이상, B = 공시지가 1.5배·감정가 70% 이하 또는 유찰 3회 이상, C = 그 밖 — 유찰될 때마다 다시 매겨 올라감. 지금 {gtxt} → {g}. A부터 사람이 시세(같은 리 거래·중개사 문의)를 확인해 고름.'
     if reviewed: why += ' ※ 사람 검토 기록 있음(review·judge 파일) — 그쪽 결론이 우선.'
 
     conds = []
