@@ -1,8 +1,8 @@
 {
 "about": "공매 소책자 자동 발행 목록 — tools/onbid-booklets.py가 만듦. PDF는 릴리스 onbid-booklet-<마감일>의 <관리번호>.pdf",
-"at": "2026-12-18 18:39",
+"at": "2026-12-18 18:43",
 "window": [
-"2026-12-18 18:39",
+"2026-12-18 18:43",
 "2026-12-25 23:59"
 ],
 "items": {
@@ -5656,8 +5656,9 @@
 "entry": "9번째 입찰(8회 유찰) · 12.21(월) 12시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1000-056989.pdf",
-"hash": "3c1d3cf96e7b20a9",
-"at": "2026-12-18 17:09"
+"hash": "4508f8a37e9b4d08",
+"at": "2026-12-18 18:43",
+"file": "2026-1000-056989 충청북도 진천군 광혜원면 실원리 648 검토서 A3 소책자.pdf"
 },
 "2026-1100-062567": {
 "addr": "경기도 용인시 처인구 양지읍 남곡리 156-7",
@@ -5865,8 +5866,7 @@
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1000-057399.pdf",
 "hash": "8e294db0143d8e5e",
-"at": "2026-12-18 18:39",
-"file": "2026-1000-057399 경상남도 사천시 곤양면 대진리 71-2 검토서 A3 소책자.pdf"
+"at": "2026-12-18 18:39"
 },
 "2026-1200-068842": {
 "addr": "서울특별시 강서구 화곡동 475-19 그레이스빌 401호",
@@ -5958,11 +5958,12 @@
 "appraisal": 1180601000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "16번째 입찰(15회 유찰) · 12.21(월) 16시",
+"entry": "17번째 입찰(16회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2024-1000-080050.pdf",
-"hash": "4b1a90cfa7310169",
-"at": "2026-12-18 18:00"
+"hash": "c8c2299108e9eea6",
+"at": "2026-12-18 18:43",
+"file": "2024-1000-080050 충청북도 제천시 왕암동 검토서 A3 소책자.pdf"
 },
 "2026-0400-022020": {
 "addr": "전라남도 고흥군 봉래면 신금리 1255-5",
@@ -6262,11 +6263,12 @@
 "appraisal": 432063000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "8번째 입찰(7회 유찰) · 12.21(월) 16시",
+"entry": "9번째 입찰(8회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1100-062889.pdf",
-"hash": "5875d311912a473e",
-"at": "2026-12-18 11:34"
+"hash": "ae3ba9c090eaa1a5",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-062889 충청북도 제천시 왕암동 89-39 검토서 A3 소책자.pdf"
 },
 "2026-1100-064043": {
 "addr": "경상북도 예천군 호명읍 산합리 경북도청신도시 2단계 사업지구 내 S-6 블록",
@@ -6612,13 +6614,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 425200000,
 "appraisal": 648000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066878.pdf",
-"hash": "7dce1768073457ce",
-"at": "2026-12-18 18:00"
+"hash": "ce80f2d336c80a74",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066878 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066879": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 402호",
@@ -6628,13 +6631,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 334611000,
 "appraisal": 510000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066879.pdf",
-"hash": "d0bf8ff2f88c375c",
-"at": "2026-12-18 18:00"
+"hash": "c0b87f09c96bb50d",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066879 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066880": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 401호",
@@ -6644,13 +6648,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 301806000,
 "appraisal": 426000000,
-"verdict": "후보 C — 시세 확인 필요(최저가 감정가의 71%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 71%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066880.pdf",
-"hash": "1f3f50e27bd9cb6e",
-"at": "2026-12-18 18:00"
+"hash": "01a551f965a2e2e7",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066880 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066881": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 302호",
@@ -6660,13 +6665,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 337900000,
 "appraisal": 515000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066881.pdf",
-"hash": "85bebb11edef877e",
-"at": "2026-12-18 18:00"
+"hash": "e65563e6911fc5df",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066881 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066882": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 301호",
@@ -6676,13 +6682,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 341200000,
 "appraisal": 520000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066882.pdf",
-"hash": "a761f63e7885f002",
-"at": "2026-12-18 18:00"
+"hash": "9de72d3daef12e9a",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066882 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066883": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 202호",
@@ -6692,13 +6699,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 337900000,
 "appraisal": 515000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066883.pdf",
-"hash": "1313ca2a3f112462",
-"at": "2026-12-18 18:00"
+"hash": "fe3b95db08784a82",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066883 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066884": {
 "addr": "서울특별시 강북구 미아동 791-1936 삼성빌리지 104동 201호",
@@ -6708,13 +6716,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 395000000,
 "appraisal": 602000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066884.pdf",
-"hash": "fb741e6498d40e3d",
-"at": "2026-12-18 18:00"
+"hash": "598f5417e488b3a4",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066884 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066885": {
 "addr": "서울특별시 강북구 미아동 791-1938 삼성빌리지 103동 501호",
@@ -6724,13 +6733,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 301806000,
 "appraisal": 450000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 67%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 67%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066885.pdf",
-"hash": "dc3b911e7f884991",
-"at": "2026-12-18 18:00"
+"hash": "916722709edf97b4",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066885 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066886": {
 "addr": "서울특별시 강북구 미아동 791-1938 삼성빌리지 103동 402호",
@@ -6740,13 +6750,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 332643000,
 "appraisal": 507000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066886.pdf",
-"hash": "ce563f29924ec705",
-"at": "2026-12-18 18:00"
+"hash": "b87ec48948953050",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066886 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066887": {
 "addr": "서울특별시 강북구 미아동 791-1938 삼성빌리지 103동 303호",
@@ -6756,13 +6767,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 307100000,
 "appraisal": 468000000,
-"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 66%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066887.pdf",
-"hash": "138dbdbd1ad4e291",
-"at": "2026-12-18 18:00"
+"hash": "d8ec0df7161ace30",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066887 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066888": {
 "addr": "서울특별시 강북구 미아동 791-1938 삼성빌리지 103동 302호",
@@ -6804,13 +6816,14 @@
 "bidEnd": "2026-12-21 16:00",
 "minBid": 301806000,
 "appraisal": 428000000,
-"verdict": "후보 C — 시세 확인 필요(최저가 감정가의 71%, 2회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 감정가의 71%, 4회 유찰)",
 "human": false,
-"entry": "3번째 입찰(2회 유찰) · 12.21(월) 16시",
+"entry": "5번째 입찰(4회 유찰) · 12.21(월) 16시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1200-066890.pdf",
-"hash": "a19370ea81b93a23",
-"at": "2026-12-18 18:00"
+"hash": "893ee5a41eae9620",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-066890 서울특별시 강북구 미아동 검토서 A3 소책자.pdf"
 },
 "2026-1200-066919": {
 "addr": "경기도 가평군 가평읍 승안리 16-1 102동 5층 502호",
@@ -8342,11 +8355,12 @@
 "appraisal": null,
 "verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
 "human": false,
-"entry": "11번째 입찰(10회 유찰) · 12.21(월) 17시",
+"entry": "12번째 입찰(11회 유찰) · 12.21(월) 17시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0800-044786.pdf",
-"hash": "08bc2ba03ed423f0",
-"at": "2026-12-18 02:43"
+"hash": "79f033fd0b80ad69",
+"at": "2026-12-18 18:43",
+"file": "2026-0800-044786 제주특별자치도 서귀포시 남원읍 신흥리 784 검토서 A3 소책자.pdf"
 },
 "2026-1000-054931": {
 "addr": "경상남도 함안군 칠서면 용성리 237",
@@ -8454,11 +8468,12 @@
 "appraisal": 16143403200,
 "verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
 "human": false,
-"entry": "7번째 입찰(6회 유찰) · 12.21(월) 17시",
+"entry": "8번째 입찰(7회 유찰) · 12.21(월) 17시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1100-063144.pdf",
-"hash": "ebe5c9a8d4c18685",
-"at": "2026-12-18 02:43"
+"hash": "36af01e3ff103cc6",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-063144 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063145": {
 "addr": "충청남도 천안시 서북구 성성동 40-13",
@@ -8470,11 +8485,12 @@
 "appraisal": 13941143720,
 "verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
 "human": false,
-"entry": "7번째 입찰(6회 유찰) · 12.21(월) 17시",
+"entry": "8번째 입찰(7회 유찰) · 12.21(월) 17시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1100-063145.pdf",
-"hash": "1536ca63d77656d3",
-"at": "2026-12-18 02:43"
+"hash": "c9e13898dfe0cc52",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-063145 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063146": {
 "addr": "충청남도 천안시 서북구 성성동 40-13",
@@ -8486,11 +8502,12 @@
 "appraisal": 13365361800,
 "verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
 "human": false,
-"entry": "7번째 입찰(6회 유찰) · 12.21(월) 17시",
+"entry": "8번째 입찰(7회 유찰) · 12.21(월) 17시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1100-063146.pdf",
-"hash": "e1277750f104ddcf",
-"at": "2026-12-18 02:43"
+"hash": "b1d9a5e56a34586b",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-063146 충청남도 천안시 서북구 성성동 40-13 검토서 A3 소책자.pdf"
 },
 "2026-1100-063274": {
 "addr": "서울특별시 강서구 화곡동 1066-15, 601호",
@@ -8692,13 +8709,14 @@
 "bidEnd": "2026-12-21 17:00",
 "minBid": 83900000,
 "appraisal": 90000000,
-"verdict": "후보 C — 시세 확인 필요(최저가 감정가의 93%, 1회 유찰)",
+"verdict": "후보 C — 시세 확인 필요(최저가 감정가의 93%, 2회 유찰)",
 "human": false,
-"entry": "2번째 입찰(1회 유찰) · 12.21(월) 17시",
+"entry": "3번째 입찰(2회 유찰) · 12.21(월) 17시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-1100-065634.pdf",
-"hash": "5a7dacec3a092009",
-"at": "2026-12-18 18:00"
+"hash": "bc31e3242e761611",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-065634 인천광역시 미추홀구 도화동 487-3 검토서 A3 소책자.pdf"
 },
 "2026-1200-067488": {
 "addr": "경기도 양평군 용문면 삼성리 176-5 외 1필지 가온빌 주건축물제1동(통칭 102동) 제3층 제301호",
@@ -8838,11 +8856,12 @@
 "appraisal": 66971000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098179.pdf",
-"hash": "9c213c1803ada3ed",
-"at": "2026-12-18 18:00"
+"hash": "ed6f13707c1970b9",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098179 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098180": {
 "addr": "충청남도 부여군 규암면 반산리 67",
@@ -8854,11 +8873,12 @@
 "appraisal": 37980000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098180.pdf",
-"hash": "164edbbfb153bd23",
-"at": "2026-12-18 18:00"
+"hash": "ac2250b8743b4294",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098180 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098181": {
 "addr": "충청남도 부여군 규암면 반산리 69",
@@ -8870,11 +8890,12 @@
 "appraisal": 2125000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098181.pdf",
-"hash": "65cec0784689301a",
-"at": "2026-12-18 18:00"
+"hash": "afc94237b7113b74",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098181 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098182": {
 "addr": "충청남도 부여군 규암면 반산리 69-1",
@@ -8884,13 +8905,14 @@
 "bidEnd": "2026-12-21 18:00",
 "minBid": 11000000,
 "appraisal": 24360000,
-"verdict": "보류 — 이상 신호(유찰 16회)",
+"verdict": "보류 — 이상 신호(유찰 17회)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098182.pdf",
-"hash": "5ce46d07aa622e90",
-"at": "2026-12-18 18:00"
+"hash": "29ffbace8627976b",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098182 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098183": {
 "addr": "충청남도 부여군 규암면 반산리 70",
@@ -8902,11 +8924,12 @@
 "appraisal": 10848000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098183.pdf",
-"hash": "a9ffefc0143bc84d",
-"at": "2026-12-18 18:00"
+"hash": "b470f0088c30e828",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098183 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098185": {
 "addr": "충청남도 부여군 규암면 반산리 72-1",
@@ -8918,11 +8941,12 @@
 "appraisal": 149331000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098185.pdf",
-"hash": "20b0d6fe7972a473",
-"at": "2026-12-18 18:00"
+"hash": "182a7ab0ac1683dd",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098185 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098186": {
 "addr": "충청남도 부여군 규암면 반산리 72-2",
@@ -8934,11 +8958,12 @@
 "appraisal": 74763000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098186.pdf",
-"hash": "5b01e2244915fb9f",
-"at": "2026-12-18 18:00"
+"hash": "fb817ad5b74ca87e",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098186 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098187": {
 "addr": "충청남도 부여군 규암면 반산리 72-4",
@@ -8950,11 +8975,12 @@
 "appraisal": 39501000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098187.pdf",
-"hash": "831add45f9e586ab",
-"at": "2026-12-18 18:00"
+"hash": "848fee2fccc68a84",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098187 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-0100-098188": {
 "addr": "충청남도 부여군 규암면 반산리 81-7",
@@ -8966,11 +8992,12 @@
 "appraisal": 2125000,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "17번째 입찰(16회 유찰) · 12.21(월) 18시",
+"entry": "18번째 입찰(17회 유찰) · 12.21(월) 18시",
 "tag": "onbid-booklet-2026-12-21",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-21/2026-0100-098188.pdf",
-"hash": "263c362fe581c8c5",
-"at": "2026-12-18 18:00"
+"hash": "b56439a15e2e5385",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-098188 충청남도 부여군 규암면 반산리 검토서 A3 소책자.pdf"
 },
 "2026-1100-065894": {
 "addr": "경기도 광주시 신현동 578-2 302동 101호",
@@ -9193,8 +9220,9 @@
 "entry": "15번째 입찰(14회 유찰) · 12.22(화) 16시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-0800-046713.pdf",
-"hash": "c2993e2c90e1fd63",
-"at": "2026-12-18 18:00"
+"hash": "d57e89f29bcb639e",
+"at": "2026-12-18 18:43",
+"file": "2026-0800-046713 인천광역시 제물포구 송림동 346 검토서 A3 소책자.pdf"
 },
 "2026-0800-046721": {
 "addr": "인천광역시 제물포구 송림동 346 송림파인앤유주상복합아파트 제상가동 제지1층 제비104호",
@@ -9209,8 +9237,9 @@
 "entry": "15번째 입찰(14회 유찰) · 12.22(화) 16시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-0800-046721.pdf",
-"hash": "16968a0f7b2b68de",
-"at": "2026-12-18 18:00"
+"hash": "14512b0e6efb7ce6",
+"at": "2026-12-18 18:43",
+"file": "2026-0800-046721 인천광역시 제물포구 송림동 346 검토서 A3 소책자.pdf"
 },
 "2026-0900-051721": {
 "addr": "경상북도 포항시 남구 오천읍 항사리 88-7",
@@ -9476,13 +9505,14 @@
 "bidEnd": "2026-12-22 16:00",
 "minBid": 10000000,
 "appraisal": null,
-"verdict": "후보 C — 시세 확인 필요(최저가 비교 근거 없음, 1회 유찰)",
+"verdict": "후보 C — 시세 확인 필요(최저가 비교 근거 없음, 2회 유찰)",
 "human": false,
-"entry": "2번째 입찰(1회 유찰) · 12.22(화) 16시",
+"entry": "3번째 입찰(2회 유찰) · 12.22(화) 16시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-1200-068734.pdf",
-"hash": "0fb540c8f01e832f",
-"at": "2026-12-18 18:00"
+"hash": "a78094e19aa3b4ae",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-068734 경상남도 통영시 사량면 돈지리 검토서 A3 소책자.pdf"
 },
 "2026-1200-068736": {
 "addr": "충청북도 청주시 흥덕구 오송읍 정중리 670",
@@ -9737,8 +9767,9 @@
 "entry": "31번째 입찰(30회 유찰) · 12.22(화) 17시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2024-0900-072817.pdf",
-"hash": "7f976d2dade79b07",
-"at": "2026-12-18 18:00"
+"hash": "e73d5c2a063d1dce",
+"at": "2026-12-18 18:43",
+"file": "2024-0900-072817 경기도 양주시 백석읍 오산리 27-6 검토서 A3 소책자.pdf"
 },
 "2025-0800-059624": {
 "addr": "본건은 경기도 가평군 설악면 선촌리 소재 \"선촌1리 마을회관\" 남서측 인근에 위치하고·본건 주위는 아파트단지·다세대주택·단독주택 등이 밀집하여 소재하며·제 차량의 접근 및 진출입이 용이하며·대중교통수단을 이용할 수 있는 간선도로와 약 50m 지점에 위치함.",
@@ -9785,8 +9816,9 @@
 "entry": "12번째 입찰(11회 유찰) · 12.22(화) 17시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2025-1200-091746.pdf",
-"hash": "af5e92b11fd1e462",
-"at": "2026-12-18 18:00"
+"hash": "e997f8b7547dcc2f",
+"at": "2026-12-18 18:43",
+"file": "2025-1200-091746 충청남도 아산시 신창면 남성리 검토서 A3 소책자.pdf"
 },
 "2026-1000-055582": {
 "addr": "경기도 파주시 야당동 115-6 102호",
@@ -9817,8 +9849,9 @@
 "entry": "최초 입찰 · 12.22(화) 17시",
 "tag": "onbid-booklet-2026-12-22",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-1200-067723.pdf",
-"hash": "d8ece2df4d5f2226",
-"at": "2026-12-18 02:43"
+"hash": "8966765974563e8e",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-067723 전남광주통합특별시 고흥군 도화면 봉룡리 79 검토서 A3 소책자.pdf"
 },
 "2026-1200-068491": {
 "addr": "경상남도 창원시 마산회원구 내서읍 신감리 1452",
@@ -11164,6 +11197,23 @@
 "hash": "c7535146be445f32",
 "at": "2026-12-18 02:43"
 },
+"2026-1200-071080": {
+"addr": "경기도 화성시 만세구 송산면 마산리 산 74-10",
+"jimok": "임야",
+"area": 29.7,
+"track": "B",
+"bidEnd": "2026-12-22 18:00",
+"minBid": 9300000,
+"appraisal": null,
+"verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
+"human": false,
+"entry": "최초 입찰 · 12.22(화) 18시",
+"tag": "onbid-booklet-2026-12-22",
+"url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-22/2026-1200-071080.pdf",
+"hash": "6d81df5f638959f1",
+"at": "2026-12-18 18:43",
+"file": "2026-1200-071080 경기도 화성시 만세구 송산면 마산리 74-10 검토서 A3 소책자.pdf"
+},
 "2026-1200-066444": {
 "addr": "경기도 남양주시 화도읍 금남리 684-2 제1층 제101호",
 "jimok": "연립주택",
@@ -11482,8 +11532,7 @@
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-1100-062514.pdf",
 "hash": "d835efccb59ae8b6",
-"at": "2026-12-18 18:39",
-"file": "2026-1100-062514 전남광주통합특별시 함평군 함평읍 석성리 검토서 A3 소책자.pdf"
+"at": "2026-12-18 18:39"
 },
 "2024-0700-050168": {
 "addr": "전라남도 광양시 황금동 산 21-12 외 2필지(환지 예정지)",
@@ -11546,8 +11595,9 @@
 "entry": "4번째 입찰(3회 유찰) · 12.23(수) 16시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-0900-052253.pdf",
-"hash": "0e0f7ba42fc513bd",
-"at": "2026-12-18 18:00"
+"hash": "b996afa3ff03fd85",
+"at": "2026-12-18 18:43",
+"file": "2026-0900-052253 충청북도 청주시 서원구 남이면 척산리 검토서 A3 소책자.pdf"
 },
 "2026-0900-052256": {
 "addr": "충청남도 공주시 옥룡동 88-2 옥룡동 87-6 ,88-22 ,92-1 ,93-2",
@@ -11562,8 +11612,9 @@
 "entry": "4번째 입찰(3회 유찰) · 12.23(수) 16시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-0900-052256.pdf",
-"hash": "bd05ad0b508c10a9",
-"at": "2026-12-18 18:00"
+"hash": "63154c122b8677dd",
+"at": "2026-12-18 18:43",
+"file": "2026-0900-052256 충청남도 공주시 옥룡동 검토서 A3 소책자.pdf"
 },
 "2026-0900-052259": {
 "addr": "충청북도 옥천군 옥천읍 구일리 912",
@@ -11578,8 +11629,9 @@
 "entry": "4번째 입찰(3회 유찰) · 12.23(수) 16시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-0900-052259.pdf",
-"hash": "9267c6c38c014173",
-"at": "2026-12-18 02:43"
+"hash": "08875135f4522859",
+"at": "2026-12-18 18:43",
+"file": "2026-0900-052259 충청북도 옥천군 옥천읍 구일리 912 검토서 A3 소책자.pdf"
 },
 "2026-1100-060511": {
 "addr": "경기도 남양주시 오남읍 오남리 163-2 101동 , 102동 , 103동 46개 호실",
@@ -12819,8 +12871,9 @@
 "entry": "24번째 입찰(23회 유찰) · 12.23(수) 17시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2025-0400-024971.pdf",
-"hash": "90884af02ed66780",
-"at": "2026-12-18 18:00"
+"hash": "538a0e99fb67ffe9",
+"at": "2026-12-18 18:43",
+"file": "2025-0400-024971 경기도 시흥시 거모동 검토서 A3 소책자.pdf"
 },
 "2025-04350-001": {
 "addr": "인천광역시 옹진군 백령면 남포리 376",
@@ -13093,8 +13146,9 @@
 "entry": "최초 입찰 · 12.23(수) 17시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2025-10672-001.pdf",
-"hash": "b187678e8311a859",
-"at": "2026-12-18 17:16"
+"hash": "f481252e2d933fcd",
+"at": "2026-12-18 18:43",
+"file": "2025-10672-001 경기도 수원시 팔달구 화서동 220-3 검토서 A3 소책자.pdf"
 },
 "2025-10864-003": {
 "addr": "충청남도 당진시 석문면 교로리 784-3",
@@ -20564,13 +20618,14 @@
 "bidEnd": "2026-12-23 18:00",
 "minBid": 137400000,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 3회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 4회 유찰)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.23(수) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.23(수) 18시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-1100-062677.pdf",
-"hash": "7a78ae12ac4d89a9",
-"at": "2026-12-18 18:00"
+"hash": "e2814fbba85096e1",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-062677 인천광역시 미추홀구 주안동 검토서 A3 소책자.pdf"
 },
 "2026-1100-062680": {
 "addr": "인천광역시 미추홀구 주안동 1421-5 202호",
@@ -20580,13 +20635,14 @@
 "bidEnd": "2026-12-23 18:00",
 "minBid": 274500000,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 3회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 4회 유찰)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.23(수) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.23(수) 18시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-1100-062680.pdf",
-"hash": "2d03ad42733d1cae",
-"at": "2026-12-18 18:00"
+"hash": "aae65b27e5338052",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-062680 인천광역시 미추홀구 주안동 검토서 A3 소책자.pdf"
 },
 "2026-1100-062716": {
 "addr": "인천광역시 미추홀구 주안동 1421-5 302호",
@@ -20596,13 +20652,14 @@
 "bidEnd": "2026-12-23 18:00",
 "minBid": 274500000,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 3회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 4회 유찰)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.23(수) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.23(수) 18시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-1100-062716.pdf",
-"hash": "6d0bf6bfa7788734",
-"at": "2026-12-18 18:00"
+"hash": "ecce713ff4f38c72",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-062716 인천광역시 미추홀구 주안동 1421-5 검토서 A3 소책자.pdf"
 },
 "2026-1100-062797": {
 "addr": "인천광역시 미추홀구 주안동 1421-5 501호",
@@ -20612,13 +20669,14 @@
 "bidEnd": "2026-12-23 18:00",
 "minBid": 274500000,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 3회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 4회 유찰)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.23(수) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.23(수) 18시",
 "tag": "onbid-booklet-2026-12-23",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-23/2026-1100-062797.pdf",
-"hash": "7cfe3c32bf6c6825",
-"at": "2026-12-18 18:00"
+"hash": "a69cfe4757e522a6",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-062797 인천광역시 미추홀구 주안동 1421-5 검토서 A3 소책자.pdf"
 },
 "2026-1100-063028": {
 "addr": "서울특별시 성동구 마장동 761-37 주소지 검색 시 목적물 주소가 없어 위 주소로 입력하였으나 실제 물건의 소재지는 서울 성동구 마장동 761-33 임",
@@ -20730,8 +20788,9 @@
 "entry": "12번째 입찰(11회 유찰) · 12.24(목) 16시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2024-0400-030820.pdf",
-"hash": "b1ec1ef87c96e840",
-"at": "2026-12-18 18:00"
+"hash": "0e2c3de5fbbe921b",
+"at": "2026-12-18 18:43",
+"file": "2024-0400-030820 경상남도 고성군 동해면 양촌리 56-6 검토서 A3 소책자.pdf"
 },
 "2025-0400-019903": {
 "addr": "봉양역 남측·왕복2차선 도로 접",
@@ -20746,8 +20805,9 @@
 "entry": "49번째 입찰(48회 유찰) · 12.24(목) 16시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2025-0400-019903.pdf",
-"hash": "678fd4b847bb9509",
-"at": "2026-12-18 17:09"
+"hash": "0b2a07dfd2798ba1",
+"at": "2026-12-18 18:43",
+"file": "2025-0400-019903 충청북도 제천시 봉양읍 190-1 검토서 A3 소책자.pdf"
 },
 "2026-0100-095329": {
 "addr": "충청남도 예산군 덕산면 사동리 347 외 11건",
@@ -20762,8 +20822,9 @@
 "entry": "34번째 입찰(33회 유찰) · 12.24(목) 16시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0100-095329.pdf",
-"hash": "847d245ec4d0550c",
-"at": "2026-12-18 18:00"
+"hash": "686fe9b21790f0f0",
+"at": "2026-12-18 18:43",
+"file": "2026-0100-095329 충청남도 예산군 덕산면 사동리 검토서 A3 소책자.pdf"
 },
 "2026-0800-047184": {
 "addr": "경기도 파주시 파주읍 봉서리 588-48 힐크라운 제106동 302호",
@@ -20986,8 +21047,9 @@
 "entry": "3번째 입찰(2회 유찰) · 12.24(목) 17시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0300-006845.pdf",
-"hash": "c0d2cc10c3541295",
-"at": "2026-12-18 18:00"
+"hash": "010daf1f7a8f3edf",
+"at": "2026-12-18 18:43",
+"file": "2026-0300-006845 충청북도 청주시 상당구 수동 검토서 A3 소책자.pdf"
 },
 "2026-0700-036300": {
 "addr": "서울특별시 강남구 대치동 903-27 1203호",
@@ -21338,8 +21400,9 @@
 "entry": "13번째 입찰(12회 유찰) · 12.24(목) 17시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0800-042864.pdf",
-"hash": "4c61baa82f1b182e",
-"at": "2026-12-18 18:00"
+"hash": "bcf4a16ecd47579b",
+"at": "2026-12-18 18:43",
+"file": "2026-0800-042864 경상북도 포항시 북구 용흥동 검토서 A3 소책자.pdf"
 },
 "2026-1200-069979": {
 "addr": "충청남도 당진시 수청동 923-8",
@@ -21719,11 +21782,12 @@
 "appraisal": null,
 "verdict": "제외 — 지분 매각 — 공유자 우선매수·단독 처분 불가",
 "human": false,
-"entry": "8번째 입찰(7회 유찰) · 12.24(목) 18시",
+"entry": "9번째 입찰(8회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0700-041440.pdf",
-"hash": "a0da9bdc9994f687",
-"at": "2026-12-18 02:43"
+"hash": "a9b4ff4f35615c4b",
+"at": "2026-12-18 18:43",
+"file": "2026-0700-041440 경상북도 예천군 은풍면 금곡리 87-2 검토서 A3 소책자.pdf"
 },
 "2026-0700-041442": {
 "addr": "경기도 군포시 당동 747-19 이스트힐 제10층 제1004호",
@@ -21733,13 +21797,14 @@
 "bidEnd": "2026-12-24 18:00",
 "minBid": 3361400,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 처음 최저가의 70%, 4회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 5회 유찰 · 이상 신호 — 결함 먼저)",
 "human": false,
-"entry": "5번째 입찰(4회 유찰) · 12.24(목) 18시",
+"entry": "6번째 입찰(5회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0700-041442.pdf",
-"hash": "f800bf9c8457e114",
-"at": "2026-12-18 18:00"
+"hash": "d235c3d69b2b133b",
+"at": "2026-12-18 18:43",
+"file": "2026-0700-041442 경기도 군포시 당동 검토서 A3 소책자.pdf"
 },
 "2026-0700-041443": {
 "addr": "경기도 군포시 당동 747-19 이스트힐 제10층 제1003호",
@@ -21749,13 +21814,14 @@
 "bidEnd": "2026-12-24 18:00",
 "minBid": 3361400,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 처음 최저가의 70%, 4회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 5회 유찰 · 이상 신호 — 결함 먼저)",
 "human": false,
-"entry": "5번째 입찰(4회 유찰) · 12.24(목) 18시",
+"entry": "6번째 입찰(5회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0700-041443.pdf",
-"hash": "df44c1ef77ec5f59",
-"at": "2026-12-18 18:00"
+"hash": "58a4c502bd119995",
+"at": "2026-12-18 18:43",
+"file": "2026-0700-041443 경기도 군포시 당동 검토서 A3 소책자.pdf"
 },
 "2026-0700-041445": {
 "addr": "경기도 군포시 당동 747-19 이스트힐 제8층 제803호",
@@ -21765,13 +21831,14 @@
 "bidEnd": "2026-12-24 18:00",
 "minBid": 3361400,
 "appraisal": null,
-"verdict": "후보 B — 시세 확인 필요(최저가 처음 최저가의 70%, 4회 유찰)",
+"verdict": "후보 B — 시세 확인 필요(최저가 비교 근거 없음, 5회 유찰 · 이상 신호 — 결함 먼저)",
 "human": false,
-"entry": "5번째 입찰(4회 유찰) · 12.24(목) 18시",
+"entry": "6번째 입찰(5회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-0700-041445.pdf",
-"hash": "c3aa901e6c0213a0",
-"at": "2026-12-18 18:00"
+"hash": "1b2371b168de8745",
+"at": "2026-12-18 18:43",
+"file": "2026-0700-041445 경기도 군포시 당동 검토서 A3 소책자.pdf"
 },
 "2026-1100-063480": {
 "addr": "경상남도 사천시 사남면 종천리 333",
@@ -21783,11 +21850,12 @@
 "appraisal": null,
 "verdict": "제외 — 맹지(원문 문구)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.24(목) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-1100-063480.pdf",
-"hash": "818f23eda4911b43",
-"at": "2026-12-18 02:43"
+"hash": "0d6ca04db4fed653",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-063480 경상남도 사천시 사남면 종천리 333 검토서 A3 소책자.pdf"
 },
 "2026-1100-063491": {
 "addr": "강원특별자치도 영월군 김삿갓면 각동리 509-15",
@@ -21799,11 +21867,12 @@
 "appraisal": null,
 "verdict": "보류 — 시세 대비 수익 미달(지금 회차)",
 "human": false,
-"entry": "4번째 입찰(3회 유찰) · 12.24(목) 18시",
+"entry": "5번째 입찰(4회 유찰) · 12.24(목) 18시",
 "tag": "onbid-booklet-2026-12-24",
 "url": "https://github.com/deepgreen7857-creator/redev-feasibility/releases/download/onbid-booklet-2026-12-24/2026-1100-063491.pdf",
-"hash": "d9c75e4475323063",
-"at": "2026-12-18 02:43"
+"hash": "2a9a4bda589214b6",
+"at": "2026-12-18 18:43",
+"file": "2026-1100-063491 강원특별자치도 영월군 김삿갓면 각동리 509-15 검토서 A3 소책자.pdf"
 },
 "2026-1100-065693": {
 "addr": "부산 사하구 윤공단로17번길 103·조성 제3동 제406호",
