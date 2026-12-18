@@ -137062,6 +137062,634 @@
    "asset": "2026-1200-071023.zip",
    "size": 19894992,
    "at": "2026-12-18T02:33:48.380Z"
+  },
+  "2026-1200-071080": {
+   "title": "경기도 화성시 만세구 송산면 마산리 산 74-10 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1114281,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071080.zip",
+   "size": 1114930,
+   "at": "2026-12-18T17:22:32.753Z"
+  },
+  "2026-1200-070790": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,401호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070790.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:22:40.458Z"
+  },
+  "2026-1200-070792": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,402호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070792.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:22:47.757Z"
+  },
+  "2026-1200-070861": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,403호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070861.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:22:55.388Z"
+  },
+  "2026-1200-070863": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,501호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070863.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:02.951Z"
+  },
+  "2026-1200-070865": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,502호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070865.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:10.511Z"
+  },
+  "2026-1200-070866": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,503호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070866.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:18.083Z"
+  },
+  "2026-1200-070867": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,601호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070867.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:25.397Z"
+  },
+  "2026-1200-070869": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,602호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070869.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:32.648Z"
+  },
+  "2026-1200-070876": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,603호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070876.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:40.310Z"
+  },
+  "2026-1200-070888": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,701호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070888.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:47.876Z"
+  },
+  "2026-1200-070890": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,703호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070890.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:23:55.039Z"
+  },
+  "2026-1200-070891": {
+   "title": "서울특별시 중랑구 면목동 104-4 외 1,802호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8066547,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 418862,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 492791,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 946871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 558398,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070891.zip",
+   "size": 10485361,
+   "at": "2026-12-18T17:24:02.423Z"
+  },
+  "2026-1000-056327": {
+   "title": "서울특별시 도봉구 쌍문동 460-15 에이치케이팰리스 402호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 9241698,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3829103,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3761121,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4010323,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 4455237,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 3166107,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-056327.zip",
+   "size": 28465809,
+   "at": "2026-12-18T17:24:12.067Z"
+  },
+  "2026-1200-071043": {
+   "title": "충청남도 논산시 부적면 감곡리 120-70 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 271621,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 899365,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 5164254,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 300206,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071043.zip",
+   "size": 6636991,
+   "at": "2026-12-18T17:24:18.521Z"
+  },
+  "2026-1200-070810": {
+   "title": "경상남도 창녕군 유어면 광산리 232-1 과수원",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 7769347,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 306239,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 20338,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 157542,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 839865,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 13835,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 696610,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-070810.zip",
+   "size": 9806254,
+   "at": "2026-12-18T17:24:27.091Z"
   }
  }
 }
