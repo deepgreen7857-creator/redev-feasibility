@@ -695,6 +695,7 @@ def attach_files(dj, no):
         dj['photo_note'] = '온비드 첨부 원본'
     dj['sources'].append('원본 묶음(감정서 PDF·사진) — GitHub 릴리스 보관분')
 
+x_of = {}
 def attach_roadview(dj, no):
     """카카오 로드뷰(tools/onbid-roadview.py)를 현장 사진 칸 맨 앞에 넣음(2026-12-16 사용자 '사진자료가 있어야 감을 잡잖아')."""
     if not a.roadview: return
@@ -714,6 +715,10 @@ def attach_roadview(dj, no):
     d8 = re.sub(r'\D', '', meta.get('date') or '')
     dj['photo_note'] = ('카카오 로드뷰' + (f' {d8[2:4]}.{d8[4:6]}' if len(d8) >= 6 else '') + (' · 온비드 첨부' if old else ''))
     dj['sources'].append(f"카카오(다음)지도 로드뷰 {meta.get('date') or ''} — 물건에서 약 {meta.get('dist_m', '?')}m 지점 파노라마")
+    if (meta.get('dist_m') is not None) and meta['dist_m'] <= 3 and x_of.get(no, {}).get('track') == 'B':   # 로드뷰 촬영점이 땅 위 = 차가 다니는 땅일 수 있음(2026-12-18 동두천 송내동 342-9)
+        old = next((c for c in dj['checks'] if c[0] == 21), None)
+        if old: old[2] = 'wait'; old[3] = (old[3] + ' ‖ ' if old[3] else '') + f"로드뷰 촬영점이 땅에서 {meta['dist_m']}m — 도로로 쓰이는 땅일 수 있음(미불용지면 시군 매수·사용료가 출구)"
+        dj['conditions'].append({'check': [21], 'what': '도로로 쓰이는 땅인지', 'ask': '시군 도로(건설)과: "이 땅이 도로 부지로 쓰이나요? 보상(편입)한 적 있나요? 미불용지 보상 계획은?"', 'then': '미불용지면 시군 매수·사용료로 출구, 이미 보상·기부채납됐으면 입찰 안 함'})
 
 # 지적도·인근 토지 현황(상송리 검토서 틀, 2026-12-10 사용자 '상송리 소책자처럼 자동검토') — data-gongbu 결과가 있으면
 GB = a.gongbu or next((q for q in [os.path.join(ROOT, '..', 'gongbu-data', '결과')] if os.path.isdir(q)), None)
@@ -778,7 +783,7 @@ for no, rows in sorted(targets.items()):
     except Exception as e:
         print('실패', no, e); continue
     if a.files: attach_files(dj, no)
-    attach_roadview(dj, no)
+    x_of[no] = x; attach_roadview(dj, no)
     json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     out.append(dj)
 print('검토서 JSON', len(out), '건')
