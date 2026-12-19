@@ -1,0 +1,8 @@
+# 대구광역시 중구 동성로3가 8 125호 , 126호 근린생활시설
+# 관리번호 2022-1100-053462 · 감정평가서 2개 · 받은 날 2026-12-11
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=13324438&atchSn=2&hashCrpsNo=JODKKGKNKPKIMPKAKLIIPHNCLKFGEDALMELPFNLGPIPBHDLJMJBPOLPNGPDOJGDG
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=13324438&atchSn=3&hashCrpsNo=JODKKGKNKPKIMPKAKLIIPHNCLKFGEDALMELPFNLGPIPBHDLJMJBPOLPNGPDOJGDG

@@ -1,0 +1,4 @@
+# 충남 아산시 음봉면 신정리 241-3 102호 외 6필지 지분 일괄 다세대주택
+# 관리번호 2026-1200-070161 · 감정평가서 1개 · 받은 날 2026-12-15
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146169&atchSn=2&hashCrpsNo=JDEBHIPAJJEIOFGKJBHGOBOCJHAFPALIJBKMKEOPGPLMOFLHAFINBFKBMMBFEPDA

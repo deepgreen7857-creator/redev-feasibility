@@ -1,0 +1,4 @@
+# 서울특별시 강서구 마곡동 798-9 근린생활시설
+# 관리번호 2026-1200-069066 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17143115&atchSn=2&hashCrpsNo=OGOCLDNLPKHEOAPBOHLLPIPECKMNMOPMLIKPOFGFMGMBMJAJMJIHLLCOEKKMNFFB

@@ -1,0 +1,4 @@
+# 대구 서구 중리동 1166-1 근린생활시설 B139호 기타건물
+# 관리번호 2026-0600-031382 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17023601&atchSn=3&hashCrpsNo=JODKKGKNKPKIMPKAKLIIPHNCLKFGEDALMELPFNLGPIPBHDLJMJBPOLPNGPDOJGDG

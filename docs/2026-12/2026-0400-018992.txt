@@ -1,0 +1,4 @@
+# 세종틍별자치시 대평동 680 해피라움페스타 제1층 제씨112호 근린생활시설
+# 관리번호 2026-0400-018992 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16985170&atchSn=2&hashCrpsNo=LFEDHMEAIMPBEHHBAPJOLDBMJABDLCNBCKOJEAHONJCCAHBLKAJCMLLGACMKOGFE

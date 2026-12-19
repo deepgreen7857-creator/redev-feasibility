@@ -1,0 +1,8 @@
+# 경상남도 의령군 의령읍 중리 97-3 토지
+# 관리번호 2026-1200-070349 · 감정평가서 2개 · 받은 날 2026-12-15
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146637&atchSn=4&hashCrpsNo=FAKHOHGBJCEECOLHKDJLKOFGMMNDLOCIGNKFJMNBEMFJPMLKLFEOGPMIPCGJFNNC
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146637&atchSn=5&hashCrpsNo=FAKHOHGBJCEECOLHKDJLKOFGMMNDLOCIGNKFJMNBEMFJPMLKLFEOGPMIPCGJFNNC
