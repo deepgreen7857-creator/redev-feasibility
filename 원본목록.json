@@ -138008,6 +138008,102 @@
    "asset": "2026-1200-071264.zip",
    "size": 5512375,
    "at": "2026-12-21T03:10:18.694Z"
+  },
+  "2026-1200-071325": {
+   "title": "충청남도 논산시 연산면 고양리 12-1 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 273060,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 109573,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4685244,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071325.zip",
+   "size": 5069117,
+   "at": "2026-12-21T21:13:45.197Z"
+  },
+  "2026-0900-049079": {
+   "title": "경상북도 경산시 진량읍 광석리 767 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 13210866,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 9390210,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 231925,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 2330550,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-049079.zip",
+   "size": 25165141,
+   "at": "2026-12-21T21:13:56.118Z"
+  },
+  "2026-0900-049081": {
+   "title": "경상북도 경산시 진량읍 광석리 765 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5648331,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 4401578,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 231925,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 2330550,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0900-049081.zip",
+   "size": 12613973,
+   "at": "2026-12-21T21:14:03.355Z"
   }
  }
 }
