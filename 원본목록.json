@@ -137940,6 +137940,74 @@
    "asset": "2026-1200-070989.zip",
    "size": 12763349,
    "at": "2026-12-21T02:12:16.711Z"
+  },
+  "2026-1200-071292": {
+   "title": "경상남도 밀양시 청도면 인산리 1118-8 과수원",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 3006876,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 127153,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 784688,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 191863,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 135728,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 133459,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071292.zip",
+   "size": 4381945,
+   "at": "2026-12-21T03:10:12.900Z"
+  },
+  "2026-1200-071264": {
+   "title": "충청남도 아산시 배방읍 회룡리 478-47 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5378008,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 133404,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071264.zip",
+   "size": 5512375,
+   "at": "2026-12-21T03:10:18.694Z"
   }
  }
 }
