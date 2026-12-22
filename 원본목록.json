@@ -138104,6 +138104,316 @@
    "asset": "2026-0900-049081.zip",
    "size": 12613973,
    "at": "2026-12-21T21:14:03.355Z"
+  },
+  "2026-1200-071583": {
+   "title": "충청북도 제천시 두학동 산110-3,산110-4 (임야)",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5005931,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 630685,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071583.zip",
+   "size": 5637582,
+   "at": "2026-12-22T04:32:38.201Z"
+  },
+  "2026-1200-071493": {
+   "title": "서울특별시 서대문구 북가좌동 290-24 402호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 379927,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071493.zip",
+   "size": 380580,
+   "at": "2026-12-22T04:32:41.420Z"
+  },
+  "2026-1200-071494": {
+   "title": "서울특별시 서대문구 북가좌동 290-24 303호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 379927,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071494.zip",
+   "size": 380580,
+   "at": "2026-12-22T04:32:44.493Z"
+  },
+  "2026-1200-071495": {
+   "title": "서울특별시 서대문구 북가좌동 290-24 203호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 379927,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071495.zip",
+   "size": 380580,
+   "at": "2026-12-22T04:32:47.679Z"
+  },
+  "2026-1200-071502": {
+   "title": "충청남도 논산시 부적면 덕평리 764-5 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 260914,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 114934,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4471821,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4248350,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071502.zip",
+   "size": 9097564,
+   "at": "2026-12-22T04:32:54.277Z"
+  },
+  "2026-1000-055535": {
+   "title": "경기도 남양주시 별내동 787 산들리움 씨동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6002574,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3401137,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3892712,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4030946,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 4004457,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 3227205,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 2738974,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 3345368,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-09.jpg",
+     "size": 2679511,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-055535.zip",
+   "size": 33325999,
+   "at": "2026-12-22T04:33:05.442Z"
+  },
+  "2026-1000-055536": {
+   "title": "경기도 남양주시 별내동 787 산들리움 씨동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 6002574,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3401137,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 3892712,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4030946,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 4004457,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 3227205,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 2738974,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-08.jpg",
+     "size": 1929777,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-055536.zip",
+   "size": 29230593,
+   "at": "2026-12-22T04:33:16.448Z"
+  },
+  "2026-1000-059258": {
+   "title": "경상남도 산청군 차황면 장위리 63 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1606130,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-059258.zip",
+   "size": 1606762,
+   "at": "2026-12-22T04:33:20.359Z"
+  },
+  "2026-1200-071545": {
+   "title": "경상남도 거제시 옥포동 1564 아파트",
+   "track": "P",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1023334,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071545.zip",
+   "size": 1023964,
+   "at": "2026-12-22T04:33:23.883Z"
+  },
+  "2026-1200-071227": {
+   "title": "경상남도 산청군 금서면 매촌리 1442 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1332264,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 1701300,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 88806,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 78711,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 370400,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 1304312,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 1216520,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071227.zip",
+   "size": 6094811,
+   "at": "2026-12-22T04:33:32.815Z"
   }
  }
 }
