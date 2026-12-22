@@ -138414,6 +138414,380 @@
    "asset": "2026-1200-071227.zip",
    "size": 6094811,
    "at": "2026-12-22T04:33:32.815Z"
+  },
+  "2026-1200-071589": {
+   "title": "충청북도 제천시 금성면 양화리 산 86-9 외 10필지 (임야)",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1961080,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 459538,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071589.zip",
+   "size": 2421598,
+   "at": "2026-12-22T18:38:25.422Z"
+  },
+  "2026-1200-071606": {
+   "title": "충청북도 제천시 송학면 무도리 산 70-1 외 5필지 (임야, 답, 전)",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10781908,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 464438,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071606.zip",
+   "size": 11247336,
+   "at": "2026-12-22T18:38:31.227Z"
+  },
+  "2026-1200-071773": {
+   "title": "경상남도 함양군 수동면 우명리 687-5 과수원",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 10565608,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 227135,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 178225,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 161611,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 155809,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 152654,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 182000,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071773.zip",
+   "size": 11625523,
+   "at": "2026-12-22T18:38:42.486Z"
+  },
+  "2026-1200-071609": {
+   "title": "인천광역시 영종구 덕교동 186 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 2731172,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 611293,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071609.zip",
+   "size": 3343397,
+   "at": "2026-12-22T18:38:46.930Z"
+  },
+  "2026-1200-071529": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 426호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071529.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:38:50.735Z"
+  },
+  "2026-1200-071530": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 425호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071530.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:38:54.335Z"
+  },
+  "2026-1200-071531": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 424호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071531.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:38:57.924Z"
+  },
+  "2026-1200-071532": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 423호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071532.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:01.345Z"
+  },
+  "2026-1200-071533": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 422호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071533.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:05.234Z"
+  },
+  "2026-1200-071534": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 421호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071534.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:09.110Z"
+  },
+  "2026-1200-071535": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 420호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071535.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:13.024Z"
+  },
+  "2026-1200-071536": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 204호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071536.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:16.388Z"
+  },
+  "2026-1200-071537": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 203호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071537.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:20.649Z"
+  },
+  "2026-1200-071538": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 202호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071538.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:24.605Z"
+  },
+  "2026-1200-071539": {
+   "title": "경기도 고양시 일산서구 가좌동 158-2 201호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1178344,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071539.zip",
+   "size": 1179004,
+   "at": "2026-12-22T18:39:28.298Z"
+  },
+  "2026-1200-071745": {
+   "title": "인천광역시 남동구 간석동 542-5 제1층 제101호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5266994,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 43449,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 38985,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 43991,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 20390,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071745.zip",
+   "size": 5415696,
+   "at": "2026-12-22T18:39:37.962Z"
+  },
+  "2026-1000-055472": {
+   "title": "충청북도 청주시 서원구 장암동 350-5 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 732842,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 6698410,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 1479328,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 292764,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 4042369,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1000-055472.zip",
+   "size": 13247607,
+   "at": "2026-12-22T18:39:46.309Z"
   }
  }
 }
