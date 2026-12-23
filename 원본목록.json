@@ -138788,6 +138788,338 @@
    "asset": "2026-1000-055472.zip",
    "size": 13247607,
    "at": "2026-12-22T18:39:46.309Z"
+  },
+  "2026-1200-071763": {
+   "title": "충청남도 논산시 연무읍 황화정리 438-4 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 242163,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 126860,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4892031,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 4926212,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071763.zip",
+   "size": 10188814,
+   "at": "2026-12-23T03:27:11.877Z"
+  },
+  "2026-0700-035565": {
+   "title": "충청남도 서산시 동문동 995-17 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 573871,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 163495,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 299082,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 2360475,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-0700-035565.zip",
+   "size": 3398458,
+   "at": "2026-12-23T03:27:17.621Z"
+  },
+  "2026-1200-071053": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제104동 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071053.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:27:25.416Z"
+  },
+  "2026-1200-071054": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제104동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071054.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:27:32.568Z"
+  },
+  "2026-1200-071055": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제104동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071055.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:27:39.485Z"
+  },
+  "2026-1200-071056": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제104동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071056.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:27:46.408Z"
+  },
+  "2026-1200-071057": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동502호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071057.zip",
+   "size": 31551045,
+   "at": "2026-12-23T03:27:57.159Z"
+  },
+  "2026-1200-071058": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동 501호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071058.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:06.529Z"
+  },
+  "2026-1200-071059": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071059.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:13.910Z"
+  },
+  "2026-1200-071060": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동 301호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071060.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:22.184Z"
+  },
+  "2026-1200-071061": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071061.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:29.217Z"
+  },
+  "2026-1200-071062": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제101동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071062.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:36.791Z"
+  },
+  "2026-1200-071063": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제105동 202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071063.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:44.278Z"
+  },
+  "2026-1200-071064": {
+   "title": "경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제105동 201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 30871134,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 678891,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-5",
+   "asset": "2026-1200-071064.zip",
+   "size": 31551046,
+   "at": "2026-12-23T03:28:52.437Z"
   }
  }
 }
