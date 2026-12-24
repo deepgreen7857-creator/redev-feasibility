@@ -144552,6 +144552,72 @@
    "asset": "2026-12368-003.zip",
    "size": 2888645,
    "at": "2026-12-23T19:19:30.796Z"
+  },
+  "2026-1200-072201": {
+   "title": "경기도 동두천시 송내동 709-4 제4층 제401호 도시형생활주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 339241,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072201.zip",
+   "size": 339901,
+   "at": "2026-12-24T03:36:03.509Z"
+  },
+  "2026-1200-071739": {
+   "title": "경상북도 문경시 가은읍 왕능리 119-1 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2226392,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 888576,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-071739.zip",
+   "size": 3115927,
+   "at": "2026-12-24T03:36:08.220Z"
+  },
+  "2026-1200-068587": {
+   "title": "경상남도 김해시 구산동 396 구산고등학교 학교용지 전기차 충전시설",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 681047,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 3333604,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 4278117,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068587.zip",
+   "size": 8294049,
+   "at": "2026-12-24T03:36:13.031Z"
   }
  }
 }
