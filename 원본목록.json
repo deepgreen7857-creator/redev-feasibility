@@ -144618,6 +144618,224 @@
    "asset": "2026-1200-068587.zip",
    "size": 8294049,
    "at": "2026-12-24T03:36:13.031Z"
+  },
+  "2025-0300-017424": {
+   "title": "충청북도 음성군 생극면 생리 635-1 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 7436760,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 149586,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 2592794,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 44986,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 3772238,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 4042039,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-0300-017424.zip",
+   "size": 18040573,
+   "at": "2026-12-25T05:25:42.060Z"
+  },
+  "2025-0300-017442": {
+   "title": "충청북도 음성군 생극면 생리 635-11,635-12 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1831035,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 109177,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 382591,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 56140,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 4151595,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 4243379,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-0300-017442.zip",
+   "size": 10776094,
+   "at": "2026-12-25T05:25:49.959Z"
+  },
+  "2026-1200-072302": {
+   "title": "서울특별시 서대문구 홍은동 265-314 제201호 외 15세대 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 563322,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072302.zip",
+   "size": 563989,
+   "at": "2026-12-25T05:25:52.514Z"
+  },
+  "2025-1100-080660": {
+   "title": "제주특별자치도 제주시 애월읍 봉성리 1054 [임야]",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 61854,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-1100-080660.zip",
+   "size": 62500,
+   "at": "2026-12-25T05:25:54.628Z"
+  },
+  "2026-1200-072303": {
+   "title": "제주특별자치도 서귀포시 안덕면 사계리 337 (197㎡) 토지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 484885,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072303.zip",
+   "size": 485541,
+   "at": "2026-12-25T05:25:57.368Z"
+  },
+  "2026-1200-072278": {
+   "title": "경상북도 청도군 풍각면 안산리 115 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 101407,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 80455,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 147565,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 157026,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072278.zip",
+   "size": 487993,
+   "at": "2026-12-25T05:26:01.859Z"
+  },
+  "2026-10814-003": {
+   "title": "서울특별시 양천구 신월동 131-2 외1필지 그라비스 제101동 제3층 제303호",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8416371,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "error": "fetch failed"
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 895196,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 740444,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 608128,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 559897,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-10814-003.zip",
+   "size": 11222010,
+   "at": "2026-12-25T05:26:22.367Z"
   }
  }
 }
