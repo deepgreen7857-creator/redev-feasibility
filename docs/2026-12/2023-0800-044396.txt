@@ -1,0 +1,4 @@
+# 부산광역시 북구 구포동 1046-3 102호 도시형생활주택
+# 관리번호 2023-0800-044396 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=14160089&atchSn=2&hashCrpsNo=MCHGJPDIBBMOIBMGGCLHFGIAHOJHEJFIMAJNKGEILHONKOEGDPPFLABJADIGPEBP

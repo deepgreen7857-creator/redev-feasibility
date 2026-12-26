@@ -1,0 +1,4 @@
+# 광주광역시 북구 용봉동 1243-5 외 2필지 지상 건물 근린생활시설
+# 관리번호 2024-1100-088942 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=15643189&atchSn=2&hashCrpsNo=DACGOCLGPCBDEHLEOIPCFAGGCINMKBLNOIHKPAPCOJKCDKGDELKHCFNFKAHPKIGC

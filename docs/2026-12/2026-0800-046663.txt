@@ -1,0 +1,4 @@
+# 전남광주통합특별시 남구 백운동 634-1 805호 아파트
+# 관리번호 2026-0800-046663 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17079327&atchSn=3&hashCrpsNo=IGBDGGILBIPKEOLCNKKDDNCMEIKJMPCBLJDBNEMMJKNMIEJFBHMBGKFOMLLJELIP

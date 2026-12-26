@@ -1,0 +1,8 @@
+# 충청남도 논산시 성동면 원남리 968-3 전,1484,1485 답
+# 관리번호 2026-0500-023326 · 감정평가서 2개 · 받은 날 2026-12-09
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17000901&atchSn=6&hashCrpsNo=BFGGNIMPFAJFKFFPPHOJGEPKIGDPIPMEKGCEBHACMLBKLKJPBNJLEAPLBPBEJNGH
+
+=====
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17000901&atchSn=5&hashCrpsNo=BFGGNIMPFAJFKFFPPHOJGEPKIGDPIPMEKGCEBHACMLBKLKJPBNJLEAPLBPBEJNGH

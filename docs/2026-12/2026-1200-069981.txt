@@ -1,0 +1,4 @@
+# 경기도 파주시 파주읍 백석리 457,457-1,458(창고 및 전)
+# 관리번호 2026-1200-069981 · 감정평가서 1개 · 받은 날 2026-12-15
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17145864&atchSn=5&hashCrpsNo=CBHHFGEGLAMBOKJIMJMFOMGIKOOFDKJDAMOLLECCDMAPPPGNPOPLPGPLEOPDFNKB

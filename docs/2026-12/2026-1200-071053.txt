@@ -1,0 +1,4 @@
+# 경기도 파주시 문산읍 선유리 772-27외 2필지 온누리파크1단지 제104동 302호 다세대주택
+# 관리번호 2026-1200-071053 · 감정평가서 1개 · 받은 날 2026-12-23
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17148545&atchSn=2&hashCrpsNo=NCHDBMNNMNMFEEBDMAJGBAENJDEDDGCHHAOCFOLOOLEPOENADOHBCLBJIMGOFAGL
