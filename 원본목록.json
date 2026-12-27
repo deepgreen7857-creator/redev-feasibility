@@ -144836,6 +144836,226 @@
    "asset": "2026-10814-003.zip",
    "size": 11222010,
    "at": "2026-12-25T05:26:22.367Z"
+  },
+  "2026-1200-072480": {
+   "title": "경상북도 의성군 옥산면 정자리 156 단독주택",
+   "track": "P",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 450358,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072480.zip",
+   "size": 450999,
+   "at": "2026-12-27T17:52:16.389Z"
+  },
+  "2026-1200-068706": {
+   "title": "경상남도 창원시 의창구 동읍 용정리 16-27 답",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 225427,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068706.zip",
+   "size": 226068,
+   "at": "2026-12-27T17:52:18.943Z"
+  },
+  "2026-1200-068709": {
+   "title": "경상남도 창원시 의창구 동읍 단계리 산 41 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 157588,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068709.zip",
+   "size": 158233,
+   "at": "2026-12-27T17:52:21.415Z"
+  },
+  "2026-1200-068710": {
+   "title": "경상남도 창원시 의창구 동읍 단계리 산 62 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 131146,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068710.zip",
+   "size": 131791,
+   "at": "2026-12-27T17:52:23.707Z"
+  },
+  "2026-1200-068713": {
+   "title": "경상남도 창녕군 이방면 송곡리 91-1 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 165649,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068713.zip",
+   "size": 166282,
+   "at": "2026-12-27T17:52:26.968Z"
+  },
+  "2026-1200-068728": {
+   "title": "경상북도 고령군 다산면 곽촌리 469 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 42278,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-068728.zip",
+   "size": 42912,
+   "at": "2026-12-27T17:52:29.044Z"
+  },
+  "2026-1100-064208": {
+   "title": "경상북도 포항시 남구 장기면 양포리 1 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1006991,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 6546047,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 6392882,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 7085202,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1100-064208.zip",
+   "size": 21032696,
+   "at": "2026-12-27T17:52:49.206Z"
+  },
+  "2025-102132-323": {
+   "title": "전남광주통합특별시 신안군 비금면 가산리 101-17",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1472629,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1209278,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.png",
+     "size": 2155340,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 173481,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-102132-323.zip",
+   "size": 5012306,
+   "at": "2026-12-27T17:53:01.321Z"
+  },
+  "2026-072768-009": {
+   "title": "전남광주통합특별시 신안군 암태면 신석리 산 76-1, 185, 185-1, 187, 957, 산77-1, 산77-2 등 9건",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 2040362,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 2853878,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 100650,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-072768-009.zip",
+   "size": 4996215,
+   "at": "2026-12-27T17:53:06.157Z"
+  },
+  "2026-111779-263": {
+   "title": "전남광주통합특별시 신안군 암태면 신석리 산 78-3, 산78-9, 산84-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 3498583,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 2853878,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 100650,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-111779-263.zip",
+   "size": 6454405,
+   "at": "2026-12-27T17:53:18.464Z"
   }
  }
 }
