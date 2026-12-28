@@ -145056,6 +145056,106 @@
    "asset": "2026-111779-263.zip",
    "size": 6454405,
    "at": "2026-12-27T17:53:18.464Z"
+  },
+  "2026-1200-071618": {
+   "title": "제주특별자치도 서귀포시 안덕면 상창리 46-1 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 1808106,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-071618.zip",
+   "size": 1808755,
+   "at": "2026-12-28T03:25:21.826Z"
+  },
+  "2026-1200-069894": {
+   "title": "인천광역시 미추홀구 숭의동 33-227 숭의힐타운 3동 401호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8464492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 590038,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-069894.zip",
+   "size": 9055526,
+   "at": "2026-12-28T03:25:26.769Z"
+  },
+  "2026-1200-069895": {
+   "title": "인천광역시 미추홀구 숭의동 33-227 숭의힐타운 3동 302호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8464492,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 590038,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-069895.zip",
+   "size": 9055526,
+   "at": "2026-12-28T03:25:31.702Z"
+  },
+  "2026-0900-047298": {
+   "title": "경상북도 영덕군 남정면 부흥리 3-2 대지, 5-7 주차장",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.png",
+     "size": 165182,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 717424,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 709710,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 2155090,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 2439217,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-0900-047298.zip",
+   "size": 6188487,
+   "at": "2026-12-28T03:25:37.658Z"
   }
  }
 }
