@@ -146600,6 +146600,276 @@
    "asset": "2026-1200-072981.zip",
    "size": 5795,
    "at": "2026-12-30T03:54:15.519Z"
+  },
+  "2026-1200-073025": {
+   "title": "경상남도 창녕군 창녕읍 교하리 32-7 대지",
+   "track": "B",
+   "files": [
+    {
+     "label": "사진",
+     "name": "photo-01.jpg",
+     "size": 93064,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 257386,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 105746,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-073025.zip",
+   "size": 457437,
+   "at": "2026-12-30T18:59:57.287Z"
+  },
+  "2025-0800-058604": {
+   "title": "서울특별시 중랑구 중화동 326-101 외 1 중랑스카이빌리지 제2층 제201호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5435172,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1307149,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-0800-058604.zip",
+   "size": 6743337,
+   "at": "2026-12-30T19:00:04.539Z"
+  },
+  "2025-0800-058605": {
+   "title": "서울특별시 중랑구 중화동 326-101 외 1 중랑스카이빌리지 제2층 제202호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5435172,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1307149,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-0800-058605.zip",
+   "size": 6743337,
+   "at": "2026-12-30T19:00:09.366Z"
+  },
+  "2025-0800-058606": {
+   "title": "서울특별시 중랑구 중화동 326-101 외 1 중랑스카이빌리지 제5층 제501호 다세대주택",
+   "track": "A",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 5435172,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 1307149,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2025-0800-058606.zip",
+   "size": 6743337,
+   "at": "2026-12-30T19:00:14.033Z"
+  },
+  "2026-1200-072653": {
+   "title": "충청북도 청주시 청원구 내덕동 60-59 임야",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1394156,
+     "sealed": false
+    },
+    {
+     "label": "감정평가서",
+     "name": "appraisal-02.pdf",
+     "size": 1064420,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 94062,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.png",
+     "size": 452510,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.png",
+     "size": 284992,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072653.zip",
+   "size": 3292032,
+   "at": "2026-12-30T19:00:26.118Z"
+  },
+  "2026-1200-072914": {
+   "title": "경상남도 창녕군 이방면 석리 629-1 과수원",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 8611414,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.png",
+     "size": 134432,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-1200-072914.zip",
+   "size": 8746808,
+   "at": "2026-12-30T19:00:31.139Z"
+  },
+  "2026-07151-001": {
+   "title": "경상북도 상주시 모서면 백학리 399-1",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 1197699,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 617494바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2036278바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2351934바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2053498바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-07151-001.zip",
+   "size": 1198612,
+   "at": "2026-12-30T19:00:38.868Z"
+  },
+  "2026-07592-002": {
+   "title": "경상북도 의성군 안평면 하령리 503",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 11891022,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 1835019,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "error": "200 1595446바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 1603822바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2311830바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2315654바이트"
+    },
+    {
+     "label": "사진",
+     "error": "200 2329122바이트"
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-07592-002.zip",
+   "size": 13727324,
+   "at": "2026-12-30T19:00:47.808Z"
+  },
+  "2026-10458-001": {
+   "title": "경상북도 구미시 사곡동 산25",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "name": "appraisal-01.pdf",
+     "size": 3301647,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-04.jpg",
+     "size": 640775,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-05.jpg",
+     "size": 703670,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-06.jpg",
+     "size": 567173,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-07.jpg",
+     "size": 320816,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-10458-001.zip",
+   "size": 5535933,
+   "at": "2026-12-30T19:00:59.117Z"
   }
  }
 }
