@@ -416,6 +416,14 @@ def build(no, rows):
     if risky: problems.append((7, f'대항력 가능 임차인 {len(risky)}명(전입이 최선순위 권리 {base_date or "미상"}보다 앞섬) — 배분요구·보증금 확인 전 인수로 봄'))
     if df and df['nocar']: problems.append((14, '감정서: 차량 진입 불가·곤란'))
     if re.search(r'맹지', txt_all) or (df and df['blind'] and not df['road']): problems.append((14, '맹지(원문 문구)'))
+    elif df and df['road'] and la:   # 감정서 표의 본건 줄(숫자 기호 + 지목 + 이 물건 면적 + 맹지) — A·가 같은 글자 기호는 비교표준지라 뺌(2026-12-31 양평 동오리 185 '2 전 258 묵전 … 맹지'가 조건부로 통과)
+        for rt in df['road']:
+            for mm in re.finditer(r'(?:^|\s)(\d{1,2})\s+(전|답|과수원|대|임야|잡종지|목장용지|창고용지|공장용지)\s+([\d,.]+)\s[^/]{0,30}?맹지', rt):
+                try: ar_ = float(mm.group(3).replace(',', ''))
+                except ValueError: continue
+                if abs(ar_ - la) <= max(1, la * 0.01): problems.append((14, f'맹지(감정서 본건 줄 — 기호 {mm.group(1)} {mm.group(2)} {mm.group(3)}㎡)')); break
+            else: continue
+            break
 
     # ── 34칸
     C = []
@@ -457,7 +465,7 @@ def build(no, rows):
     zl = ', '.join(df['zone']) if df and df['zone'] else '미상'
     ck(18, '토지이용계획', 'ok' if df and df['zone'] and not df.get('planFac') else 'wait', f'용도지역(감정서 자동 추출): {zl}' + (f' · 언급된 규제: {", ".join(df["flags"])}' if df and df['flags'] else '') + (f' · 도시계획시설 저촉(감정서): {" / ".join(df["planFac"])} — 결정일·결정 사유·저촉 면적·남는 땅 모양·집행 계획 확인(수용 보상·잔여지 매수청구 가능성), 노선 수혜 필지는 경계 계산으로, 띠 모양 통로 필지면 사실상 사도(보상 1/3) — 매뉴얼 13-4 22-3' if df and df.get('planFac') else '') + ' — 토지이음으로 확인')
     farm = bool(re.match(r'(전|답|과)', jm or ''))
-    ck(19, '농취증', 'wait' if farm else 'na', '농지 — 농취증(도시지역 주거·상업·공업지역이면 불필요), 매각결정 전 제출·심의 기간 확인' if farm else '농지 아님')
+    ck(19, '농취증', 'wait' if farm else 'na', ('농지 — 농취증(도시지역 주거·상업·공업지역이면 불필요), 매각결정 전 제출·심의 기간 확인 · 법인(농업법인 아님) 취득 불가 → 개인 명의' + (f' · {la:g}㎡ — 주말·체험영농은 세대 합산 1,000㎡ 미만만(넘으면 농업인 자격·영농계획서 필요, 농업진흥지역은 주말·체험영농 불가)' if (la or 0) >= 500 else ' · 주말·체험영농은 세대 합산 1,000㎡ 미만, 농업진흥지역 불가')) if farm else '농지 아님')
     ck(20, '건축·분할', 'wait' if x['track'] != 'A' else 'na', '접도 기준·조례 도로 지정 — 시군 건축과' if x['track'] != 'A' else '집합건물')
     ck(21, '이용 여건', 'wait', '물·하수·전기·꺼리는 시설·재해 — 사진·위성·현장')
     ck(22, '토지거래허가·부가세·관리비', 'ok' if x.get('propertyTypeName') == '압류재산' else 'wait',
