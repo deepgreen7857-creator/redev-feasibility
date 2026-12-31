@@ -146870,6 +146870,32 @@
    "asset": "2026-10458-001.zip",
    "size": 5535933,
    "at": "2026-12-30T19:00:59.117Z"
+  },
+  "2026-0900-053192": {
+   "title": "충청남도 서산시 성연면 명천리 295-1 전",
+   "track": "B",
+   "files": [
+    {
+     "label": "감정평가서",
+     "error": "fetch failed"
+    },
+    {
+     "label": "사진",
+     "name": "photo-02.jpg",
+     "size": 800764,
+     "sealed": false
+    },
+    {
+     "label": "사진",
+     "name": "photo-03.jpg",
+     "size": 214901,
+     "sealed": false
+    }
+   ],
+   "tag": "onbid-src-2026-12-6",
+   "asset": "2026-0900-053192.zip",
+   "size": 1016669,
+   "at": "2026-12-31T03:48:12.345Z"
   }
  }
 }
