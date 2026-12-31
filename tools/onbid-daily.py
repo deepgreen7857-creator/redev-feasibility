@@ -96,13 +96,30 @@ L += [line(no, live[no], f" (전: {prev[no]['v'].split(' — ')[0]})") for no in
 newtop = sorted([n for n in new if rank(live[n]['verdict']) <= 6], key=lambda n: rank(live[n]['verdict']))
 L += ['', f'## 4. 새로 올라온 물건 ({len(new)}건 중 후보 이상 {len(newtop)}건)' if prev else '## 4. 새로 올라온 물건 (첫 보고서 — 다음부터 비교)']
 L += [line(no, live[no]) for no in newtop[:30]] or ['- 없음']
-L += ['', '목록·소책자: https://www.jbslab.co.kr/judge/booklets.html · 기준: review/공매-종합검토-매뉴얼.md 13-2-1']
-txt = '\n'.join(L)
-
+# ── 걸러진 물건도 대표가 볼 수 있게(2026-12-31 사용자 '걸렀다고 아예 안 보는 게 아니라 걸러줘도 내가 볼 수 있도록') — 땅은 이슈에 사유와 함께, 전부는 전체 목록 파일
 day = now.strftime('%Y-%m-%d')
+FULL = f'https://github.com/deepgreen7857-creator/redev-feasibility/blob/data-onbid-files/{"일일보고"}/{day}-전체목록.md'
+land_out = sorted([no for no, d in live.items() if d['_meta'].get('track') != 'A' and rank(d['verdict']) >= 4], key=lambda n: (live[n]['_meta']['bidEnd'], n))
+L += ['', f'## 5. 걸러진 땅 ({len(land_out)}건 — 사유를 보고 억울하면 되살림, 마감 순)']
+L += [line(no, live[no]) for no in land_out[:80]] or ['- 없음']
+if len(land_out) > 80: L.append(f'- … 그 밖 {len(land_out) - 80}건은 아래 전체 목록')
+L += ['', f'전체 목록(주택 포함 {len(live)}건, 판정별 사유): {FULL}',
+      '목록·소책자: https://www.jbslab.co.kr/judge/booklets.html · 기준: review/공매-종합검토-매뉴얼.md 13-2-1']
+txt = '\n'.join(L)
+if len(txt) > 60000: txt = txt[:60000] + f'\n\n… 이슈 글자 수 한도로 잘림 — 나머지는 전체 목록: {FULL}'
+G = [f'# 공매 전체 목록 {now.strftime("%Y-%m-%d %H:%M")} — 앞으로 {a.days}일 안 마감 {len(live)}건', '',
+     '걸러진 물건도 모두 사유와 함께 적음. 자동 판정은 틀릴 수 있으니 억울한 제외·보류는 사람 검토로 되살림.', '']
+for title, pick in (('시세가 감정가보다 높음·조건부·후보 A·B', lambda v: rank(v) <= 3), ('후보 C', lambda v: v.startswith('후보 C')),
+                    ('보류(이상 신호·수익 미달)', lambda v: v.startswith('보류') or ('이상 신호' in v and v.startswith('후보') and rank(v) in (4, 6))), ('제외(결함)', lambda v: v.startswith('제외'))):
+    for trk, tn in (('B', '땅·그 밖'), ('A', '주택')):
+        nos = sorted([n for n, d in live.items() if pick(d['verdict']) and (d['_meta'].get('track') == 'A') == (trk == 'A')], key=lambda n: (live[n]['_meta']['bidEnd'], n))
+        if not nos: continue
+        G += ['', f'## {title} — {tn} ({len(nos)}건)'] + [line(n, live[n]) + f' · 관리번호 {n}' for n in nos]
+open(os.path.join(DIR, f'{day}-전체목록.md'), 'w', encoding='utf-8').write('\n'.join(G))
+
 open(os.path.join(DIR, f'{day}.md'), 'w', encoding='utf-8').write(txt)
 json.dump({'at': FRM, 'items': {no: {'v': d['verdict'], 'min': d['_meta'].get('minBid'), 'end': d['_meta'].get('bidEnd')} for no, d in live.items()}},
           open(os.path.join(DIR, '최신.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-for p in sorted(glob.glob(os.path.join(DIR, '20*.md')))[:-60]: os.remove(p)   # 보고서는 60일치만
+for p in sorted(glob.glob(os.path.join(DIR, '20*.md')))[:-120]: os.remove(p)   # 보고서·전체 목록 60일치   # 보고서는 60일치만
 if a.out: open(a.out, 'w', encoding='utf-8').write(txt)
 print(txt)
