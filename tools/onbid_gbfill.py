@@ -35,10 +35,15 @@ def facts(g):
         for b in t.get('건축물대장') or []:
             if b.get('주용도') or b.get('연면적'):
                 f['ledger'].append(f"{t.get('jibun')} {b.get('주용도') or ''} {b.get('구조') or ''} {b.get('연면적') or ''}㎡ 사용승인 {str(b.get('사용승인') or '').strip() or '미상'}".replace('  ', ' '))
+    f['corner_road'] = []; f['ditch'] = []
     for p in g.get('touching') or []:
-        if p.get('jimok') == '도':
-            ow = (p.get('소유구분') or [{}])[-1].get('posesnSeCodeNm') or ''
-            f['touch_road'].append(f"{p.get('jibun')}({ow}) {p.get('touch_m')}m")
+        ow = (p.get('소유구분') or [{}])[-1].get('posesnSeCodeNm') or ''
+        tm = float(p.get('touch_m') or 0)
+        if p.get('jimok') == '도':   # 2m 안 되게 닿은 도로는 모서리로만 닿은 것 — 진입로로 치지 않음(2027-01-02 양평 동오리 82-6: 92-5 도 1m)
+            (f['touch_road'] if tm >= 2 else f['corner_road']).append(f"{p.get('jibun')}({ow}) {p.get('touch_m')}m")
+        elif p.get('jimok') in ('구', '천') and tm >= 2:
+            f['ditch'].append(f"{p.get('jibun')}({ow}) {p.get('touch_m')}m")
+    f['blind'] = bool(g.get('touching')) and not f['touch_road']   # 지적상 맹지(맞닿은 필지는 받았는데 2m 넘게 닿은 도로가 없음)
     return f
 
 def fill_checks(C, ck, x, dt, cur, rows, g, watched_info, kind_name, odd_extra, conds_extra):
@@ -87,9 +92,16 @@ def fill_checks(C, ck, x, dt, cur, rows, g, watched_info, kind_name, odd_extra, 
     o14 = get(14)
     if o14 and o14[2] != 'no':
         if f['touch_road'] or re.search(r'(소로|중로|대로|광대)', rs):
-            ck(14, '실제 진입로', 'ok' if f['touch_road'] else 'wait', f"지적 도로 맞닿음: {', '.join(f['touch_road']) or '없음'} · 토지특성: {rs}" + ('' if f['touch_road'] else ' — 현황 길 소유 확인'))
+            pub = [r for r in f['touch_road'] if re.search(r'국유|공유|도유|시유|군유|구유', r)]
+            ck(14, '실제 진입로', 'ok' if pub else 'wait', f"지적 도로 맞닿음: {', '.join(f['touch_road']) or '없음'} · 토지특성: {rs}"
+               + ('' if pub else (' — 맞닿은 도로가 모두 개인·법인 땅(사도): 건축법상 도로 지정 여부·통행·사용승낙 확인(감정서가 맹지로 본 이유일 수 있음)' if f['touch_road'] else ' — 현황 길 소유 확인')))
         elif re.search(r'맹지', rs) and not f['touch_road']:
             ck(14, '실제 진입로', 'wait', f'토지특성 맹지·지적 도로 안 맞닿음({rs}) — 현황 길·구거 점용 확인')
+    if f.get('blind'):   # 공부로 본 지적상 맹지 — 감정서·토지특성에 관계없이 '문제'로(자동 제외, 목록에는 사유와 함께 남음)
+        ck(14, '실제 진입로', 'no', '지적상 맹지(공부 받기 맞닿은 필지에 2m 넘게 닿은 도로 없음)'
+           + (f" · 모서리로만 닿은 도로 {', '.join(f['corner_road'])}" if f['corner_road'] else '')
+           + (f" · 구거 {', '.join(f['ditch'])} — 구거 점용허가로 진입로를 낼 수 있는지 시군 확인" if f['ditch'] else '')
+           + ' · 현황 길이 있으면 사용승낙·통행권 확인')
     # 8·16·17 지상 건물(대장) — 땅만 매각
     if f['ledger'] or (land_only and re.search(r'지상\s*건물', notes)):
         txt = ('건축물대장: ' + '; '.join(f['ledger'][:3])) if f['ledger'] else '원문에 지상 건물 언급'

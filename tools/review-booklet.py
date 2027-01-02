@@ -160,7 +160,8 @@ grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
 if NPAGE == 8:   # 그림은 5~8쪽으로 — 1쪽은 기본 현황·인근 토지 표(지도 번호 대신 표)
     nb_tbl = (sec('', '인근 토지 현황', '지적도는 6쪽') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else '')) if nb and nb.get('rows') else ''
     p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황", "위치도 5쪽 · 지적도·토지이용계획도 6쪽 · 사진 7~8쪽")}{kv2(c.items())}'
-          f'{nb_tbl}<div class="memo grow"><span>첫인상 · 위치 메모</span></div></section>')
+          f'{nb_tbl}' + sec('', '전 회차표') + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds')
+          + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '<div class="memo grow"><span>첫인상 · 위치 메모</span></div></section>')
 else:
     p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
       f'<div class="grow" style="--imgmin:50mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
@@ -178,9 +179,9 @@ nwait = sum(1 for r in d['checks'] if (r[2] if n4 else r[1]) == 'wait')
 ck_cls = 'checks n4' if n4 else 'checks'
 p2 = (f'<section>{header(2)}'
       # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다') — 8쪽이면 사진은 7쪽, 회차표만
-      + ('<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>' if NPAGE != 8 else '<div class="p2top one">')
-      + '<div class="p2rd">' + sec('', '전 회차표')
-      + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '</div></div>'
+      + (('<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>'
+          + '<div class="p2rd">' + sec('', '전 회차표')
+          + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '</div></div>') if NPAGE != 8 else '')   # 8쪽이면 회차표는 1쪽으로 — 2쪽은 체크표만
       + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
       + table(ck_head, ck_rows, ck_cls + ' ckA')
       + '</section>')

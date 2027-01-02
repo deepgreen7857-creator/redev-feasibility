@@ -551,6 +551,8 @@ def build(no, rows):
         if not agg.get('맹지 해소') or pct >= 60: longhold = True
     gb_odd, gb_conds = [], []
     GB_F = fill_checks(C, ck, x, dt, cur, rows, gb_of(x), (watched.get(no) or {}).get('info'), None, gb_odd, gb_conds)
+    if GB_F and GB_F.get('blind') and x['track'] != 'A' and not any(p[0] == 14 for p in problems):
+        problems.append((14, '지적상 맹지(공부 — 2m 넘게 닿은 도로 없음' + (', 구거만 닿음' if GB_F.get('ditch') else '') + ')'))
     _rn = lambda r: int(re.sub(r'\D', '', str(r.get('round') or '0')) or 0)
     last = cur.get('bidEnd') and all((r.get('bidEnd') or '') <= (cur.get('bidEnd') or '') for r in rows) and _rn(cur) >= max(_rn(r) for r in rows)   # 같은 날 여러 회차면 번호가 가장 큰 회차만 마지막
     if last:
@@ -786,26 +788,41 @@ def attach_roadview(dj, no):
 
 # 지적도·인근 토지 현황(상송리 검토서 틀, 2026-12-10 사용자 '상송리 소책자처럼 자동검토') — data-gongbu 결과가 있으면
 GB = a.gongbu or next((q for q in [os.path.join(ROOT, '..', 'gongbu-data', '결과')] if os.path.isdir(q)), None)
-GBJ = {}
+GBJ = {}; GBA = {}   # GBA: 지번 코드가 없는 물건용 — '시군구 읍면동(리) 지번' 글자로 찾음(2027-01-02 양평 동오리 82-6 외)
+def _akey(s):
+    m = re.search(r'(\S+[시군구])\s+(?:\S+[읍면]\s+)?(\S+[동리가로])\s+(산\s?\d+(?:-\d+)?|\d+(?:-\d+)?)', str(s or ''))
+    return (m.group(1), m.group(2), m.group(3).replace(' ', '')) if m else None
 if GB:
     for f in glob.glob(os.path.join(GB, '*.json')):
         try:
             g = json.load(open(f, encoding='utf-8'))
             for t in g.get('targets') or []:
                 if t.get('pnu'): GBJ.setdefault(t['pnu'][:10] + t['pnu'][11:], (f, g))  # 11번째 자리(대장 구분)는 온비드가 0, 브이월드가 1
+            for ad in (g.get('addr') if isinstance(g.get('addr'), list) else [g.get('addr')]) + [g.get('name')]:
+                k = _akey(ad)
+                if k: GBA.setdefault(k, (f, g))
         except Exception: pass
 
-def gb_of(x):
+def _gb_hit(x):
     pn = str(x.get('pnu') or (x.get('detail') or {}).get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    if not hit:
+        dt = x.get('detail') or {}
+        for s_ in (dt.get('addressFull'), dt.get('location'), x.get('address'), x.get('title')):
+            k = _akey(s_)
+            if k and k in GBA: hit = GBA[k]; break
+    return hit
+
+def gb_of(x):
+    hit = _gb_hit(x)
     return hit[1] if hit else None
 
 def planroads_of(x):
     """공부 받기 결과의 계획도로 노선 분석(plan_roads — tools/gongbu-planroad.cjs)."""
-    pn = str(x.get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    hit = _gb_hit(x)
     return (hit[1].get('plan_roads') or []) if hit else []
 
 def neighbors_of(x):
-    pn = str(x.get('pnu') or ''); hit = GBJ.get(pn[:10] + pn[11:]) if len(pn) == 19 else None
+    hit = _gb_hit(x)
     if not hit: return None
     f, g = hit
     svgp = f[:-5] + '.svg'
