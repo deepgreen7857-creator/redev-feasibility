@@ -384,6 +384,12 @@ with sync_playwright() as p:
     pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
 
 if os.environ.get('JBS_BOOKLET_NO_HTML'): os.remove(hp)   # 자동 검토서 대량 만들기(tools/onbid-auto-review.py)는 PDF만
+if NPAGE == 8 and os.environ.get('JBS_BOOKLET_A3'):   # A3 두 장 양면(수동 양면 — TC-21 Free Layout Plus) → 겹쳐 반 접으면 A4 8쪽 책자: 1장 앞[8|1] 뒤[2|7], 2장 앞[6|3] 뒤[4|5]
+    r = PdfReader(a4); pp = r.pages; W, H = float(pp[0].mediabox.width), float(pp[0].mediabox.height); w = PdfWriter()
+    for l, rr in ((7, 0), (1, 6), (5, 2), (3, 4)):
+        sh = PageObject.create_blank_page(width=W * 2, height=H)
+        sh.merge_transformed_page(pp[l], Transformation().translate(0, 0)); sh.merge_transformed_page(pp[rr], Transformation().translate(W, 0)); w.add_page(sh)
+    a3 = os.path.join(out, f'{name} A3 양면 책자.pdf'); w.write(a3); print(a4); print(a3); sys.exit(0)
 if os.environ.get('JBS_BOOKLET_A4_ONLY') or NPAGE != 4 or not os.environ.get('JBS_BOOKLET_A3'): print(a4); sys.exit(0)   # A4 단면 그대로 인쇄(2027-01-02 — A3 반 접기 판은 JBS_BOOKLET_A3=1일 때만)
 # A3 소책자: 앞면 [4|1], 뒷면 [2|3]
 r = PdfReader(a4); pages = r.pages
