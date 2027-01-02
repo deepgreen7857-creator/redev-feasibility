@@ -50,7 +50,7 @@ def line(no, d, why=''):
     nf = nfail(d); nft = '최초' if nf == 0 else f'{nf}회 유찰' if nf else ''
     link = f" · [소책자]({b['url']})" if b.get('url') else ''
     title = re.sub(r'\s*\(지목.*$', '', d['title'])[:44]
-    return f"- **{title}** — {nft} · 최저가 {man(m['minBid'])}({pct}) · 마감 {m['bidEnd'][5:10].replace('-', '.')} · {d['verdict'].split(' — ')[0]}{(' — ' + d['verdict'].split(' — ', 1)[1][:46]) if ' — ' in d['verdict'] else ''}{why}{link}"
+    return f"- **{title}** — {nft} · 최저가 {man(m['minBid'])}({pct}) · 마감 {m['bidEnd'][5:10].replace('-', '.')} · {d['verdict'].split(' — ')[0]}{(' — ' + d['verdict'].split(' — ', 1)[1][:46]) if ' — ' in d['verdict'] else ''}{why}{(' · ' + d['audit_sum']) if d.get('audit_sum') and d['audit_sum'] != '검수 통과' else ''}{link}"
 
 live = {no: d for no, d in auto.items() if (d['_meta'].get('bidEnd') or '') >= FRM}
 cnt = {}

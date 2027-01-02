@@ -873,6 +873,11 @@ for no, rows in sorted(targets.items()):
     if a.files: attach_files(dj, no)
     attach_roadview(dj, no)
     json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    try:   # 검수 — 검토자 입장에서 매뉴얼대로 됐는지(tools/booklet_audit.py)
+        import booklet_audit as _BA
+        dj['audit'] = _BA.audit(dj); dj['audit_sum'] = _BA.summary(dj['audit'])
+        json.dump(dj, open(f'{a.out}/json/{no}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    except Exception as e_: print('검수 실패', no, e_)
     out.append(dj)
 print('검토서 JSON', len(out), '건')
 

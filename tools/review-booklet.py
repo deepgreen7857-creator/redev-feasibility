@@ -212,6 +212,11 @@ if n4:
         for n in c.get('check') or []:
             if st.get(n) not in ('wait', 'no'): warns.append(f"남은 조건 '{c['what']}'이 가리키는 {n}번이 남음·문제가 아님")
     if any(r[2] == 'wait' for r in d['checks']) and not v.startswith(('조건부', '보류', '제외', '탈락')): warns.append("남음 칸이 있는데 판정이 '조건부'가 아님")
+try:   # 검수(검토자 입장 — tools/booklet_audit.py): 자동판은 JSON에 audit가 있고, 사람 검토판도 여기서 다시 봄
+    import booklet_audit as _BA
+    _aud = d.get('audit') if d.get('audit') is not None else _BA.audit(d)
+    warns += [f"검수 {x['level']}: {x['what']}" for x in _aud]
+except Exception: pass
 for w_ in warns: print('경고:', w_)
 cond_ol = '<ol class="cond">' + ''.join(
     f'<li><b>{E(x["what"])}</b>' + (f' <span class="ck">체크 {"·".join(str(n) for n in x["check"])}</span>' if x.get('check') else '') + f'<span class="ask">{E(x["ask"])}</span><span class="if">→ {E(x["then"])}</span></li>' for x in d['conditions']) + '</ol>'

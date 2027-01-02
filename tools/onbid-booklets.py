@@ -49,7 +49,7 @@ for no, d in auto.items():
     m = d['_meta']; tag = 'onbid-booklet-' + m['bidEnd'][:10]
     prev = old['items'].get(no) or {}
     items[no] = {'addr': m['addr'], 'jimok': m['jimok'], 'area': m['area'], 'track': m['track'], 'bidEnd': m['bidEnd'], 'minBid': m['minBid'], 'appraisal': m['appraisal'],
-                 'verdict': (json.load(open(human[no], encoding='utf-8')).get('verdict') if no in human else d['verdict']), 'human': no in human,
+                 'verdict': (json.load(open(human[no], encoding='utf-8')).get('verdict') if no in human else d['verdict']), 'human': no in human, 'audit': d.get('audit_sum', ''),
                  'entry': (d.get('entry') or {}).get('회차·마감', ''), 'tag': tag, 'url': f'https://github.com/{REPO}/releases/download/{tag}/{no}.pdf',
                  'hash': h, 'at': prev.get('at') if prev.get('hash') == h and prev.get('tag') == tag else None}
     if items[no]['at'] is None: todo.append(no)
