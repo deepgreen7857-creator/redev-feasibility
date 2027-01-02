@@ -1,0 +1,4 @@
+# 전북특별자치도 부안군 줄포면 줄포리 1270 제101동 제17층 제1704호 아파트
+# 관리번호 2026-1200-070074 · 감정평가서 1개 · 받은 날 2027-01-01
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146043&atchSn=1&hashCrpsNo=AFPFOIIAHALLKHFDJODBFKCGAPGMFFOGNLLBGOMEACDDLKKNEPHKJKPOKCFANFCD

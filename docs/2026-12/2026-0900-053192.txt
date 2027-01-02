@@ -1,0 +1,4 @@
+# 충청남도 서산시 성연면 명천리 295-1 전
+# 관리번호 2026-0900-053192 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17099084&atchSn=3&hashCrpsNo=IMIDBFEKDFFGJONIOPAALGDFAMHALEOEDEKPGHLLNGKFFPMAHGGKPDIHPFLAIINH

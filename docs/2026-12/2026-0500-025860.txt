@@ -1,0 +1,4 @@
+# 울산광역시 남구 신정동 1930 빌리브리버런트 근린생활시설 12개호 (101동 113호 등)
+# 관리번호 2026-0500-025860 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17008322&atchSn=2&hashCrpsNo=LFEDHMEAIMPBEHHBAPJOLDBMJABDLCNBCKOJEAHONJCCAHBLKAJCMLLGACMKOGFE

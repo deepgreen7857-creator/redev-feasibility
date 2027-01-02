@@ -1,0 +1,4 @@
+# 인천광역시 옹진군 영흥면 내리 1212-3 외 4필지 토지
+# 관리번호 2025-0200-012665 · 감정평가서 1개 · 받은 날 2026-12-09
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=15853048&atchSn=2&hashCrpsNo=LEJIDONBPBMANIFCDFIIJJPPIOKNNGCDPGAGHKAFDCJAMJNCCDCPJJDNCNBFHANJ

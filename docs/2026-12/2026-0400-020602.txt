@@ -1,0 +1,8 @@
+# 부산광역시 해운대구 우동 646-7 외 4필지 토지 및 건물
+# 관리번호 2026-0400-020602 · 감정평가서 2개 · 받은 날 2026-12-11
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16991167&atchSn=5&hashCrpsNo=LEJIDONBPBMANIFCDFIIJJPPIOKNNGCDPGAGHKAFDCJAMJNCCDCPJJDNCNBFHANJ
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16991167&atchSn=7&hashCrpsNo=LEJIDONBPBMANIFCDFIIJJPPIOKNNGCDPGAGHKAFDCJAMJNCCDCPJJDNCNBFHANJ

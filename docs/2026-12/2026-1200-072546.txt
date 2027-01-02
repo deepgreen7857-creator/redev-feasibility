@@ -1,0 +1,4 @@
+# 전남광주통합특별시 나주시 빛가람동 348-11 키움해피라움 제1차 제1동 제3층 제303호 근린생활시설
+# 관리번호 2026-1200-072546 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17152547&atchSn=4&hashCrpsNo=NMFEALINPKEHHNBNMHCEAHFGNPLJINEDNOLFNLFJNBJOEHKFGGDCONGEPCEDKIGJ

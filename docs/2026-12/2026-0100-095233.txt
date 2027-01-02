@@ -1,0 +1,4 @@
+# 경상남도 양산시 중부동 156-4 스위트아파트 제1602호 아파트
+# 관리번호 2026-0100-095233 · 감정평가서 1개 · 받은 날 2026-12-11
+
+[내려받기 실패 200 64530바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16757790&atchSn=2&hashCrpsNo=OKJBBADMOKMDKPHOFHGPEDPAPJJJGDCFKNNIFDJDALHNLCPPPGHGJDPKIEIAKDOG

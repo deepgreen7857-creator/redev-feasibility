@@ -1,0 +1,8 @@
+# 대전광역시 대덕구 덕암동 175-18 대지
+# 관리번호 2026-1200-073038 · 감정평가서 2개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17154023&atchSn=7&hashCrpsNo=PELHGOEMMKMFBHBLMHHFOHKNDGDMENBJFGMPIHEENLNPLMNBMKPOKLFOAOMDBOEK
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17154023&atchSn=8&hashCrpsNo=PELHGOEMMKMFBHBLMHHFOHKNDGDMENBJFGMPIHEENLNPLMNBMKPOKLFOAOMDBOEK

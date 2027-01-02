@@ -1,0 +1,4 @@
+# 경기도 연천군 미산면 삼화리 22
+# 관리번호 2026-1200-073193 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17154346&atchSn=4&hashCrpsNo=HCJGDMPDMDCFNMKCFKJBKPFIOOJFCHPDOGENJKDPJKOGPEJNFGNKPJDEDNICGBJD

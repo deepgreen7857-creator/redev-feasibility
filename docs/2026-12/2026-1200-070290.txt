@@ -1,0 +1,8 @@
+# 전남광주통합특별시 화순군 이서면 야사리 135-2 임야
+# 관리번호 2026-1200-070290 · 감정평가서 2개 · 받은 날 2026-12-15
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146378&atchSn=2&hashCrpsNo=FCLCHJMFNBBIFJBBPBGEFFCONKEEOFDLLKCEMAMMCEKOHCAJAHANKNFCLPLEEBAG
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17146378&atchSn=3&hashCrpsNo=FCLCHJMFNBBIFJBBPBGEFFCONKEEOFDLLKCEMAMMCEKOHCAJAHANKNFCLPLEEBAG

@@ -1,0 +1,8 @@
+# 대전광역시 서구 용문동 591-1 라임해피트리1차 306호
+# 관리번호 2025-0900-067617 · 감정평가서 2개 · 받은 날 2026-12-11
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16461411&atchSn=3&hashCrpsNo=MKHFPMKCDCJAMAIPIKGJMLFJCNJGHFJBMGPEPAAELPAFHPDHHNBAAFBHLBBCCEKC
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16461411&atchSn=15&hashCrpsNo=MKHFPMKCDCJAMAIPIKGJMLFJCNJGHFJBMGPEPAAELPAFHPDHHNBAAFBHLBBCCEKC

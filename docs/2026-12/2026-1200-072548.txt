@@ -1,0 +1,4 @@
+# 경기도 수원시 팔달구 고등동 300-16 707호 오피스텔
+# 관리번호 2026-1200-072548 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17152422&atchSn=2&hashCrpsNo=EPLLFHEGEDKDLNMFLIMANFAOLEGPHPOKDKPFHNMFPBOANLBLPNBGOECKBEEDFKKK

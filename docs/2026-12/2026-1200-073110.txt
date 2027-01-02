@@ -1,0 +1,4 @@
+# 경기도 이천시 중리동 465-5 현대레전드 이천 1803호 숙박시설
+# 관리번호 2026-1200-073110 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17154272&atchSn=2&hashCrpsNo=IJKFCBDBJLFCJMGMMGKOHOEKKFMHNIGGHHENINACGINPEEJLMGNDCKEBCOGIBCJH

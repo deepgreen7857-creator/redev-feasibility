@@ -1,0 +1,4 @@
+# 경기도 포천시 관인면 냉정리 2683
+# 관리번호 2026-1200-073197 · 감정평가서 1개 · 받은 날 2026-12-31
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=17154474&atchSn=4&hashCrpsNo=HCJGDMPDMDCFNMKCFKJBKPFIOOJFCHPDOGENJKDPJKOGPEJNFGNKPJDEDNICGBJD

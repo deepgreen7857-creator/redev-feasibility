@@ -1,0 +1,8 @@
+# 서울특별시 구로구 신도림동 412-3 팰러티움 제1층 106호 108호 근린생활시설
+# 관리번호 2025-0600-044511 · 감정평가서 2개 · 받은 날 2026-12-11
+
+[내려받기 실패 200 1071바이트] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16207077&atchSn=5&hashCrpsNo=OBGDIFPIMAPGKCHEHAPDFGMKBNJLKKMBMEMFPECACPPIANLONBNFBLDIFHLAGLNA
+
+=====
+
+[오류 fetch failed] https://www.onbid.co.kr/op/cm/syc/filemng/filemngprcs/FileMngPrcsController/dnldFile.do?atchFileLstNo=16207077&atchSn=6&hashCrpsNo=NCJAHJOPHLJNLDLAMMELKODGFBBDDKMPKJKPNJNLGLCGBKIOOIEGHEMLLJFHBJIB
