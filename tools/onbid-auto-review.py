@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('data'); ap.add_argument('out')
 ap.add_argument('--from', dest='frm', default=None); ap.add_argument('--to', default=None)
 ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--json-only', action='store_true')
-ap.add_argument('--a4', action='store_true', help='A4 4쪽으로(기본은 A3 소책자)')
+ap.add_argument('--a4', action='store_true', help='(예전 옵션 — 지금은 기본이 A4)'); ap.add_argument('--a3', action='store_true', help='4쪽을 A3 반 접기 소책자로')
 ap.add_argument('--ids', default=None, help='관리번호를 쉼표로 — 이것만')
 ap.add_argument('--gongbu', default=None, help='공부 받기 결과 폴더(data-gongbu 가지의 결과/) — 있으면 상송리 검토서처럼 지적도·인근 토지 현황을 넣음')
 ap.add_argument('--roadview', default=None, help='로드뷰 그림 폴더(<폴더>/<관리번호>/rv*.jpg — tools/onbid-roadview.py) — 있으면 현장 사진 칸 맨 앞에 넣음')
@@ -862,12 +862,13 @@ print('검토서 JSON', len(out), '건')
 def render(dj):
     dd = f'{a.out}/pdf/{dj["_meta"]["bidEnd"][:10]}'
     os.makedirs(dd, exist_ok=True)
-    if os.path.exists(f'{dd}/{dj["file"]} A4 4쪽.pdf') or os.path.exists(f'{dd}/{dj["file"]} A3 소책자.pdf'): return 0
+    if os.path.exists(f'{dd}/{dj["file"]} A4 8쪽.pdf') or os.path.exists(f'{dd}/{dj["file"]} A4 4쪽.pdf') or os.path.exists(f'{dd}/{dj["file"]} A3 소책자.pdf'): return 0
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'review-booklet.py'), f'{a.out}/json/{dj["id"]}.json', dd],
                        capture_output=True, text=True, env={**os.environ, 'JBS_BOOKLET_A4_ONLY': '1', 'JBS_BOOKLET_NO_HTML': '1'})
     if r.returncode: print('PDF 실패', dj['id'], r.stderr[-300:]); return r.returncode
     a4 = f'{dd}/{dj["file"]} A4 4쪽.pdf'
-    if not a.a4: to_a3(a4); os.remove(a4)
+    # 기본 A4 단면 4쪽(넘치면 8쪽) — 2027-01-02 사용자. 예전 A3 반 접기는 --a3일 때만
+    if os.path.exists(a4) and getattr(a, 'a3', False): to_a3(a4); os.remove(a4)
     return 0
 
 def to_a3(a4):

@@ -1,4 +1,4 @@
-# 공매 소책자 자동 발행 — 수집 묶음(data-onbid)으로 7일 안 마감 물건 전부의 A3 검토 소책자를 만들어 GitHub 릴리스(onbid-booklet-<마감일>)에 <관리번호>.pdf로 올리고 목록(소책자목록.json)을 남긴다.
+# 공매 소책자 자동 발행 — 수집 묶음(data-onbid)으로 7일 안 마감 물건 전부의 검토서(A4 4쪽, 넘치면 8쪽 — 2027-01-02부터, 예전 A3 소책자)를 만들어 GitHub 릴리스(onbid-booklet-<마감일>)에 <관리번호>.pdf로 올리고 목록(소책자목록.json)을 남긴다.
 #  사용자 요구(2026-12-11): "공매자료를 근거로 소책자를 자동으로 만드는 게 홈페이지에서 돼야" — Claude 없이 GitHub 서버('공매 소책자' 작업, '공매 첨부 받기' 뒤)에서 돎. 화면은 /judge/booklets.html
 #  python3 tools/onbid-booklets.py <data-onbid> <data-gongbu 결과 폴더> <data-onbid-files 폴더> [--days 7] [--max-zip 80] [--dry]
 #   · 자동 1차(tools/onbid-auto-review.py) 전부 → 내용 지문이 지난번과 같으면 다시 안 만듦(올리기도 안 함)
@@ -140,7 +140,7 @@ if todo and not a.dry:
             hj['photos'] = ([{'img': f'../../_원본/img/{no}/{os.path.basename(f)}', 'cap': '로드뷰(물건 쪽)' if i == 0 else '로드뷰(옆)'} for i, f in enumerate(rv)] + (hj.get('photos') or []))[:6]
             src = os.path.join(ROOT, 'review', '물건', f'_rv-{no}.json'); json.dump(hj, open(src, 'w', encoding='utf-8'), ensure_ascii=False)
         rr = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'review-booklet.py'), src, hd], capture_output=True, text=True, cwd=ROOT)
-        a3 = glob.glob(f'{hd}/*A3 소책자.pdf')
+        a3 = glob.glob(f'{hd}/*A4 8쪽.pdf') or glob.glob(f'{hd}/*A4 4쪽.pdf') or glob.glob(f'{hd}/*A3 소책자.pdf')   # A4 4쪽, 넘치면 8쪽(2027-01-02)
         if a3: pdfs[no] = a3[0]
         else: print('사람 검토판 실패', no, rr.stderr[-300:])
 

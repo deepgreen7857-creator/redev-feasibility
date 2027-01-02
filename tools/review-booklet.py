@@ -1,10 +1,15 @@
-# 물건 검토서 4쪽 소책자 만들기 — 물건 하나의 검토 자료(JSON)로 A4 4쪽 PDF와, A3 한 장을 반 접어 양면으로 읽는 소책자 PDF(앞면: 4쪽|1쪽, 뒷면: 2쪽|3쪽)를 만든다.
+# 물건 검토서 만들기 — 물건 하나의 검토 자료(JSON)로 A4 4쪽 PDF(단면 인쇄·필기용), 4쪽에 다 안 들어가면 A4 8쪽(5~8쪽은 review_booklet_more.py). JBS_BOOKLET_A3=1이면 4쪽을 A3 반 접기 소책자로도.
 #  양식은 review/물건검토-기본틀.md(네 쪽 같은 글자 크기 · 머리 띠 · 핵심 숫자 칸 · 진입 회차 강조 · 남는 높이는 그림·메모 칸): 1쪽 기본 현황(카드·소축척·대축척·지적도·인근 지목) · 2쪽 현장 사진·체크표 · 3쪽 회차표·1차·2차 판정·출구 · 4쪽 결론·남은 조건·예측·채점
 #  python3 tools/review-booklet.py <물건.json> <출력 폴더>   (Playwright 크로미움·pypdf 필요)
 #  A3 인쇄: 양면, '짧은 쪽으로 넘김', 실제 크기 — 반으로 접으면 1→2→3→4쪽 순서.
 import json, sys, html, os, base64, pathlib, re
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter, PageObject, Transformation
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import review_booklet_more as MORE   # 5~8쪽(2027-01-02 사용자 'A4 8장짜리')
+# 기본 A4 4쪽, 내용이 넘쳐 글자가 작아지면(10pt 미만) A4 8쪽으로 늘림(2027-01-02 사용자 '4장인데 내용이 부족하면 안 되니 넘으면 8장까지')
+NPAGE = int(os.environ.get('JBS_BOOKLET_PAGES') or 4)
+MIN_FS = 10.0
 
 src, out = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding='utf-8'))
@@ -39,7 +44,7 @@ VERDICT_COLOR = {'입찰': '#1b7f3b', '조건부': '#b26a00', '보류': '#5b5b5b
 
 def header(page):
     return (f'<div class="hd"><span class="hk">{E(d["kind"])}</span><span class="ht">{E(d["id"])} {E(d["title"])}</span>'
-            f'<span>검토 {E(d["date"])}</span><span class="pn">{page} / 4</span></div>')
+            f'<span>검토 {E(d["date"])}</span><span class="pn">{page} / {NPAGE}</span></div>')
 
 def kv(items):
     return '<table class="kv"><tbody>' + ''.join(f'<tr><th>{E(k)}</th><td>{E(x)}</td></tr>' for k, x in items) + '</tbody></table>'
@@ -182,7 +187,7 @@ p3 = (f'<section>{header(3)}'
       + table_rows(pt['head'], mark_rows(pt['rows'], entry_round), 'profit')
       + f'<div class="box em"><b>판단</b>{E(pt["decision"])}</div>'
       + f'<div class="cols"><div>{sec("", "출구 · 세금 · 거리")}{exit_ul}</div><div>{sec("", "원문")}{src_ul}</div></div>'
-      + ''.join(f'{sec("", ev.get("title", "근거"), ev.get("sub", ""))}' + table(ev['head'], [[E(x) for x in r] for r in ev['rows']], 'ev') for ev in (d.get('evidence') or []) if ev.get('rows'))   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')
+      + (''.join(f'{sec("", ev.get("title", "근거"), ev.get("sub", ""))}' + table(ev['head'], [[E(x) for x in r] for r in ev['rows']], 'ev') for ev in (d.get('evidence') or []) if ev.get('rows')) if NPAGE == 4 else '')   # 8쪽이면 근거 표는 7쪽으로   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')
       + (img(d.get('p3_image')) or '<div class="memo"><span>현장 메모</span></div>')
       + '</section>')
 
@@ -326,7 +331,7 @@ table.rd2 td{white-space:nowrap}
 
 # 네 쪽을 같은 글자 크기로: 모든 쪽이 넘치지 않는 가장 큰 글자(8~13pt, 2026-12-10 위 10.5 → 13). 남는 높이는 그림·메모 칸이 채움
 FIT_JS = """() => {
-  const secs = [...document.querySelectorAll('section')];
+  const secs = [...document.querySelectorAll('section:not(.more)')];
   const set = fs => document.documentElement.style.setProperty('--fs', fs + 'pt');
   const A = document.querySelector('table.ckA tbody'), B = document.querySelector('table.ckB tbody'), Bw = document.querySelector('.ckBwrap');
   const need = s => { s.style.height = 'auto'; const h = s.getBoundingClientRect().height; s.style.height = ''; return h; };
@@ -344,18 +349,36 @@ FIT_JS = """() => {
 }"""
 # 제목은 한 줄 — 넘치면 글자를 조금씩 줄여 맞춤(2026-12-16 사용자 '제목은 한줄로 쓸수 없어?')
 FIT = '<script>document.querySelectorAll("h1").forEach(function(h){var s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&s>9){s-=0.5;h.style.fontSize=s+"px";}});</script>'
-html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{p1}{p2}{p3}{p4}{FIT}</body></html>'
+def _raw_svg(p):   # 5쪽은 공부 받기 지도 전체(축척·범례 그대로 — 1쪽은 본건 둘레만 잘라 씀)
+    q = (base / p) if p and not os.path.isabs(p) else pathlib.Path(p or '')
+    if not p or not q.exists(): return None
+    t = q.read_text(encoding='utf-8'); t = re.sub(r'<\?xml[^>]*\?>', '', t)
+    return re.sub(r'<svg([^>]*?)\s(width|height)="[^"]*"', r'<svg\1', re.sub(r'<svg([^>]*?)\s(width|height)="[^"]*"', r'<svg\1', t, 1), 1)
+def _crop(t, target, half=190):   # 본건 지번 글자를 가운데로 380×380(원래 900) — 1쪽보다 넓게, 글자는 읽을 만하게
+    if not t: return t
+    tg = target.strip()
+    m = next((mm for mm in re.finditer(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)</text>', t) if re.match(re.escape(tg) + r'(?![\d-])', mm.group(3))), None)
+    if not m: return t
+    cx, cy = float(m.group(1)), float(m.group(2))
+    return re.sub(r'viewBox="[^"]*"', f'viewBox="{cx - half:.0f} {cy - half:.0f} {2 * half} {2 * half}"', t, 1)
+_nbm = _crop(_raw_svg(nb.get('map')), d.get('target_jibun') or re.sub(r'^.*\s(\S+)$', r'\1', re.sub(r'\s*\(.*$', '', d['title']))) if nb else None
+more = ''.join(MORE.pages(d, E, fig, img, table, header, sec, _nbm)) if NPAGE == 8 else ''
+html_doc = f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}{MORE.CSS}</style></head><body>{p1}{p2}{p3}{p4}{more}{FIT}</body></html>'
 # 파일 이름: JSON 'file'이 없으면 관리번호 + 전체 주소(제목에서 괄호 앞) + 검토서 — 어느 지역 물건인지 이름만 보고 알게(2026-12-09 사용자)
 _addr = re.sub(r'\s*\(.*$', '', d.get('title', ''))
 name = d.get('file') or re.sub(r'\s+', ' ', re.sub(r'[^\w가-힣 .-]', ' ', str(d.get('id', '')) + ' ' + _addr + ' 검토서')).strip()
 hp = os.path.join(out, f'{name}.html'); open(hp, 'w', encoding='utf-8').write(html_doc)
-a4 = os.path.join(out, f'{name} A4 4쪽.pdf')
+a4 = os.path.join(out, f'{name} A4 {NPAGE}쪽.pdf')
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.set_viewport_size({'width': 733, 'height': 1070}); pg.goto('file://' + os.path.abspath(hp)); pg.emulate_media(media='print')
-    print('글자 크기(네 쪽 같음)', pg.evaluate(FIT_JS)); pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
+    fit = pg.evaluate(FIT_JS); print('글자 크기(앞 네 쪽 같음)', fit)
+    if NPAGE == 4 and (fit[1] == 'over' or fit[0] < MIN_FS):
+        b.close(); os.remove(hp); print(f'4쪽에 다 안 들어감(글자 {fit[0]}pt) → 8쪽으로')
+        os.execve(sys.executable, [sys.executable] + sys.argv, {**os.environ, 'JBS_BOOKLET_PAGES': '8'})
+    pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
 
 if os.environ.get('JBS_BOOKLET_NO_HTML'): os.remove(hp)   # 자동 검토서 대량 만들기(tools/onbid-auto-review.py)는 PDF만
-if os.environ.get('JBS_BOOKLET_A4_ONLY'): print(a4); sys.exit(0)
+if os.environ.get('JBS_BOOKLET_A4_ONLY') or NPAGE != 4 or not os.environ.get('JBS_BOOKLET_A3'): print(a4); sys.exit(0)   # A4 단면 그대로 인쇄(2027-01-02 — A3 반 접기 판은 JBS_BOOKLET_A3=1일 때만)
 # A3 소책자: 앞면 [4|1], 뒷면 [2|3]
 r = PdfReader(a4); pages = r.pages
 if len(pages) != 4: print('주의: 4쪽이 아님', len(pages))
