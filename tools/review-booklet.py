@@ -1,4 +1,4 @@
-# 물건 검토서 만들기 — 물건 하나의 검토 자료(JSON)로 A4 4쪽 PDF(단면 인쇄·필기용), 4쪽에 다 안 들어가면 A4 8쪽(5~8쪽은 review_booklet_more.py). JBS_BOOKLET_A3=1이면 4쪽을 A3 반 접기 소책자로도.
+# 물건 검토서 만들기 — 물건 하나의 검토 자료(JSON)로 A4 8쪽 PDF(단면 인쇄·필기용): 1~4쪽 검토서(글·표), 5~8쪽 자료(위치도·지적도·토지이용계획도·사진 — review_booklet_more.py). JBS_BOOKLET_PAGES=4면 예전 4쪽, JBS_BOOKLET_A3=1이면 4쪽을 A3 반 접기로도.
 #  양식은 review/물건검토-기본틀.md(네 쪽 같은 글자 크기 · 머리 띠 · 핵심 숫자 칸 · 진입 회차 강조 · 남는 높이는 그림·메모 칸): 1쪽 기본 현황(카드·소축척·대축척·지적도·인근 지목) · 2쪽 현장 사진·체크표 · 3쪽 회차표·1차·2차 판정·출구 · 4쪽 결론·남은 조건·예측·채점
 #  python3 tools/review-booklet.py <물건.json> <출력 폴더>   (Playwright 크로미움·pypdf 필요)
 #  A3 인쇄: 양면, '짧은 쪽으로 넘김', 실제 크기 — 반으로 접으면 1→2→3→4쪽 순서.
@@ -8,8 +8,8 @@ from pypdf import PdfReader, PdfWriter, PageObject, Transformation
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import review_booklet_more as MORE   # 5~8쪽(2027-01-02 사용자 'A4 8장짜리')
 # 기본 A4 4쪽, 내용이 넘쳐 글자가 작아지면(10pt 미만) A4 8쪽으로 늘림(2027-01-02 사용자 '4장인데 내용이 부족하면 안 되니 넘으면 8장까지')
-NPAGE = int(os.environ.get('JBS_BOOKLET_PAGES') or 4)
-MIN_FS = 10.0
+NPAGE = int(os.environ.get('JBS_BOOKLET_PAGES') or 8)   # 2027-01-02 사용자 결정: 1~4쪽 검토서(글·표만 꽉), 5~8쪽 자료(위치도·지적도·토지이용계획도·사진) — 늘 8쪽. JBS_BOOKLET_PAGES=4면 예전 4쪽(그림 포함)
+MIN_FS = 0
 
 src, out = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding='utf-8'))
@@ -157,7 +157,12 @@ strip = '<div class="strip">' + ''.join(
 
 nb_html = nb_section(nb) if nb else ''
 grid_cls = 'gmap' if len(maps) == 3 else 'g' + str(max(1, len(maps)))
-p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
+if NPAGE == 8:   # 그림은 5~8쪽으로 — 1쪽은 기본 현황·인근 토지 표(지도 번호 대신 표)
+    nb_tbl = (sec('', '인근 토지 현황', '지적도는 6쪽') + table(nb['head'], [[E(x) for x in r] for r in nb['rows']], 'nb') + (f'<p class="note">{E(nb["note"])}</p>' if nb.get('note') else '')) if nb and nb.get('rows') else ''
+    p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황", "위치도 5쪽 · 지적도·토지이용계획도 6쪽 · 사진 7~8쪽")}{kv2(c.items())}'
+          f'{nb_tbl}<div class="memo grow"><span>첫인상 · 위치 메모</span></div></section>')
+else:
+    p1 = (f'<section>{header(1)}<h1><span class="mng">{E(d["id"])}</span> {E(d["title"])}</h1>{strip}{sec("①", "기본 현황")}{kv2(c.items())}'
       f'<div class="grow" style="--imgmin:50mm"><div class="grid {grid_cls}">{"".join(fig(m) for m in maps)}</div></div>'
       f'{nb_html}</section>')
 
@@ -172,8 +177,8 @@ ck_rows = [[E(r[0]), E(r[1]), ICON.get(r[2], E(r[2])), E(r[3])] if n4 else [E(r[
 nwait = sum(1 for r in d['checks'] if (r[2] if n4 else r[1]) == 'wait')
 ck_cls = 'checks n4' if n4 else 'checks'
 p2 = (f'<section>{header(2)}'
-      # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다')
-      + '<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>'
+      # 현장 사진(왼쪽)과 전 회차표(오른쪽)를 두 단으로(2026-12-08 사용자 '회차표 칸 낭비가 심하다') — 8쪽이면 사진은 7쪽, 회차표만
+      + ('<div class="p2top"><div class="p2ph">' + sec('', '현장 사진', d.get('photo_note', '')) + f'<div class="grid g2 ph">{"".join(fig(x) for x in photos)}</div></div>' if NPAGE != 8 else '<div class="p2top one">')
       + '<div class="p2rd">' + sec('', '전 회차표')
       + table_rows(['회차', '마감', '최저가', '%', '결과'], mark_rows(d['rounds'], entry_round), 'rounds rd2') + (f'<p class="note">{E(d["rounds_note"])}</p>' if d.get('rounds_note') else '') + '</div></div>'
       + sec('②', '체크표', f'{len(d["checks"])}칸 · 남음 {nwait}칸(보수 가정으로 계산, 4쪽 남은 조건)')
@@ -187,7 +192,7 @@ p3 = (f'<section>{header(3)}'
       + table_rows(pt['head'], mark_rows(pt['rows'], entry_round), 'profit')
       + f'<div class="box em"><b>판단</b>{E(pt["decision"])}</div>'
       + f'<div class="cols"><div>{sec("", "출구 · 세금 · 거리")}{exit_ul}</div><div>{sec("", "원문")}{src_ul}</div></div>'
-      + (''.join(f'{sec("", ev.get("title", "근거"), ev.get("sub", ""))}' + table(ev['head'], [[E(x) for x in r] for r in ev['rows']], 'ev') for ev in (d.get('evidence') or []) if ev.get('rows')) if NPAGE == 4 else '')   # 8쪽이면 근거 표는 7쪽으로   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')
+      + ''.join(f'{sec("", ev.get("title", "근거"), ev.get("sub", ""))}' + table(ev['head'], [[E(x) for x in r] for r in ev['rows']], 'ev') for ev in (d.get('evidence') or []) if ev.get('rows'))   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')   # 남는 자리를 근거 표로(2026-12-16 사용자 '빈 공간이 너무 많은데')
       + (img(d.get('p3_image')) or '<div class="memo"><span>현장 메모</span></div>')
       + '</section>')
 
@@ -319,6 +324,7 @@ ol.nblist li{margin:0 0 .12em;padding-left:1.4em;position:relative;line-height:1
 ol.nblist i{position:absolute;left:0;font-style:normal;color:#1f4e79;font-weight:700}
 ol.nblist span{color:var(--sub);font-size:.9em}
 .p2top{display:grid;grid-template-columns:1.25fr .75fr;gap:4mm;align-items:stretch}
+.p2top.one{grid-template-columns:1fr}
 .p2ph{display:flex;flex-direction:column}
 .p2rd{display:flex;flex-direction:column}
 .p2rd table.rd2{flex:1;height:100%}  /* 회차표를 사진 칸 높이에 맞춰 세로로 늘림(2026-12-08 사용자) */
@@ -372,7 +378,7 @@ a4 = os.path.join(out, f'{name} A4 {NPAGE}쪽.pdf')
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.set_viewport_size({'width': 733, 'height': 1070}); pg.goto('file://' + os.path.abspath(hp)); pg.emulate_media(media='print')
     fit = pg.evaluate(FIT_JS); print('글자 크기(앞 네 쪽 같음)', fit)
-    if NPAGE == 4 and (fit[1] == 'over' or fit[0] < MIN_FS):
+    if NPAGE == 4 and MIN_FS and (fit[1] == 'over' or fit[0] < MIN_FS):
         b.close(); os.remove(hp); print(f'4쪽에 다 안 들어감(글자 {fit[0]}pt) → 8쪽으로')
         os.execve(sys.executable, [sys.executable] + sys.argv, {**os.environ, 'JBS_BOOKLET_PAGES': '8'})
     pg.pdf(path=a4, format='A4', print_background=True, prefer_css_page_size=True); b.close()
