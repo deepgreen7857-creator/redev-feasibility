@@ -416,12 +416,13 @@ def build(no, rows):
     if risky: problems.append((7, f'대항력 가능 임차인 {len(risky)}명(전입이 최선순위 권리 {base_date or "미상"}보다 앞섬) — 배분요구·보증금 확인 전 인수로 봄'))
     if df and df['nocar']: problems.append((14, '감정서: 차량 진입 불가·곤란'))
     if re.search(r'맹지', txt_all) or (df and df['blind'] and not df['road']): problems.append((14, '맹지(원문 문구)'))
+    elif df and df['road'] and re.search(r'본건은\s*맹지', ' '.join(df['road'])): problems.append((14, '맹지(감정서 — 본건은 맹지)'))
     elif df and df['road'] and la:   # 감정서 표의 본건 줄(숫자 기호 + 지목 + 이 물건 면적 + 맹지) — A·가 같은 글자 기호는 비교표준지라 뺌(2026-12-31 양평 동오리 185 '2 전 258 묵전 … 맹지'가 조건부로 통과)
         for rt in df['road']:
-            for mm in re.finditer(r'(?:^|\s)(\d{1,2})\s+(전|답|과수원|대|임야|잡종지|목장용지|창고용지|공장용지)\s+([\d,.]+)\s[^/]{0,30}?맹지', rt):
-                try: ar_ = float(mm.group(3).replace(',', ''))
+            for mm in re.finditer(r'(?:^|\s)(\d{1,2})\s+(?:[가-힣]{1,6}\s+)?(?:산?\d+(?:-\d+)?\s+)?(전|답|과수원|과|대|임야|임|잡종지|잡|목장용지|창고용지|공장용지|묘지|묘|공업용)\s+([\d,.]+)\s[^/]{0,30}?맹지|(?:^|\s)(\d{1,2})\s+([\d,.]+)\s+(?:전|답|과|대|임|잡|묘|임야|묘지)\s[^/]{0,20}?맹지', rt):
+                try: ar_ = float((mm.group(3) or mm.group(5)).replace(',', ''))
                 except ValueError: continue
-                if abs(ar_ - la) <= max(1, la * 0.01): problems.append((14, f'맹지(감정서 본건 줄 — 기호 {mm.group(1)} {mm.group(2)} {mm.group(3)}㎡)')); break
+                if abs(ar_ - la) <= max(1, la * 0.01): problems.append((14, f'맹지(감정서 본건 줄 — 기호 {mm.group(1) or mm.group(4)} {mm.group(2) or ""} {mm.group(3) or mm.group(5)}㎡)')); break
             else: continue
             break
 
