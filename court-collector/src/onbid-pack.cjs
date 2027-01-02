@@ -124,9 +124,14 @@ function track(it) {
   }
   // 목록에서 빠진 물건(입찰 끝·취소)은 30일은 그대로 두고, 그 뒤에는 지우지 않고 archive/<마지막 본 달>.json으로 옮긴다(영구 보관)
   const toArchive = [];
+  // 오늘 목록이 비었거나 지난번 살아 있던 물건의 30%도 안 되면 온비드 조회 실패로 보고 '빠짐'을 찍지 않음(2027-01-02 목록 0건 → 앞으로 마감 8,492건이 모두 gone으로 찍힘)
+  const prevLive = [...prevItems.values(), ...prevAll.values()].filter((x) => !x.gone).length;
+  const listBroken = list.length < Math.max(50, prevLive * 0.3);
+  if (listBroken) console.log(`오늘 목록 ${list.length}건 — 지난번 살아 있던 ${prevLive}건의 30% 미만이라 조회 실패로 보고 '빠짐'을 찍지 않음`);
   for (const [id, old] of [...prevItems, ...prevAll]) {
     if (seen.has(id)) continue; seen.add(id);
     const age = (Date.parse(TODAY) - Date.parse(old.lastSeen)) / 864e5;
+    if (listBroken && age <= 30) { (old.track === 'Z' ? others : items).push({ ...old }); continue; }
     if (age <= 30) (old.track === 'Z' ? others : items).push({ ...old, gone: true });
     else toArchive.push({ ...old, gone: true });
   }

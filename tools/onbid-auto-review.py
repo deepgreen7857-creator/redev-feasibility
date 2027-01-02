@@ -832,6 +832,13 @@ def neighbors_of(x):
             'map': os.path.abspath(svgp) if os.path.exists(svgp) else None}
 
 ids = set(a.ids.split(',')) if a.ids else None
+# 수집이 한 번 실패해 앞으로 마감 물건이 거의 다 '빠짐(gone)'으로 찍혔으면 그 표시를 믿지 않음(2027-01-02 목록 0건 사고)
+_fut = [r for v in by.values() for r in v if (r.get('bidEnd') or '') >= FRM]
+IGNORE_GONE = bool(_fut) and sum(1 for r in _fut if r.get('gone')) > len(_fut) * 0.5
+if IGNORE_GONE:
+    print(f'앞으로 마감 {len(_fut)}건 중 절반 넘게 gone — 수집 실패로 보고 gone 표시를 무시함', file=sys.stderr)
+    for v in by.values():
+        for r in v: r.pop('gone', None)
 targets = {}
 for no, rows in by.items():
     if ids and no not in ids: continue
